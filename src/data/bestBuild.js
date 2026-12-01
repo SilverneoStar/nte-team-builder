@@ -36,13 +36,14 @@ export const CRIT_RATE_CAP = 100;
  * 100%, it is swapped out of the Cartridge main stat first, then module and
  * Cartridge sub stats, for the next stats in the priority order.
  */
-export function bestBuild(character) {
-  const cartridge = cartridgesFor(character)[0] ?? null;
+export function bestBuild(character, opts = {}) {
+  // opts.cartridge / opts.arc: build around another set or Arc (the Tools page's comparison).
+  const cartridge = opts.cartridge ?? cartridgesFor(character)[0] ?? null;
   const layout = suggestedBuild(character.id, cartridge);
   if (!layout) return null;
   const st = recommendStats(character, layout.cartridge);
   const signature = ARCS.find((a) => a.signature === character.id);
-  const arc = signature ?? ARC_BY_ID[(RECOMMENDED[character.id] ?? [])[0]] ?? null;
+  const arc = (opts.arc ? ARC_BY_ID[opts.arc] : null) ?? signature ?? ARC_BY_ID[(RECOMMENDED[character.id] ?? [])[0]] ?? null;
 
   let main = st.main;
   let cartSubs = [...st.subs];

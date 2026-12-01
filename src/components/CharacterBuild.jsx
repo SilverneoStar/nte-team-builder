@@ -152,6 +152,9 @@ export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
               );
             })}
           </ul>
+          <p className="small build__tool">
+            <a href={`#tools-${c.id}`}>Compare Arcs and Cartridge sets for {c.name} in Tools →</a>
+          </p>
         </>
       )}
 

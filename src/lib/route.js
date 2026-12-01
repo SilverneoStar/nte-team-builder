@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 // Tiny hash router: #builder, #my-espers, #characters, #character-<id>[~tab], #arcs,
 // #arcs-<type>, #arc-<id>, #console, #console-<id>, #achievements,
-// #achievements-<category>, #endgame, #endgame-<stage>, #glossary.
+// #achievements-<category>, #endgame, #endgame-<stage>, #tools, #tools-<id>, #glossary.
 // Hashes stay plain tokens so links work everywhere the app is hosted.
 export const VIEWS = [
   { id: 'builder', label: 'Team Builder' },
@@ -13,6 +13,7 @@ export const VIEWS = [
   { id: 'console', label: 'Console' },
   { id: 'achievements', label: 'Achievements' },
   { id: 'endgame', label: 'Endgame' },
+  { id: 'tools', label: 'Tools' },
   { id: 'glossary', label: 'Glossary' },
 ];
 
@@ -30,6 +31,7 @@ export function parseHash(hash) {
   if (h.startsWith('achievements-')) return { view: 'achievements', category: h.slice(13) };
   if (h.startsWith('endgame-')) return { view: 'endgame', stageId: h.slice(8) };
   if (h.startsWith('console-')) return { view: 'console', characterId: h.slice(8) };
+  if (h.startsWith('tools-')) return { view: 'tools', characterId: h.slice(6) };
   if (VIEWS.some((v) => v.id === h)) return { view: h, characterId: null };
   return { view: 'builder', characterId: null };
 }

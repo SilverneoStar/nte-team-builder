@@ -34,6 +34,7 @@ const CharactersPage = lazyPage(() => import('./components/CharactersPage.jsx'))
 const ConsolePage = lazyPage(() => import('./components/ConsolePage.jsx'));
 const ExportDialog = lazyPage(() => import('./components/ExportDialog.jsx'));
 const EndgamePage = lazyPage(() => import('./components/EndgamePage.jsx'));
+const ToolsPage = lazyPage(() => import('./components/ToolsPage.jsx'));
 const GlossaryPage = lazyPage(() => import('./components/GlossaryPage.jsx'));
 
 /**
@@ -193,6 +194,7 @@ export default function App() {
 
         {route.view === 'endgame' && <EndgamePage stageId={route.stageId} activeTeam={active} />}
 
+        {route.view === 'tools' && <ToolsPage characterId={route.characterId} />}
         {route.view === 'glossary' && <GlossaryPage />}
       </Suspense>
       </ErrorBoundary>
