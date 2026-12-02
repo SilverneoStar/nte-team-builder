@@ -105,7 +105,7 @@ export default function GearCompare({ character: c }) {
     verdict = Math.abs(d) <= 2 ? { text: `About even for ${c.name}`, sub: out } : { win: d > 0 ? 'B' : 'A', text: `${d > 0 ? 'B' : 'A'} fits ${c.name} better`, sub: out };
   }
   const rows = res
-    ? ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored'].map((k) => {
+    ? ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored', 'RES ignored'].map((k) => {
         const va = res.A.inCombat[k] ?? 0;
         const vb = res.B.inCombat[k] ?? 0;
         return { k, va, vb, max: Math.max(va, vb, k === 'CRIT Rate' ? 100 : 30) };

@@ -10,7 +10,7 @@
 //   adds a quarter, so a full Mix doubles it, the usual pattern), the set's
 //   4-piece, the Esper's passives and chosen Awakenings, read from their text
 //   at full stacks (lib/buffText.js). Buffs for some hits count at half.
-// - Damage: ATK × crit × (1 + DMG%) × DEF ignored, relative between sides.
+// - Damage: ATK × crit × (1 + DMG%) × DEF ignored × RES ignored, relative between sides.
 // - Fit: 40 from the guides' ranking of the Arc and set, 60 from Damage
 //   (Damage Espers) or from squad buffs (Buff and Survival Espers).
 import { ARCS, ARC_BY_ID, RECOMMENDED } from '../data/arcs.js';
@@ -46,7 +46,7 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList) {
     'CRIT DMG': row('CRIT DMG'),
     'DMG%': row(`${elName} DMG%`) + row('DMG%'),
   };
-  const combat = { 'ATK%': 0, 'CRIT Rate': 0, 'CRIT DMG': 0, 'DMG%': 0, 'DEF ignored': 0, 'HP%': 0 };
+  const combat = { 'ATK%': 0, 'CRIT Rate': 0, 'CRIT DMG': 0, 'DMG%': 0, 'DEF ignored': 0, 'RES ignored': 0, 'HP%': 0 };
   const squad = { 'ATK%': 0, 'CRIT DMG': 0, 'DMG%': 0 };
   const effects = [];
   const nice = { 'ATK%': 'ATK', 'DMG%': 'DMG', 'HP%': 'HP' };
@@ -84,7 +84,10 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList) {
   const dmgPct = screen['DMG%'] + combat['DMG%'];
   // DMG% shares a bucket with team buffs, so a typical +40% already in the
   // fight keeps one set's +10% from counting as a full 10%.
-  const output = atk * (1 + (cr / 100) * (cd / 100)) * (1 + (40 + dmgPct) / 100) * (1 + combat['DEF ignored'] / 200);
+  // RES ignored is its own multiplier: each % of the enemy's RES removed is
+  // about 1% more damage of that element (it doesn't share the DMG% bucket).
+  const output =
+    atk * (1 + (cr / 100) * (cd / 100)) * (1 + (40 + dmgPct) / 100) * (1 + combat['DEF ignored'] / 200) * (1 + combat['RES ignored'] / 100);
 
   const arcs = rankedArcs(character);
   const sets = cartridgesFor(character);
@@ -95,7 +98,7 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList) {
     rankArc: arcs.indexOf(build.arc),
     rankSet: sets.indexOf(build.cartridge),
     screen,
-    inCombat: { ATK: atk, 'CRIT Rate': Math.round(cr * 10) / 10, 'CRIT DMG': Math.round(cd * 10) / 10, 'DMG%': Math.round(dmgPct * 10) / 10, 'DEF ignored': combat['DEF ignored'] },
+    inCombat: { ATK: atk, 'CRIT Rate': Math.round(cr * 10) / 10, 'CRIT DMG': Math.round(cd * 10) / 10, 'DMG%': Math.round(dmgPct * 10) / 10, 'DEF ignored': combat['DEF ignored'], 'RES ignored': combat['RES ignored'] },
     squad,
     effects,
     output,

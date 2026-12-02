@@ -39,7 +39,10 @@ export function parseBuffs(texts) {
           return ' ';
         });
       };
-      take(new RegExp(`ignores? (?:another )?([\\d.]+)% (${ELS}) RES`, 'gi'), (m) => push('DMG%', n(m[1]) / k, { el: m[2].toLowerCase(), res: true }));
+      // "Ignores 12% Chaos RES; 24% for 20s after ...": full stacks takes the higher one.
+      take(new RegExp(`ignores? (?:another )?([\\d.]+)% (${ELS}) RES(?:; ([\\d.]+)% for \\d+s)?`, 'gi'), (m) =>
+        push('RES ignored', Math.max(n(m[1]), m[3] ? n(m[3]) : 0) / k, { el: m[2].toLowerCase(), res: true }),
+      );
       take(/ignores? (?:another )?([\d.]+)% (?:of )?(?:enemy |the enemy's |enemy’s )?DEF/gi, (m) => push('DEF ignored', n(m[1]) / k));
       take(new RegExp(`(${ELS}) DMG(?: Bonus)? \\+([\\d.]+)%|\\+([\\d.]+)% (${ELS}) DMG`, 'gi'), (m) =>
         push('DMG%', n(m[2] ?? m[3]), { el: (m[1] ?? m[4]).toLowerCase(), part }),
