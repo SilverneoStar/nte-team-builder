@@ -12473,3 +12473,10 @@ th[aria-sort='descending'] .th-btn {
 .setcmp__awaken label { display: inline-flex; align-items: center; gap: 5px; font: 600 13px var(--font-mono); cursor: pointer; }
 .setcmp__wrow { grid-template-columns: 1fr 76px; }
 .setcmp__side > .setcmp__badge { position: static; }
+.setcmp__mine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+  font-size: 0.9rem;
+}

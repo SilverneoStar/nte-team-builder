@@ -95,7 +95,9 @@ export default function GearCompare({ character: c }) {
   });
   const list = AWAKENINGS[c.id] ?? [];
   const [awakened, setAwakened] = useState(() => mine?.awakeningOrder ?? []);
-  const res = useMemo(() => compareGear(c, A, B, awakened), [c, A, B, awakened]);
+  const canUseMine = !!(mine?.pieces?.length || mine?.cartStats?.main?.stat);
+  const [useMine, setUseMine] = useState(canUseMine);
+  const res = useMemo(() => compareGear(c, A, B, awakened, useMine && canUseMine ? mine : null), [c, A, B, awakened, useMine, canUseMine, mine]);
 
   let verdict = null;
   if (res) {
@@ -115,9 +117,18 @@ export default function GearCompare({ character: c }) {
   return (
     <section className="setcmp setcmp--bare">
       <p className="muted small">
-        Each side is the best build for its picks: the suggested Console layout for that Cartridge set and the recommended stats at their best S-rank values,
-        so the difference comes from the Arc and set. {c.name}’s passives and the Awakenings below count on both sides.
+        {useMine && canUseMine
+          ? `Both sides use your ${c.name} build’s Cartridge and module stats (from My build): on a side with your set, your build as it is; on the other, your rolls moved onto that set’s Console layout.`
+          : 'Each side is the best build for its picks: the suggested Console layout for that Cartridge set and the recommended stats at their best S-rank values, so the difference comes from the Arc and set.'}{' '}
+        {c.name}’s passives and the Awakenings below count on both sides.
       </p>
+      {canUseMine ? (
+        <label className="setcmp__mine">
+          <input type="checkbox" checked={useMine} onChange={(e) => setUseMine(e.target.checked)} /> Use my build’s sub stats
+        </label>
+      ) : (
+        <p className="muted small">Save {c.name}’s build under My build to compare with your own Cartridge and module sub stats.</p>
+      )}
       {list.length > 0 && (
         <fieldset className="setcmp__awaken">
           <legend>Awakenings (both sides)</legend>

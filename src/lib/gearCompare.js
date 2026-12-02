@@ -31,9 +31,24 @@ export function rankedArcs(character) {
   return [...new Set([sig, ...(RECOMMENDED[character.id] ?? [])].filter(Boolean))];
 }
 
-function sideOf(character, { arc, mix = 1, cartridge }, kitList) {
-  const build = bestBuild(character, { cartridge, arc });
-  if (!build) return null;
+// Your own rolls on another set's layout: your Cartridge stats, and your
+// modules' stats moved onto that set's pieces in order (repeating if it has
+// more pieces), so only the set, its shapes and the Arc change.
+function withOwnRolls(build, own) {
+  const mods = (own?.pieces ?? []).map((p) => p.stats).filter(Boolean);
+  if (!mods.length && !own?.cartStats) return build;
+  return {
+    ...build,
+    cartStats: own.cartStats ?? build.cartStats,
+    pieces: mods.length ? build.pieces.map((p, i) => ({ ...p, stats: mods[i % mods.length] })) : build.pieces,
+  };
+}
+
+function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
+  const best = bestBuild(character, { cartridge, arc });
+  if (!best) return null;
+  // Your saved build as it is when this side matches its set; otherwise your rolls on this set's layout.
+  const build = !own ? best : own.cartridge === cartridge && own.pieces?.length ? { ...own, arc: best.arc } : withOwnRolls(best, own);
   const stats = computeStats(character, build, '80', { abilityBonus: true });
   if (!stats) return null;
   const row = (s) => stats.rows.find((r) => r.stat === s)?.total ?? 0;
@@ -119,10 +134,10 @@ export function kitList(character, awakened = []) {
 const recPoints = (ra, rs) => (ra === 0 ? 22 : ra === 1 ? 18 : ra > 1 ? 14 : 6) + (rs === 0 ? 18 : rs === 1 ? 14 : rs > 1 ? 11 : 4);
 
 /** Both sides, scored against each other. Null when either can't be built. */
-export function compareGear(character, A0, B0, awakened = []) {
+export function compareGear(character, A0, B0, awakened = [], own = null) {
   const kit = kitList(character, awakened);
-  const A = sideOf(character, A0, kit);
-  const B = sideOf(character, B0, kit);
+  const A = sideOf(character, A0, kit, own);
+  const B = sideOf(character, B0, kit, own);
   if (!A || !B) return null;
   const damage = character.roles.includes('Damage');
   const best = Math.max(A.output, B.output);
