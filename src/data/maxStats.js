@@ -50,6 +50,8 @@ const MEASURED = {
   iroi: s(17210, 596, 909, { critRate: 5, critDmg: 50, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
   zankou: s(15514, 660, 909, { critRate: 5, critDmg: 50, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
   jiuyuan: s(15635, 652, 909, { critRate: 5, critDmg: 50, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
+  // neverness.gg's stats-by-level table (Dec 2026); matches the level rule exactly.
+  exe: s(15271, 676, 884, { critRate: 5, critDmg: 50, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
   // Bare Level 80 Attributes screen (project owner, Nov 2026): 15,392 HP,
   // 660 + 6 ATK, 909 + 12 DEF, CRIT DMG 64% (the + parts: ABILITY_BONUS).
   elyms: s(15392, 666, 921, { critRate: 5, critDmg: 64, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),

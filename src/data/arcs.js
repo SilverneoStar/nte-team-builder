@@ -30,7 +30,7 @@ export const ARCS = [
   arc('Contemplative Cat', 'S', 'Gas', 512, 'Crit DMG 44%', 'Cosmos DMG rises with Fons held, up to 10 stacks.', 'chiz'),
   arc('Crime and Punishment', 'S', 'Gas', 570, 'Crit Rate 24%', 'Psyche DMG +20% and Cycle Intensity up. After Ultimate, team Crit DMG up.', 'blackbird'),
   arc('Day Off', 'S', 'Solid', 512, 'Charge Efficiency 33%', 'ATK up; Eclipse restores Ultimate Energy on kills. Free from the Eclipse side quest; built for Esper Zero.'),
-  arc('Dotted Horizon', 'S', 'Plasma', 570, 'Crit DMG 48%', 'CRIT DMG +28% and ATK +28%; Chaos DMG gives summons +2% DMG for 20s (up to 10 stacks).', 'exe', { upcoming: true }),
+  arc('Dotted Horizon', 'S', 'Plasma', 570, 'Crit DMG 48%', 'CRIT DMG +28% and ATK +28%; Chaos DMG gives summons +2% DMG for 20s (up to 10 stacks).', 'exe'),
   arc('Echoes on Hold', 'S', 'Solid', 570, 'Crit Rate 24%', 'ATK +15%; team ignores DEF after her Ultimate’s follow-ups and Cosmos RES after her Redirect Skill.', 'elyms'),
   arc('Eternal Waltz', 'S', 'Condensate', 424, 'HP 41.25%', 'Max HP up; Mental DMG up after Ultimate.', 'fadia'),
   arc('Far Side of the Moon', 'S', 'Liquid', 570, 'Crit DMG 48%', 'Crit Rate +15%; Redirect Skill and Basic Attack DMG up, plus Lakshana DMG for 15s after a Redirect Skill.', 'akane'),
@@ -194,7 +194,8 @@ export const RECOMMENDED = {
   elyms: ['the-rain-that-shook-the-world', 'marching-beyond-time', 'fluff-of-fearlessness'],
   // Exe: @Nteupdates' guide (Nov 2026): Ready-Ready as the alternative,
   // Fluff of Fortitude for universal DMG, Oraora! free.
-  exe: ['ready-ready', 'fluff-of-fortitude', 'oraora'],
+  // Exe: NTEBuild's build page (Nov 30, 2026): Dotted Horizon (signature), then these.
+  exe: ['ready-ready', 'voice-of-the-voyager', 'fluff-of-fortitude', 'song-of-the-whale'],
   fadia: ['eternal-waltz', 'the-good-the-bad-the-bitter', 'a-time-will-come'],
   haniel: ['blow-up-the-crowd', 'time-bandit', 'day-off'],
   hathor: ['raging-flames', 'fluff-of-fortitude', 'song-of-the-whale'],

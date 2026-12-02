@@ -33,6 +33,11 @@ export const ALL_PRESETS = [
   // current limited teammates and a free-to-play one for new players.
   { name: 'Exe Premium', members: ['exe', 'blackbird', 'sakiri', 'haniel'], why: 'His current best team: Blackbird and Sakiri support his Chaos damage and Haniel buffs ATK, with Hootie adding another summon for Burst Overclock’s DMG stacks. Iroi can take Haniel’s place for healing.' },
   { name: 'Exe F2P', members: ['exe', 'sakiri', 'haniel', 'daffodill'], why: 'Free-to-play option for new players: Sakiri and Haniel buff him (Hootie also counts as a summon for his DMG stacks) and Daffodill breaks enemies for the team.' },
+  // Exe teams from NTEBuild's Exe build page (Nov 30, 2026). Its best team
+  // (Blackbird, Sakiri, Linko) is 'Exe Synced' below.
+  { name: 'Exe Fadia', members: ['exe', 'blackbird', 'fadia', 'iroi'], why: 'Blackbird triggers Nova with Exe for his Passive 1, Fadia keeps the team safe and Iroi supports.' },
+  { name: 'Exe Zankou', members: ['exe', 'zankou', 'daffodill', 'iroi'], why: 'Zankou deals Incantation sub-DPS, Daffodill adds Chaos burst damage and Iroi supports.' },
+  { name: 'Exe Daffodill', members: ['exe', 'daffodill', 'sakiri', 'iroi'], why: 'Daffodill adds Chaos burst damage, Sakiri buffs him and Iroi supports.' },
   // Exe teams from @Nteupdates' Exe guide (Nov 2026), ahead of his release.
   // Its "prediction" team with unreleased Espers is left out.
   { name: 'Exe Synced', members: ['exe', 'blackbird', 'linko', 'sakiri'], why: 'Blackbird and Sakiri support Exe’s Chaos damage; Linko adds Synced Strikes.' },
