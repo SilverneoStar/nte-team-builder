@@ -23,6 +23,10 @@
 # only on the official NTE Global channel (Covers & specials), and AmaLee's
 # English version of Play On! from her own channel.
 
+# Blue Light: a 2-song album on YouTube Music, added Dec 3 2026 (date = when it was added).
+[Blue Light | 2026-12-03]
+Blue Light | https://www.youtube.com/playlist?list=OLAK5uy_ncyFyvHL--3qD3cQSKtTsLVv8LU9MV-x4
+
 [Covers & specials | 2026-10-14]
 God Knows... (NTE Cover Ver.) | https://youtu.be/2UqN7dDMCok
 Mayoiuta (covered by NTE) | https://youtu.be/tVOjvngUElM
