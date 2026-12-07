@@ -43,7 +43,7 @@ const BUBBLE_PATH = 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12Z';
 // so cards don't need every handle (they changed and cluttered the cards).
 export const LINKS = [
   { icon: 'web', text: SITE, main: true },
-  { icon: 'chat', text: 'Socials & updates: site footer' },
+  { icon: 'chat', text: '@SilverStarneo · @SSN_Cortado' },
 ];
 
 /** Draws a 24-unit icon scaled to `size`, top-left at (x, y). */
