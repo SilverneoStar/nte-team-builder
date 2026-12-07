@@ -13,7 +13,7 @@ import { AWAKENING_ORDER } from '../data/awakeningOrder.js';
 import { bestBuild } from '../data/bestBuild.js';
 import { ENDGAME } from '../data/endgame.js';
 import { analyzeTeam } from './analyze.js';
-import { alternativesFor, cartTile, drawAwakenStep, loadAwakeningIcons, statLabel } from './buildCard.js';
+import { ALT_LABEL, alternativesFor, cartTile, drawAwakenStep, loadAwakeningIcons, statLabel } from './buildCard.js';
 import { drawLinksLine, measureLinksLine } from './cardLinks.js';
 import { drawSkillPriority, loadSkillPriorityIcons, skillPriorityFor } from './skillPriorityDraw.js';
 import { drawPortraitBackdrop, setPortraitShadow } from './arcPattern.js';
@@ -164,6 +164,8 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
   const mates = [...new Set(shown.flatMap((p) => p.members))];
   const ao = AWAKENING_ORDER[c.id];
   const awakenIcons = await loadAwakeningIcons(c.id);
+  const altArcs = alt.arcs ?? [];
+  const altArcArts = await Promise.all(altArcs.map((x) => loadArcArt(base, x.arc.id, 256)));
   const sp = skillPriorityFor(c.id);
   const spIcons = sp ? await loadSkillPriorityIcons(c.id) : {};
 
@@ -172,7 +174,7 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
     loadImage(`${base}icons/elements/${c.element}.webp`),
     loadImage(`${base}mascot.svg`),
     arc ? loadArcArt(base, arc.id, 256) : null,
-    alt.arc ? loadArcArt(base, alt.arc.id, 256) : null,
+    null,
     best?.cartridge ? loadImage(`${base}icons/cartridges/${best.cartridge}.webp`) : null,
     ...alt.cartridges.map((id) => loadImage(`${base}icons/cartridges/${id}.webp`)),
     ...mates.map((id) => loadImage(`${base}characters/${portraitPath(id)}`)),
@@ -192,7 +194,7 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
   drawBandBackdrop(ctx, CHAR_CARD_W, CHAR_CARD_H, evenBands(CHAR_CARD_H));
 
   const PAD = 40;
-  const GAP = 24;
+  const GAP = 16;
   const COL = (CHAR_CARD_W - PAD * 2 - GAP) / 2;
   const LX = PAD;
   const RX = PAD + COL + GAP;
@@ -246,23 +248,16 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
     y += 46;
     const tag = arcTag(arc, c) === 'sig' ? 'Signature' : null;
     iconLine(ctx, arcArt, ix, y, 40, arc.name, tag ?? `${arc.rarity}-rank`, ix + iw, `700 20px ${BODY}`);
-    if (alt.arc) {
+    // A limited / Battle Pass alternative, then a free one, in a label column.
+    ctx.font = `700 12px ${MONO}`;
+    const lw = Math.max(0, ...altArcs.map((x) => ctx.measureText(ALT_LABEL[x.access]).width)) + 12;
+    altArcs.forEach((x, i) => {
       y += 34;
       ctx.font = `700 12px ${MONO}`;
-      ctx.fillStyle = K.muted;
-      ctx.fillText('ALT', ix + 6, y);
-      iconLine(
-        ctx,
-        altArcArt,
-        ix + 50,
-        y,
-        26,
-        alt.arc.name,
-        arcAccess(alt.arc.id) === 'pass' ? 'Battle pass' : 'Free',
-        ix + iw,
-        `600 16px ${BODY}`,
-      );
-    }
+      ctx.fillStyle = x.access === 'free' ? '#7fd6a4' : K.pink;
+      ctx.fillText(ALT_LABEL[x.access], ix + 6, y);
+      iconLine(ctx, altArcArts[i], ix + 6 + lw, y, 26, x.arc.name, `${x.arc.rarity}-rank`, ix + iw, `600 16px ${BODY}`);
+    });
   }
   if (best?.cartridge) {
     y += 22;

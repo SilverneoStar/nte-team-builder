@@ -467,7 +467,7 @@ export async function renderFarmCard(character, { base = '/', scale = 2, format 
 
   // ---- Groups ----
   const by = Object.fromEntries(list.groups.map((g) => [g.id, g]));
-  const GAP = 20;
+  const GAP = 12;
   const TOP = HY + 84 + GAP;
   const ROW = ig ? (arcGroup ? 192 : 250) : 214;
   // Row 1: boss + weekly + EXP
@@ -725,7 +725,7 @@ export async function renderArcFarmCard(arc, { base = '/', scale = 2, format = '
   drawMascot(ctx, await loadImage(`${base}mascot.svg`), ig ? W - PAD - 96 + 6 : RX + RW - 102, ig ? PAD - 8 : HY - 8, 96);
 
   // ---- Groups ----
-  const GAP = 20;
+  const GAP = 12;
   const TOP = HY + 84 + GAP;
   const ROW = ig ? Math.floor((H - 96 - SRC_H - GAP - TOP - (sources.length ? GAP : 0)) / 2) : 252;
   const half = (RW - GAP) / 2;

@@ -124,11 +124,13 @@ export function arcPicks(character, best) {
   const free = freeArcs(character.id).filter((a) => a.id !== first.id);
   const guide = listed.filter((a) => !free.some((f) => f.id === a.id));
   let more = [...guide.slice(0, 3 - free.length), ...free];
-  const easy = (a) => ['free', 'pass'].includes(arcAccess(a.id));
-  if (!more.some(easy)) {
-    const alt = alternativesFor(character, first.id).arc;
-    if (alt && !more.some((a) => a.id === alt.id)) more = [...more.slice(0, 2), alt];
-  }
+  // At least two alternatives: a limited or Battle Pass one and a free one.
+  const has = (kinds) => more.some((a) => kinds.includes(arcAccess(a.id)));
+  const need = alternativesFor(character, first.id)
+    .arcs.filter((x) => !has(x.access === 'free' ? ['free'] : ['limited', 'pass']))
+    .map((x) => x.arc);
+  // Kept to three: the guide picks make room for the missing kinds.
+  if (need.length) more = [...more.filter((a) => !need.includes(a)).slice(0, 3 - need.length), ...need];
   return {
     best: first,
     bestTag: first.signature === character.id ? 'SIGNATURE' : 'BEST',
@@ -293,7 +295,7 @@ export async function renderGuideCard(character, { base = '/', scale = 2 } = {})
   drawBandBackdrop(ctx, W, H, evenBands(H));
 
   const PAD = 40;
-  const GAP = 22;
+  const GAP = 14;
   const COL = (W - PAD * 2 - GAP) / 2;
   const LX = PAD;
   const RX = PAD + COL + GAP;
@@ -434,8 +436,10 @@ export async function renderGuideCard(character, { base = '/', scale = 2 } = {})
     if (sp && end - y >= 110) {
       label(ctx, 'LEVEL SKILLS FIRST', ix, y);
       y += 14;
+      // Smaller icons leave the Awakening order room to sit under them at a good size.
+      const tight = end - y < 200;
       y += drawSkillPriority(ctx, sp.tiers, spIcons, ix, y, iw, {
-        d: 60, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor, labelPx: 16,
+        d: tight ? 48 : 60, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor, labelPx: 16,
       }) + 26;
     }
     statsY = y;
@@ -545,28 +549,44 @@ export async function renderGuideCard(character, { base = '/', scale = 2 } = {})
       });
       y += 94 - Math.min(pushed, 12);
     }
-    // Alternatives: one line each (art, name, rank, access tag), as many as fit.
+    // Compact rows; when they don't all fit, two side by side per row so both a
+    // limited / Battle Pass and a free alternative always show.
     const room = R2Y + ROW2 - 16 - y;
-    const rowH = 54;
-    const S = 42;
-    arcs.more.slice(0, Math.max(0, Math.floor((room + rowH - S) / rowH))).forEach((m, i) => {
-      const ry = y + i * rowH;
-      art(ctx, moreImgs[i], ix, ry, S, 8);
-      const mx = ix + S + 14;
+    const S = 38;
+    const rowH = 46;
+    const fitRows = Math.max(0, Math.floor((room + rowH - S) / rowH));
+    const cols = fitRows >= arcs.more.length ? 1 : 2;
+    const cellW = cols === 1 ? iw : (iw - 16) / 2;
+    arcs.more.slice(0, fitRows * cols).forEach((m, i) => {
+      const cx = ix + (i % cols) * (cellW + 16);
+      const ry = y + Math.floor(i / cols) * rowH;
+      art(ctx, moreImgs[i], cx, ry, S, 8);
+      const mx = cx + S + 12;
       ctx.font = `700 12px ${MONO}`;
       const tagW = ctx.measureText(m.tag).width + 14;
-      ctx.font = `600 13px ${MONO}`;
       const rk = `${m.arc.rarity}-RANK`;
-      const rkW = ctx.measureText(rk).width;
-      ctx.font = `600 20px ${BODY}`;
-      ctx.fillStyle = K.fg;
-      const t = fitLine(ctx, m.arc.name, iw - S - 14 - rkW - tagW - 24, 14);
-      ctx.fillText(t, mx, ry + 27);
-      const tw = ctx.measureText(t).width;
-      ctx.font = `600 13px ${MONO}`;
-      ctx.fillStyle = K.muted;
-      ctx.fillText(rk, mx + tw + 10, ry + 27);
-      tag(ctx, m.tag, ix + iw - tagW, ry + 26, TAG_STYLE[m.tag] ?? TAG_STYLE.STANDARD);
+      if (cols === 1) {
+        ctx.font = `600 13px ${MONO}`;
+        const rkW = ctx.measureText(rk).width;
+        ctx.font = `600 20px ${BODY}`;
+        ctx.fillStyle = K.fg;
+        const t = fitLine(ctx, m.arc.name, cellW - S - 12 - rkW - tagW - 24, 14);
+        ctx.fillText(t, mx, ry + 25);
+        const tw = ctx.measureText(t).width;
+        ctx.font = `600 13px ${MONO}`;
+        ctx.fillStyle = K.muted;
+        ctx.fillText(rk, mx + tw + 10, ry + 25);
+        tag(ctx, m.tag, cx + cellW - tagW, ry + 24, TAG_STYLE[m.tag] ?? TAG_STYLE.STANDARD);
+      } else {
+        // Name on top; rank and how to get it under it.
+        ctx.font = `600 18px ${BODY}`;
+        ctx.fillStyle = K.fg;
+        ctx.fillText(fitLine(ctx, m.arc.name, cellW - S - 12, 13), mx, ry + 15);
+        tag(ctx, m.tag, mx, ry + 36, TAG_STYLE[m.tag] ?? TAG_STYLE.STANDARD);
+        ctx.font = `600 12px ${MONO}`;
+        ctx.fillStyle = K.muted;
+        ctx.fillText(rk, mx + tagW + 8, ry + 36);
+      }
     });
   }
 

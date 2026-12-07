@@ -134,7 +134,6 @@ export function characterBuild(character, { team = null, current = null, source 
   };
 }
 
-const EASY = ['free', 'pass'];
 
 /**
  * Best backup picks beside what the card shows. The Arc is one anyone can
@@ -144,22 +143,27 @@ const EASY = ['free', 'pass'];
  * are the next ones in the guides' ranking.
  */
 export function alternativesFor(character, arcId, shownCarts = []) {
-  const ok = (a) =>
-    a && a.id !== arcId && a.type === character.arcType && a.rarity !== 'B' && EASY.includes(arcAccess(a.id));
+  const usable = (a) => a && a.id !== arcId && a.type === character.arcType && a.rarity !== 'B';
   const sig = ARCS.find((a) => a.signature === character.id)?.id;
-  // Free picks first (S-rank, then A-rank), then the signature and the guides' list.
-  const listed = [...new Set([...(FREE_ARCS[character.id] ?? []), sig, ...(RECOMMENDED[character.id] ?? [])])].map(
-    (id) => ARC_BY_ID[id],
-  );
-  const altArc =
-    listed.find(ok) ??
-    ARCS.find((a) => ok(a) && a.name.startsWith('Fluff of')) ??
-    ARCS.filter(ok).sort((a, b) => b.atk - a.atk)[0];
+  // Guide picks first (free list, signature, recommended), then the rest by ATK.
+  const listed = [...new Set([...(FREE_ARCS[character.id] ?? []), sig, ...(RECOMMENDED[character.id] ?? [])])]
+    .map((id) => ARC_BY_ID[id])
+    .filter(usable);
+  const byAtk = ARCS.filter(usable).sort((a, b) => (b.rarity === 'S') - (a.rarity === 'S') || b.atk - a.atk);
+  const pick = (want, extra = []) =>
+    [...listed, ...extra, ...byAtk].find((a) => want.includes(arcAccess(a.id))) ?? null;
+  // Two alternatives: a limited or Battle Pass one, and one anyone can get for free.
+  const premium = pick(['limited', 'pass']);
+  const free = pick(['free'], ARCS.filter((a) => usable(a) && a.name.startsWith('Fluff of')));
+  const arcs = [premium, free].filter(Boolean).map((a) => ({ arc: a, access: arcAccess(a.id) }));
   const carts = cartridgesFor(character)
     .filter((id) => !shownCarts.includes(id))
     .slice(0, 2);
-  return { arc: altArc ?? null, cartridges: carts };
+  return { arc: free ?? premium ?? null, arcs, cartridges: carts };
 }
+
+/** "LIMITED" / "BATTLE PASS" / "FREE" for an alternative's label. */
+export const ALT_LABEL = { limited: 'LIMITED', pass: 'BATTLE PASS', free: 'FREE' };
 
 function panel(ctx, x, y, w, h, title) {
   ctx.fillStyle = K.panel;
@@ -223,6 +227,38 @@ export function cartTile(ctx, x, y, size, img) {
  * One line of alternatives: a small mono label, then icon + name items.
  * Items that don't fit before `right` are dropped; the last kept name is shortened.
  */
+/** Alternatives as rows: an access label in a fixed column, then icon, name and note. */
+export function altRows(ctx, x, y, right, rows, rowH = 30) {
+  ctx.font = `700 13px ${MONO}`;
+  const lw = Math.max(...rows.map((r) => ctx.measureText(r.label).width)) + 14;
+  rows.forEach((r, i) => {
+    const ry = y + i * rowH;
+    ctx.font = `700 13px ${MONO}`;
+    ctx.fillStyle = r.label === 'FREE' ? '#7fd6a4' : K.pink;
+    ctx.fillText(r.label, x, ry);
+    let cx = x + lw;
+    if (r.img) {
+      ctx.save();
+      roundRect(ctx, cx, ry - 18, 24, 24, 6);
+      ctx.clip();
+      ctx.drawImage(r.img, cx, ry - 18, 24, 24);
+      ctx.restore();
+      cx += 31;
+    }
+    ctx.font = `600 18px ${BODY}`;
+    ctx.fillStyle = K.fg;
+    const name = fitLine(ctx, r.name, right - cx - 70, 12);
+    ctx.fillText(name, cx, ry);
+    cx += ctx.measureText(name).width;
+    if (r.note) {
+      ctx.font = `600 15px ${BODY}`;
+      ctx.fillStyle = K.muted;
+      const note = `  ·  ${r.note}`;
+      if (cx + ctx.measureText(note).width <= right) ctx.fillText(note, cx, ry);
+    }
+  });
+}
+
 function altLine(ctx, x, y, right, label, items) {
   ctx.font = `700 14px ${MONO}`;
   ctx.fillStyle = K.muted;
@@ -629,8 +665,10 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   const info = CHARACTER_CONSOLE[c.id];
   const elColor = EL[c.element] ?? K.pink;
   const alt = build.alternatives ?? { arc: null, cartridges: [] };
-  const [altArcArt, ...altCartImgs] = await Promise.all([
-    alt.arc ? loadArcArt(base, alt.arc.id, 256) : null,
+  const altArcs = alt.arcs ?? [];
+  const altArcArts = await Promise.all(altArcs.map((x) => loadArcArt(base, x.arc.id, 256)));
+  const [, ...altCartImgs] = await Promise.all([
+    null,
     ...alt.cartridges.map((id) => loadImage(`${base}icons/cartridges/${id}.webp`)),
   ]);
   const [portrait, elIcon, cartImg, recCartImg, arcImg, arcArt] = await Promise.all([
@@ -849,11 +887,11 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   }
   ctx.textAlign = 'left';
 
-  const top = ig ? PAD + LW + 16 : PAD + 84 + 16;
+  const top = ig ? PAD + LW + 12 : PAD + 84 + 12;
   const bottom = H - 74;
   const LCW = ig ? 456 : 500;
   const LCX = ig ? PAD : RX;
-  const RCX = LCX + LCW + 16;
+  const RCX = LCX + LCW + 12;
   const RCW = (ig ? W - PAD : RX + RW) - RCX;
   // Instagram: fixed Arc / Cartridge panels, the site links under them, and
   // the Key attributes panel takes the rest of the column.
@@ -920,7 +958,8 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
     stats = stats.filter((x) => target(x.stat) || extraStats.has(x.stat) || !ms);
     stats.sort((a, b) => (target(b.stat) ? 1 : 0) - (target(a.stat) ? 1 : 0));
   }
-  const arcHFor = build.arc && alt.arc ? 172 : 132;
+  // Each alternative Arc is a 30px row under the equipped one.
+  const arcHFor = build.arc && altArcs.length ? 140 + altArcs.length * 30 : 132;
   const statsH = ig ? bottom - top - arcHFor - IG_CART_H - 28 - IG_LINKS_H : eg ? 250 : 214;
   panel(ctx, LCX, top, LCW, statsH, 'Key attributes');
   ctx.textAlign = 'right';
@@ -992,7 +1031,7 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   }
 
   // ---- Arc ----
-  const arcY = top + statsH + 14;
+  const arcY = top + statsH + 12;
   const arcH = arcHFor;
   panel(ctx, LCX, arcY, LCW, arcH, 'Arc');
   if (build.arc) {
@@ -1048,21 +1087,21 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
       ctx.fillText(val, sx, arcY + 115);
       sx += ctx.measureText(val).width + 22;
     }
-    if (alt.arc) {
-      // Best backup Arc, under a hairline.
+    if (altArcs.length) {
+      // Backup Arcs under a hairline: a limited / Battle Pass one, then a free one.
       ctx.strokeStyle = K.line;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(LCX + 18, arcY + 134.5);
       ctx.lineTo(LCX + LCW - 18, arcY + 134.5);
       ctx.stroke();
-      altLine(ctx, LCX + 18, arcY + 160, LCX + LCW - 18, 'ALTERNATIVE', [
-        {
-          img: altArcArt,
-          name: alt.arc.name,
-          note: `${alt.arc.rarity}-rank · ${arcAccess(alt.arc.id) === 'pass' ? 'Battle pass' : 'Free'}`,
-        },
-      ]);
+      altRows(
+        ctx,
+        LCX + 18,
+        arcY + 160,
+        LCX + LCW - 18,
+        altArcs.map((x, i) => ({ label: ALT_LABEL[x.access], img: altArcArts[i], name: x.arc.name, note: `${x.arc.rarity}-rank` })),
+      );
     }
   } else {
     ctx.fillStyle = K.muted;
@@ -1071,7 +1110,7 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   }
 
   // ---- Cartridge stats ----
-  const cY = arcY + arcH + 14;
+  const cY = arcY + arcH + 12;
   const cH = ig ? IG_CART_H : bottom - cY;
   if (ig) drawLinksBlock(ctx, LCX + 6, bottom - 6, { font: `600 15px ${BODY}`, color: K.muted, accent: K.fg });
   panel(ctx, LCX, cY, LCW, cH, 'Cartridge stats');
