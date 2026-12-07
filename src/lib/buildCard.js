@@ -939,7 +939,7 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   } else {
     // One row per stat: name, value, endgame target (gold).
     const maxRows = Math.floor((statsH - 52) / 22);
-    const rowH = Math.min(ig ? 36 : 30, Math.floor((statsH - 52) / Math.min(stats.length, maxRows)));
+    const rowH = Math.min(ig ? (sp ? 32 : 36) : 30, Math.floor((statsH - 52) / Math.min(stats.length, maxRows)));
     const valueX = LCX + LCW - (eg ? 150 : 28);
     const short = (t) => t.replace(/%?\s*~\s*/, '–');
     stats.slice(0, maxRows).forEach((st, i) => {
@@ -976,6 +976,19 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
       }
       ctx.textAlign = 'left';
     });
+    // Instagram: room left under the rows takes the skill priority (the wide
+    // card has it in the left column).
+    const used = 44 + Math.min(stats.length, maxRows) * rowH;
+    const room = statsH - used - 14;
+    if (ig && sp && room >= 96) {
+      const sy = top + used + 12;
+      ctx.fillStyle = K.muted;
+      ctx.font = `600 17px ${BODY}`;
+      ctx.fillText('Level skills first', LCX + 18, sy + 16);
+      drawSkillPriority(ctx, sp.tiers, spIcons, LCX + 18, sy + 28, LCW - 36, {
+        d: Math.min(56, room - 58), labelPx: 15, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor,
+      });
+    }
   }
 
   // ---- Arc ----
@@ -1196,7 +1209,47 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   // Awakening unlock order in the space under the attributes and grid:
   // element-coloured orbs, A6 → A4 → A1 …, one per duplicate.
   const orbTop = Math.max(y + 30 + recList.length * lh + 8, y + 30 + gridSize) + 18;
-  if (!ig && (altCart || altStats)) {
+  // Wide, with room: the recommended set's bonuses on the left, the alternative on the right.
+  const recCart = !ig && !altStats && CARTRIDGE_BY_ID[build.recommended?.cartridge ?? build.cartridge];
+  if (recCart && altCart) {
+    const half = (innerW - 24) / 2;
+    const ay = orbTop;
+    ctx.fillStyle = K.muted;
+    ctx.font = `600 17px ${BODY}`;
+    ctx.fillText('Set bonus', innerX, ay + 14);
+    cartTile(ctx, innerX, ay + 28, 48, build.recommended ? recCartImg : cartImg);
+    ctx.fillStyle = K.fg;
+    ctx.font = `700 18px ${BODY}`;
+    ctx.fillText(fitLine(ctx, recCart.name, half - 62, 14), innerX + 60, ay + 46);
+    ctx.font = `600 14px ${BODY}`;
+    const setLines = [
+      ...wrap(ctx, `2PC: ${recCart.two}`, half - 62, 1),
+      ...wrap(ctx, `4PC: ${recCart.four}`, half - 62, 3),
+    ];
+    setLines.forEach((l, i) => {
+      ctx.fillStyle = l.startsWith('2PC') || l.startsWith('4PC') ? K.label : K.muted;
+      ctx.fillText(l, innerX + 60, ay + 68 + i * 19);
+    });
+    const rx2 = innerX + half + 24;
+    ctx.strokeStyle = K.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(rx2 - 12.5, ay);
+    ctx.lineTo(rx2 - 12.5, ay + 130);
+    ctx.stroke();
+    const cart = CARTRIDGE_BY_ID[altCart];
+    ctx.fillStyle = K.muted;
+    ctx.font = `600 17px ${BODY}`;
+    ctx.fillText('Alternative Cartridge', rx2, ay + 14);
+    cartTile(ctx, rx2, ay + 28, 48, altCartImgs[0]);
+    ctx.fillStyle = K.fg;
+    ctx.font = `700 18px ${BODY}`;
+    ctx.fillText(fitLine(ctx, cart.name, half - 62, 14), rx2 + 60, ay + 46);
+    ctx.fillStyle = K.muted;
+    ctx.font = `600 14px ${BODY}`;
+    wrap(ctx, `4PC: ${cart.four}`, half - 62, 3).forEach((l, i) => ctx.fillText(l, rx2 + 60, ay + 68 + i * 19));
+    if (alt.cartridges[1]) ctx.fillText(`Also: ${CARTRIDGE_BY_ID[alt.cartridges[1]].name}`, rx2, ay + 136);
+  } else if (!ig && (altCart || altStats)) {
     // Alternative Cartridge (the next one the guides rank) and alternative stats.
     let ay = orbTop;
     const half = altCart && altStats ? (innerW - 20) / 2 : innerW;

@@ -15,6 +15,7 @@ import { ENDGAME } from '../data/endgame.js';
 import { analyzeTeam } from './analyze.js';
 import { alternativesFor, cartTile, drawAwakenStep, loadAwakeningIcons, statLabel } from './buildCard.js';
 import { drawLinksLine, measureLinksLine } from './cardLinks.js';
+import { drawSkillPriority, loadSkillPriorityIcons, skillPriorityFor } from './skillPriorityDraw.js';
 import { drawPortraitBackdrop, setPortraitShadow } from './arcPattern.js';
 import {
   BODY,
@@ -163,6 +164,8 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
   const mates = [...new Set(shown.flatMap((p) => p.members))];
   const ao = AWAKENING_ORDER[c.id];
   const awakenIcons = await loadAwakeningIcons(c.id);
+  const sp = skillPriorityFor(c.id);
+  const spIcons = sp ? await loadSkillPriorityIcons(c.id) : {};
 
   const [portrait, elIcon, mascot, arcArt, altArcArt, cartImg, ...rest] = await Promise.all([
     loadImage(`${base}characters/hd/${portraitPath(c.id)}`),
@@ -294,7 +297,14 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
     ctx.fillText('SUBS', ix, y);
     ctx.font = `600 17px ${BODY}`;
     ctx.fillStyle = K.key;
-    const subLines = wrap(ctx, cs.subs.map((s) => statLabel(s.stat)).join('  ›  '), iw - 64, 2);
+    // Lines break between stats, never inside a name ("DMG / Bonus").
+    const subLines = [];
+    for (const nm of cs.subs.map((s) => statLabel(s.stat))) {
+      const last = subLines[subLines.length - 1];
+      if (last && ctx.measureText(`${last}  ›  ${nm}`).width <= iw - 64) subLines[subLines.length - 1] = `${last}  ›  ${nm}`;
+      else subLines.push(last ? `›  ${nm}` : nm);
+    }
+    subLines.length = Math.min(subLines.length, 2);
     subLines.forEach((ln, i) => ctx.fillText(ln, ix + 64, y + i * 24));
     y += (subLines.length - 1) * 24;
   }
@@ -354,6 +364,17 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
     ao.order.forEach((id, i) => {
       const cx = ix + d / 2 + i * (d + gap);
       drawAwakenStep(ctx, cx, cy, d, elColor, i === 0, id, awakenIcons[id]);
+    });
+    y = cy + d / 2;
+  }
+  // Room left at the foot of the panel: which skills to level first.
+  if (sp && BOTTOM - 16 - y >= 130) {
+    y += 44;
+    ctx.font = `700 13px ${MONO}`;
+    ctx.fillStyle = K.muted;
+    ctx.fillText('LEVEL SKILLS FIRST', ix, y);
+    drawSkillPriority(ctx, sp.tiers, spIcons, ix, y + 16, iw, {
+      d: Math.min(56, BOTTOM - 16 - (y + 16) - 34), labelPx: 15, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor,
     });
   }
 

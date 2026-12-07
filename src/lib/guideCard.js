@@ -380,7 +380,8 @@ export async function renderGuideCard(character, { base = '/', scale = 2 } = {})
   const drawAwakening = (ix, iw, y, end) => {
     label(ctx, 'AWAKENING ORDER', ix, y);
     const n = ao.order.length;
-    const d = Math.min(60, (iw - (n - 1) * 8) / n, end - (y + 12));
+    // The A-labels hang a little under each orb, so they keep clear of the panel's edge.
+    const d = Math.min(60, (iw - (n - 1) * 8) / n, end - (y + 12) - 8);
     const gap = (iw - n * d) / Math.max(1, n - 1);
     const cy = y + 12 + d / 2;
     ao.order.forEach((id, i) => {
@@ -389,50 +390,12 @@ export async function renderGuideCard(character, { base = '/', scale = 2 } = {})
   };
   let awakeningDone = !ao?.order?.length;
 
-  // ---- Cartridges ----
-  panel(ctx, LX, GY, COL, ROW1, 'CARTRIDGES', K.gold);
-  {
-    const ix = LX + 22;
-    const iw = COL - 44;
-    let y = GY + 88;
-    const LBL = 52;
-    const LH = 26;
-    const bonusLines = (text) => {
-      ctx.font = `700 19px ${BODY}`;
-      return wrap(ctx, text, iw - LBL, 9).length;
-    };
-    const block = (id, img, kind, tileSize, maxBonusLines) => {
-      const cart = CARTRIDGE_BY_ID[id];
-      tag(ctx, kind, ix, y, kind === 'BEST' ? TAG_STYLE.BEST : TAG_STYLE.STANDARD);
-      y += 12;
-      cartTile(ctx, ix, y, tileSize, img);
-      ctx.font = `700 ${tileSize > 56 ? 26 : 22}px ${BODY}`;
-      ctx.fillStyle = K.fg;
-      ctx.fillText(fitLine(ctx, cart.name, iw - tileSize - 16, 15), ix + tileSize + 16, y + tileSize / 2 + 9);
-      y += tileSize + 26;
-      label(ctx, '2PC', ix, y, K.gold);
-      statLines(ctx, cart.two, ix + LBL, y, iw - LBL, 1, LH, 19);
-      y += 26;
-      label(ctx, '4PC', ix, y, K.gold);
-      const n = statLines(ctx, cart.four, ix + LBL, y, iw - LBL, maxBonusLines, LH, 19);
-      y += (n - 1) * LH + 36;
-    };
-    if (bestCart) block(bestCart, cartImg, 'BEST', 62, 3);
-    // The alternative goes in only when its whole 4-piece text fits.
-    if (altCart) {
-      const need = 12 + 48 + 26 + 26 + (bonusLines(CARTRIDGE_BY_ID[altCart].four) - 1) * LH;
-      // Leaves room at the bottom for the Awakening order.
-      if (y + need <= GY + ROW1 - 16 - (awakeningDone ? 0 : 122)) block(altCart, altCartImg, 'ALTERNATIVE', 48, 4);
-    }
-    // Pinned to the panel's foot.
-    if (!awakeningDone && GY + ROW1 - 16 - (y - 22) >= 76) {
-      drawAwakening(ix, iw, GY + ROW1 - 16 - 76, GY + ROW1 - 16);
-      awakeningDone = true;
-    }
-  }
-
   // ---- Stats & Console ----
+  // Drawn before the Cartridges, so they know whether the Awakening order can
+  // move over here to make room for the alternative Cartridge.
   panel(ctx, RX, GY, COL, ROW1, 'STATS & CONSOLE', K.key);
+  const statsEnd = GY + ROW1 - 18;
+  let statsY;
   {
     const ix = RX + 22;
     const iw = COL - 44;
@@ -475,8 +438,61 @@ export async function renderGuideCard(character, { base = '/', scale = 2 } = {})
         d: 60, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor, labelPx: 16,
       }) + 26;
     }
-    if (!awakeningDone && end - y >= 52) drawAwakening(ix, iw, y, end);
+    statsY = y;
   }
+
+  // ---- Cartridges ----
+  panel(ctx, LX, GY, COL, ROW1, 'CARTRIDGES', K.gold);
+  {
+    const ix = LX + 22;
+    const iw = COL - 44;
+    let y = GY + 88;
+    const LBL = 52;
+    const LH = 26;
+    const bonusLines = (text) => {
+      ctx.font = `700 19px ${BODY}`;
+      return wrap(ctx, text, iw - LBL, 9).length;
+    };
+    const block = (id, img, kind, tileSize, maxBonusLines) => {
+      const cart = CARTRIDGE_BY_ID[id];
+      tag(ctx, kind, ix, y, kind === 'BEST' ? TAG_STYLE.BEST : TAG_STYLE.STANDARD);
+      y += 12;
+      cartTile(ctx, ix, y, tileSize, img);
+      ctx.font = `700 ${tileSize > 56 ? 26 : 22}px ${BODY}`;
+      ctx.fillStyle = K.fg;
+      ctx.fillText(fitLine(ctx, cart.name, iw - tileSize - 16, 15), ix + tileSize + 16, y + tileSize / 2 + 9);
+      y += tileSize + 26;
+      label(ctx, '2PC', ix, y, K.gold);
+      statLines(ctx, cart.two, ix + LBL, y, iw - LBL, 1, LH, 19);
+      y += 26;
+      label(ctx, '4PC', ix, y, K.gold);
+      const n = statLines(ctx, cart.four, ix + LBL, y, iw - LBL, maxBonusLines, LH, 19);
+      y += (n - 1) * LH + 36;
+    };
+    if (bestCart) block(bestCart, cartImg, 'BEST', 62, 3);
+    // The alternative goes in only when its whole 4-piece text fits: with the
+    // Awakening order under it, or with the Awakening order moved to Stats & Console.
+    if (altCart) {
+      const need = 12 + 48 + 26 + 26 + (bonusLines(CARTRIDGE_BY_ID[altCart].four) - 1) * LH;
+      const foot = GY + ROW1 - 16;
+      const statsHasRoom = statsEnd - statsY >= 56;
+      // Stats & Console with room takes the Awakening order (the Cartridges get
+      // their space); otherwise it stays at this panel's foot (76, plus air above).
+      if (!awakeningDone && statsHasRoom && y + need <= foot) {
+        block(altCart, altCartImg, 'ALTERNATIVE', 48, 4);
+        drawAwakening(RX + 22, COL - 44, statsY, statsEnd);
+        awakeningDone = true;
+      } else if (y + need <= foot - (awakeningDone ? 0 : 96)) block(altCart, altCartImg, 'ALTERNATIVE', 48, 4);
+    }
+    // Pinned to the panel's foot.
+    if (!awakeningDone && GY + ROW1 - 16 - (y - 22) >= 76) {
+      drawAwakening(ix, iw, GY + ROW1 - 16 - 76, GY + ROW1 - 16);
+      awakeningDone = true;
+    }
+  }
+
+  if (!awakeningDone && statsEnd - statsY >= 52) drawAwakening(RX + 22, COL - 44, statsY, statsEnd);
+
 
   // ---- Arcs ----
   panel(ctx, LX, R2Y, COL, ROW2, 'ARCS', elColor);

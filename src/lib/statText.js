@@ -1,3 +1,5 @@
+import { shortCandidates } from './textFit.js';
+
 // Splits game text into plain runs, stat keywords and values, so pages and
 // export cards can draw "CRIT DMG" and "+30%" in their highlight colours.
 // Shared by the StatText component (site) and the canvas cards.
@@ -43,7 +45,8 @@ export function statParts(text) {
 
 /**
  * Draws game text on a canvas with stat names and values in their own colours.
- * Truncates with "…" at maxWidth. Returns the drawn width.
+ * Too wide for maxWidth: a shorter version (shortCandidates) first, and "…"
+ * only if none fits. Returns the drawn width.
  */
 export function fillStatText(
   ctx,
@@ -52,6 +55,15 @@ export function fillStatText(
   y,
   { font, numFont = font, color, keyColor, numColor, maxWidth = Infinity },
 ) {
+  const widthOf = (t) =>
+    statParts(t).reduce((n, p) => {
+      ctx.font = p.t === 'num' ? numFont : font;
+      return n + ctx.measureText(p.s).width;
+    }, 0);
+  if (maxWidth < Infinity && widthOf(text) > maxWidth) {
+    const fits = shortCandidates(text).find((c) => widthOf(c) <= maxWidth);
+    if (fits) text = fits;
+  }
   let cx = x;
   const align = ctx.textAlign;
   ctx.textAlign = 'left';

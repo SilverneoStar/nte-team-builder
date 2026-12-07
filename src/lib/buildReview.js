@@ -81,12 +81,15 @@ export function reviewBuild(characterId, build) {
   if (fav.text) notes.push({ tone: 'info', text: `Favoured sub stats: ${fav.text}.` });
 
   if (mainScore == null && !hasSubs) return { score: null, rank: null, notes, hasSubs };
-  // Main 40%, sub stats 60% (Cartridge and modules share it when both are entered).
+  // Main 40%, sub stats 60% (Cartridge and modules share it when both are entered);
+  // an off-recommendation set takes 15% off, no set 10%.
   const parts = [];
   if (subScore != null) parts.push(subScore);
   if (modTotal) parts.push(modScore / modTotal);
   const subPart = parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : null;
-  const score = Math.round(((mainScore ?? 0) * (subPart == null ? 1 : 0.4) + (subPart ?? 0) * 0.6) * 100);
+  // A set they aren't recommended (or none yet) costs points, as its bonuses are part of the build.
+  const setFactor = !build.cartridge ? 0.9 : recSets.length && !recSets.includes(build.cartridge) ? 0.85 : 1;
+  const score = Math.round(((mainScore ?? 0) * (subPart == null ? 1 : 0.4) + (subPart ?? 0) * 0.6) * setFactor * 100);
   const rank = SYNERGY_RANKS.find((r) => score >= r.min).rank;
   return { score, rank, notes, hasSubs };
 }

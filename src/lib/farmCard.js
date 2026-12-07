@@ -108,7 +108,7 @@ function panel(ctx, x, y, w, h, title, where) {
 
 // The item name under its icon: bold, bright and with a dark halo so it reads
 // over the patterned panels.
-function itemName(ctx, name, x, y, size) {
+function itemName(ctx, name, x, y, size, room = size + 12) {
   ctx.save();
   ctx.font = `700 15px ${BODY}`;
   ctx.textAlign = 'center';
@@ -116,7 +116,8 @@ function itemName(ctx, name, x, y, size) {
   ctx.strokeStyle = 'rgba(8,8,12,0.75)';
   ctx.lineWidth = 3;
   ctx.fillStyle = '#ffffff';
-  wrap(ctx, name, size + 12, 2).forEach((l, i) => {
+  // As wide as the gap to the next item allows, so names wrap instead of being cut.
+  wrap(ctx, name, Math.max(size + 12, room), 2).forEach((l, i) => {
     ctx.strokeText(l, x + size / 2, y + size + 22 + i * 18);
     ctx.fillText(l, x + size / 2, y + size + 22 + i * 18);
   });
@@ -124,7 +125,7 @@ function itemName(ctx, name, x, y, size) {
 }
 
 // One material: its icon (no frame) with the amount on it, name underneath.
-function tile(ctx, x, y, size, item, img) {
+function tile(ctx, x, y, size, item, img, room) {
   if (img) {
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.45)';
@@ -136,7 +137,7 @@ function tile(ctx, x, y, size, item, img) {
   }
   // Amount badge
   if (item.badge === false) {
-    itemName(ctx, item.name, x, y, size);
+    itemName(ctx, item.name, x, y, size, room);
     return;
   }
   const label = item.label ?? (item.qty == null ? 'as needed' : (item.approx ? `≈${short(item.qty)}` : `×${short(item.qty)}`));
@@ -156,7 +157,7 @@ function tile(ctx, x, y, size, item, img) {
   ctx.fillText(label, bx + 8, by + bh / 2 + 1);
   ctx.textBaseline = 'alphabetic';
   // Name
-  itemName(ctx, item.name, x, y, size);
+  itemName(ctx, item.name, x, y, size, room);
   ctx.textAlign = 'left';
 }
 
@@ -165,12 +166,13 @@ function group(ctx, x, y, w, h, g, imgs, maxSize = 150) {
   const n = g.items.length;
   // As large as the panel allows: under the title, above a two-line name.
   const size = Math.floor(Math.min(maxSize, h - 46 - shift - 12 - 44, (w - 36 - (n - 1) * 16) / n));
-  const gap = Math.min(44, (w - 36 - n * size) / Math.max(1, n - 1));
+  // Wider panels spread the items out (and give their names more room).
+  const gap = Math.min(80, (w - 36 - n * size) / Math.max(1, n - 1));
   const startX = x + (w - (n * size + (n - 1) * gap)) / 2;
   // Tile plus a two-line name, centred in the space under the title.
   const top = y + 46 + shift;
   const startY = top + Math.max(6, (y + h - 12 - top - (size + 44)) / 2);
-  g.items.forEach((item, i) => tile(ctx, startX + i * (size + gap), startY, size, item, imgs.get(item.name)));
+  g.items.forEach((item, i) => tile(ctx, startX + i * (size + gap), startY, size, item, imgs.get(item.name), size + gap - 10));
 }
 
 const ROMAN = { 2: 'II', 3: 'III', 4: 'IV' };

@@ -2,6 +2,7 @@
 // (fonts, frames, rank badges, Cortado) the other cards reuse. No libraries:
 // plain Canvas 2D, so the image looks the same in every browser and works
 // offline. Loaded only when an image is exported.
+import { shortCandidates } from './textFit.js';
 import { loadImage } from './loadImage.js';
 // Export options moved to exportSettings.js; re-exported so older imports keep working.
 export { EXPORT_SCALE, EXPORT_SIZES, TEAM_LAYOUTS, canvasToBlob } from './exportSettings.js';
@@ -405,8 +406,26 @@ export function fitLine(ctx, text, maxWidth, min = 11) {
   return ctx.measureText(text).width > maxWidth ? wrap(ctx, text, maxWidth, 1)[0] : text;
 }
 
+/**
+ * Wraps text onto at most `lines` lines. Text that doesn't fit is shortened
+ * (shortCandidates) before it is ever cut with "…".
+ */
 export function wrap(ctx, text, maxWidth, lines) {
-  const words = text.split(' ');
+  const out = wrapRaw(ctx, text, maxWidth);
+  if (out.length <= lines) return out;
+  for (const c of shortCandidates(text)) {
+    const l = wrapRaw(ctx, c, maxWidth);
+    if (l.length <= lines) return l;
+  }
+  out.length = lines;
+  let last = out[lines - 1];
+  while (ctx.measureText(`${last}\u2026`).width > maxWidth && last.length) last = last.slice(0, -1);
+  out[lines - 1] = `${last}\u2026`;
+  return out;
+}
+
+function wrapRaw(ctx, text, maxWidth) {
+  const words = String(text).split(' ');
   const out = [];
   let line = '';
   for (const word of words) {
@@ -419,12 +438,6 @@ export function wrap(ctx, text, maxWidth, lines) {
     }
   }
   if (line) out.push(line);
-  if (out.length > lines) {
-    out.length = lines;
-    let last = out[lines - 1];
-    while (ctx.measureText(`${last}\u2026`).width > maxWidth && last.length) last = last.slice(0, -1);
-    out[lines - 1] = `${last}\u2026`;
-  }
   return out;
 }
 
