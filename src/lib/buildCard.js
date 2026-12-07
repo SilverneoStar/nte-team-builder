@@ -890,6 +890,18 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
     ctx.fillStyle = K.muted;
     ctx.fillText('SCAN OR UPLOAD', RX + RW - MS - 28 - QS, PAD + 58);
   }
+  if (qrCode && ig) {
+    // Instagram: the QR code up top beside Cortado, so the Awakening order below
+    // gets the whole foot of its panel.
+    const Q = 96;
+    const qx = mascotX - 16 - Q;
+    const qy = PAD + 2;
+    drawQR(ctx, qrCode, qx, qy, Q);
+    ctx.font = `600 12px ${MONO}`;
+    ctx.fillStyle = K.muted;
+    ctx.fillText('SCAN, OR UPLOAD', qx - 12, qy + Q / 2 - 2);
+    ctx.fillText('THIS IMAGE', qx - 12, qy + Q / 2 + 16);
+  }
   ctx.textAlign = 'left';
 
   const top = ig ? PAD + LW + 12 : PAD + 84 + 12;
@@ -1338,16 +1350,16 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
     const tw = ctx.measureText('Awakening order  ').width;
     ctx.font = `600 15px ${BODY}`;
     ctx.fillText('one per duplicate', innerX + tw, orbTop + 14);
-    // Two rows of three, as big as the space allows (the QR code takes the
-    // bottom-right corner under them).
+    // Two rows of three, as big as the space allows, with room between the rows
+    // for the A-labels that hang under each orb.
     const n = ao.order.length;
     const cols = 3;
     const rows = Math.ceil(n / cols);
     const top0 = orbTop + 30;
-    const space = bottom - 14 - (qrCode ? 112 : 0) - top0;
+    const space = bottom - 14 - top0;
     const cw = innerW / cols;
-    const d = Math.max(44, Math.min(80, Math.floor(space / rows) - 16, cw - 56));
-    const rowH = d + 16;
+    const d = Math.max(44, Math.min(84, Math.floor(space / rows) - 34, cw - 56));
+    const rowH = Math.min(d + 46, Math.floor(space / rows));
     ao.order.forEach((id, i) => {
       const cx = innerX + cw * (i % cols) + cw / 2;
       const cy = top0 + rowH * Math.floor(i / cols) + d / 2;
@@ -1360,20 +1372,6 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
       }
       ctx.textAlign = 'left';
     });
-  }
-
-  if (qrCode && ig) {
-    // Instagram: the QR code sits at the foot of the right column.
-    const Q = 100;
-    const qx = RCX + RCW - 20 - Q;
-    const qy = bottom - 14 - Q;
-    drawQR(ctx, qrCode, qx, qy, Q);
-    ctx.textAlign = 'right';
-    ctx.font = `600 12px ${MONO}`;
-    ctx.fillStyle = K.muted;
-    ctx.fillText('SCAN, OR UPLOAD THIS', qx - 14, qy + Q - 22);
-    ctx.fillText('IMAGE ON THE SITE', qx - 14, qy + Q - 4);
-    ctx.textAlign = 'left';
   }
 
   // ---- Footer: legal line and site links (the QR code and the image carry the
