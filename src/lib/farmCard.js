@@ -33,7 +33,7 @@ import {
   rolesWidth,
   drawMascot,
 } from './teamCard.js';
-import { drawLinksLine } from './cardLinks.js';
+import { drawLinksLine, loadLinkArt } from './cardLinks.js';
 import { drawTagPills, loadTagMarks } from './cardTags.js';
 import { fmt } from './format.js';
 
@@ -305,6 +305,7 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
 
 /** Renders the farm card and returns the canvas (null without material data). */
 export async function renderFarmCard(character, { base = '/', scale = 2, format = 'wide' } = {}) {
+  await loadLinkArt(base);
   const ig = format === 'ig';
   const W = ig ? IG_W : FARM_W;
   const H = ig ? IG_H : FARM_H;
@@ -537,6 +538,7 @@ function circleImage(ctx, img, x, y, d, ring) {
 
 /** Renders the farming card for one Arc (Lv 20 → 80), or null without data. */
 export async function renderArcFarmCard(arc, { base = '/', scale = 2, format = 'wide' } = {}) {
+  await loadLinkArt(base);
   const ig = format === 'ig';
   const W = ig ? IG_W : FARM_W;
   const H = ig ? IG_H : ARC_FARM_H;

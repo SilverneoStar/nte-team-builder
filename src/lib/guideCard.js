@@ -18,7 +18,7 @@ import { drawTagPills, loadTagMarks, tagPillsWidth } from './cardTags.js';
 import { alternativesFor, cartTile, drawAwakenStep, loadAwakeningIcons } from './buildCard.js';
 import { teamsFor } from './characterCard.js';
 import { fillStatText } from './statText.js';
-import { drawLinksLine, measureLinksLine } from './cardLinks.js';
+import { drawLinksLine, measureLinksLine, loadLinkArt } from './cardLinks.js';
 import { materialIconUrl } from './icons.js';
 import { drawSkillPriority, loadSkillPriorityIcons, skillPriorityFor } from './skillPriorityDraw.js';
 import { ARC_MAX_LEVEL, arcAscensionCost } from '../data/arcMaterials.js';
@@ -245,6 +245,7 @@ function outlined(ctx, text, x, y, font, fill, width = 6) {
 // ---------- card ----------
 
 export async function renderGuideCard(character, { base = '/', scale = 2 } = {}) {
+  await loadLinkArt(base);
   await ensureFonts(base);
   const c = character;
   const el = ELEMENT_BY_ID[c.element];

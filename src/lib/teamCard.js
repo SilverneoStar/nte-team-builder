@@ -9,7 +9,7 @@ export { EXPORT_SCALE, EXPORT_SIZES, TEAM_LAYOUTS, canvasToBlob } from './export
 import { loadArcArt } from './arcPlayer.js';
 import { faceY, portraitPath } from './portraits.js';
 import { loadPatterns, paintBackdrop, setPortraitShadow } from './arcPattern.js';
-import { drawLinksLine, measureLinksLine } from './cardLinks.js';
+import { drawLinksLine, measureLinksLine, loadLinkArt } from './cardLinks.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
 import { ARC_BY_ID, arcTag } from '../data/arcs.js';
@@ -827,6 +827,7 @@ function gearTiles(ctx, x, y, w, o) {
  * layout: 'row' (1x4, default) or 'grid' (2x2).
  */
 export async function renderTeamCard(team, { base = '/', layout = 'row', scale = 2 } = {}) {
+  await loadLinkArt(base);
   const side = layout === 'side';
   const grid = layout === 'grid' || side;
   const W = side ? SIDE_W : grid ? GRID_W : CARD_W;

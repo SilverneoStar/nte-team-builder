@@ -23,7 +23,7 @@ import { AWAKENING_ORDER } from '../data/awakeningOrder.js';
 import { skillIconUrl } from './skillIcons.js';
 import { encodeConsoleCode } from './consoleCode.js';
 import { fillStatText } from './statText.js';
-import { drawLinksBlock, drawLinksLine, measureLinksLine } from './cardLinks.js';
+import { drawLinksBlock, drawLinksLine, measureLinksLine, loadLinkArt } from './cardLinks.js';
 import { drawQR, qrText } from './qr.js';
 import { COMMUNITY_BUILDS } from '../data/communityBuilds.js';
 import { drawSkillPriority, loadSkillPriorityIcons, skillPriorityFor } from './skillPriorityDraw.js';
@@ -572,19 +572,23 @@ export function drawAwakenStep(ctx, cx, cy, d, color, first, id, icon, tagScale 
     ctx.restore();
     return;
   }
-  const s = d * 0.7;
+  const s = d * 0.74;
   ctx.drawImage(icon, cx - s / 2, cy - s / 2 - d * 0.06, s, s);
   const fs = Math.max(10, Math.round(d * tagScale));
   ctx.font = `800 ${fs}px ${MONO}`;
   const w = ctx.measureText(id).width + fs * 0.7;
   const h = fs * 1.25;
   const ty = cy + d / 2 - h * 0.45;
-  const tagBg = first ? shade(color, 0.15) : color;
+  // A deep shade of the element colour with a light rim, white text: readable on
+  // every element (the plain colour was too close to white for some).
+  const tagBg = shade(color, first ? -0.55 : -0.45);
   ctx.fillStyle = tagBg;
   roundRect(ctx, cx - w / 2, ty, w, h, h / 2);
   ctx.fill();
-  // Dark text on light element colours (Lakshana gold, Anima green), white on the rest.
-  ctx.fillStyle = luminance(tagBg) > 0.45 ? '#16131b' : '#ffffff';
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(1, fs * 0.1);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
   ctx.fillText(id, cx, ty + h * 0.76);
   ctx.restore();
 }
@@ -652,6 +656,7 @@ export const BUILD_IG_H = 1350;
  * panels, with the portrait and name across the top and the two columns below.
  */
 export async function renderBuildCard(build, { base = '/', scale = 2, format = 'wide' } = {}) {
+  await loadLinkArt(base);
   const ig = format === 'ig';
   const W = ig ? BUILD_IG_W : BUILD_W;
   const H = ig ? BUILD_IG_H : BUILD_H;
@@ -799,7 +804,7 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
       ctx.font = `600 17px ${BODY}`;
       ctx.fillText('Level skills first', tx0, sy + 16);
       ly = sy + 26 + drawSkillPriority(ctx, sp.tiers, spIcons, tx0, sy + 26, TW, {
-        d: Math.min(ao ? 42 : 56, spRoom - 50), labelPx: 15, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor,
+        d: Math.min(ao ? 48 : 58, spRoom - 50), labelPx: 16, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor,
       });
     }
     if (ao && colBottom - (ly + 4) >= 26 + 2 * 50) {
@@ -989,11 +994,11 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
         ctx.fill();
       }
       const base = sy + rowH / 2 + 5;
-      ctx.font = `600 18px ${BODY}`;
-      ctx.fillStyle = K.label;
+      ctx.font = `600 ${rowH >= 28 ? 19 : 18}px ${BODY}`;
+      ctx.fillStyle = K.fg;
       ctx.fillText(wrap(ctx, statLabel(st.stat), valueX - LCX - 130, 1)[0], LCX + 24, base);
       ctx.textAlign = 'right';
-      ctx.font = `700 17px ${MONO}`;
+      ctx.font = `700 ${rowH >= 28 ? 19 : 18}px ${MONO}`;
       ctx.fillStyle = st.value == null ? K.muted : K.num;
       const capped = st.stat === 'CRIT Rate' && Number(st.value) > 100;
       // Estimated base (no in-game Level 80 values yet): mark HP/ATK/DEF as approximate.
@@ -1147,12 +1152,12 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
     ctx.font = `700 14px ${MONO}`;
     ctx.fillStyle = i === 0 ? K.gold : K.muted;
     ctx.fillText(r.k.toUpperCase(), LCX + 30, ry + rowH / 2 + 2);
-    ctx.font = `600 18px ${BODY}`;
-    ctx.fillStyle = r.value ? K.label : K.key;
+    ctx.font = `600 19px ${BODY}`;
+    ctx.fillStyle = r.value ? K.fg : K.key;
     ctx.fillText(statLabel(r.stat), LCX + 82, ry + rowH / 2 + 3);
     if (r.value) {
       ctx.textAlign = 'right';
-      ctx.font = `700 17px ${MONO}`;
+      ctx.font = `700 19px ${MONO}`;
       ctx.fillStyle = K.num;
       ctx.fillText(statValue(r.stat, r.value), LCX + LCW - 30, ry + rowH / 2 + 3);
       ctx.textAlign = 'left';
@@ -1371,8 +1376,9 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
     ctx.textAlign = 'left';
   }
 
-  // ---- Footer: console code + legal line ----
-  const code = consoleCode;
+  // ---- Footer: legal line and site links (the QR code and the image carry the
+  // console code, so it isn't written out) ----
+  const code = null;
   ctx.font = `600 13px ${BODY}`;
   ctx.fillStyle = K.muted;
   ctx.fillText(
@@ -1387,7 +1393,7 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
     ctx.font = `700 20px ${MONO}`;
     const codeW = code ? ctx.measureText(code).width + 14 + 100 : 0;
     const room = W - PAD - codeW - (PAD + legalW + 30) - 16;
-    let lf = 14;
+    let lf = 16;
     while (lf > 11 && measureLinksLine(ctx, { font: `600 ${lf}px ${BODY}`, iconSize: lf, gap: 20 }) > room) lf -= 1;
     drawLinksLine(ctx, PAD + legalW + 30, H - 30, { font: `600 ${lf}px ${BODY}`, color: K.muted, accent: K.fg, iconSize: lf, gap: lf + 4 });
   }

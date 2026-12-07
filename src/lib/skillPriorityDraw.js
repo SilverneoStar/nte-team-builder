@@ -65,14 +65,14 @@ export function drawSkillPriority(ctx, tiers, icons, x, y, w, opts = {}) {
     ctx.stroke();
     const img = icons[it.k];
     if (img) {
-      const s = dd * 0.7;
+      const s = dd * 0.74;
       ctx.drawImage(img, mx - s / 2, my - s / 2, s, s);
     } else {
       ctx.fillStyle = color;
       ctx.font = `800 ${Math.round(dd * 0.42)}px ${font}`;
       ctx.fillText(it.k, mx, my + dd * 0.15);
     }
-    ctx.fillStyle = it.first ? color : muted;
+    ctx.fillStyle = color;
     ctx.font = `${it.first ? 700 : 600} ${labelPx}px ${font}`;
     ctx.fillText(SHORT[it.k] ?? SKILL_KEYS[it.k], mx, y + dd + labelPx + 5);
     cx += slot;

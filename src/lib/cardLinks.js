@@ -5,6 +5,33 @@
 
 export const SITE = 'silverneostar.github.io/nte-team-builder';
 
+// The site link: gold, so it reads on every card, led by Matcha holding a heart
+// (as on the ZZZ cards). Renderers call loadLinkArt(base) first so she's ready.
+const SITE_GOLD = '#f2a93b';
+let heart = null;
+export async function loadLinkArt(base = '/') {
+  if (heart) return;
+  heart = await new Promise((res) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = `${base}matcha/heart.webp`;
+  });
+}
+
+/** Matcha's width for a line of this icon size (0 before she's loaded). */
+const heartW = (iconSize) => (heart ? (iconSize * 2.6 * heart.width) / heart.height : 0);
+
+function drawHeart(ctx, x, y, iconSize) {
+  if (!heart) return;
+  const h = iconSize * 2.6;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(heart, x, y + iconSize * 0.55 - h, heartW(iconSize), h);
+  ctx.restore();
+}
+
 const X_PATH =
   'M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z';
 const FB_PATH =
@@ -57,7 +84,18 @@ function drawIcon(ctx, kind, x, y, size, color) {
 
 function itemWidth(ctx, l, font, iconSize) {
   ctx.font = font;
-  return iconSize + 6 + ctx.measureText(l.text).width;
+  const lead = l.main && heart ? heartW(iconSize) : iconSize;
+  return lead + 6 + ctx.measureText(l.text).width;
+}
+
+/** The link's lead (Matcha for the site, else its icon) and its colour. */
+function lead(ctx, l, x, y, iconSize, color) {
+  if (l.main && heart) {
+    drawHeart(ctx, x, y, iconSize);
+    return heartW(iconSize);
+  }
+  drawIcon(ctx, l.icon, x, y - iconSize + 2, iconSize, color);
+  return iconSize;
 }
 
 /** Width drawLinksLine would use. */
@@ -69,18 +107,18 @@ export function measureLinksLine(ctx, { font, iconSize = 14, gap = 22 }) {
  * One line: site · X · Discord. `align` 'left' starts at x, 'right' ends at x.
  * The site address uses `accent`; the rest use `color`. Returns the width.
  */
-export function drawLinksLine(ctx, x, y, { font, color, accent, iconSize = 14, gap = 22, align = 'left' }) {
+export function drawLinksLine(ctx, x, y, { font, color, accent: _accent, iconSize = 14, gap = 22, align = 'left' }) {
   const widths = LINKS.map((l) => itemWidth(ctx, l, font, iconSize));
   const total = widths.reduce((a, b) => a + b, 0) + gap * (LINKS.length - 1);
   let cx = align === 'right' ? x - total : x;
   const prevAlign = ctx.textAlign;
   ctx.textAlign = 'left';
   LINKS.forEach((l, i) => {
-    const c = l.main ? accent : color;
-    drawIcon(ctx, l.icon, cx, y - iconSize + 2, iconSize, c);
+    const c = l.main ? SITE_GOLD : color;
+    const lw = lead(ctx, l, cx, y, iconSize, c);
     ctx.font = font;
     ctx.fillStyle = c;
-    ctx.fillText(l.text, cx + iconSize + 6, y);
+    ctx.fillText(l.text, cx + lw + 6, y);
     cx += widths[i] + gap;
   });
   ctx.textAlign = prevAlign;
@@ -88,16 +126,16 @@ export function drawLinksLine(ctx, x, y, { font, color, accent, iconSize = 14, g
 }
 
 /** Stacked rows (site first), baseline of the last row at `bottom`. Returns the block height. */
-export function drawLinksBlock(ctx, x, bottom, { font, color, accent, iconSize = 16, rowH = 24 }) {
+export function drawLinksBlock(ctx, x, bottom, { font, color, accent: _accent, iconSize = 16, rowH = 24 }) {
   const top = bottom - rowH * (LINKS.length - 1);
   LINKS.forEach((l, i) => {
     const y = top + i * rowH;
-    const c = l.main ? accent : color;
-    drawIcon(ctx, l.icon, x, y - iconSize + 3, iconSize, c);
+    const c = l.main ? SITE_GOLD : color;
+    const lw = lead(ctx, l, x, y + 1, iconSize, c);
     ctx.font = font;
     ctx.fillStyle = c;
     ctx.textAlign = 'left';
-    ctx.fillText(l.text, x + iconSize + 8, y);
+    ctx.fillText(l.text, x + lw + 8, y);
   });
   return rowH * (LINKS.length - 1) + iconSize;
 }

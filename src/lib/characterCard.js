@@ -14,7 +14,7 @@ import { bestBuild } from '../data/bestBuild.js';
 import { ENDGAME } from '../data/endgame.js';
 import { analyzeTeam } from './analyze.js';
 import { ALT_LABEL, alternativesFor, cartTile, drawAwakenStep, loadAwakeningIcons, statLabel } from './buildCard.js';
-import { drawLinksLine, measureLinksLine } from './cardLinks.js';
+import { drawLinksLine, measureLinksLine, loadLinkArt } from './cardLinks.js';
 import { drawSkillPriority, loadSkillPriorityIcons, skillPriorityFor } from './skillPriorityDraw.js';
 import { drawPortraitBackdrop, setPortraitShadow } from './arcPattern.js';
 import {
@@ -152,6 +152,7 @@ function chip(ctx, x, y, text, { bg, fg, dots = [] }) {
 }
 
 export async function renderCharacterCard(character, { base = '/', scale = 2 } = {}) {
+  await loadLinkArt(base);
   await ensureFonts(base);
   const c = character;
   const el = ELEMENT_BY_ID[c.element];
