@@ -39,31 +39,85 @@ export const COLLECTION = [...CHARACTERS].sort((a, b) => (a.upcoming ? 1 : 0) - 
  * you have; near: teams one more Esper short; partners: who they'd team with most;
  * how: 'limited', 'standard', 'a-rank', 'free' or 'upcoming'.
  */
+/** One Esper's entry for Worth pulling (see worthPulling). */
+export function scoreEsper(c, owned) {
+  const mine = PRESETS.map((p, rank) => ({ ...p, rank })).filter((p) => p.members.includes(c.id));
+  const missing = (p) => p.members.filter((m) => m !== c.id && !owned.has(m)).length;
+  const done = mine.filter((p) => !missing(p));
+  const near = mine.filter((p) => missing(p) === 1);
+  const partners = new Map();
+  done.forEach((p) => p.members.forEach((m) => m !== c.id && partners.set(m, (partners.get(m) ?? 0) + 1)));
+  const fit = done.reduce((s, p) => s + 1 / (1 + p.rank * 0.05), 0) + near.length * 0.3 + (c.rarity === 'S' ? 0.3 : 0);
+  // Espers on a banner now rank higher; ones whose banner is long gone rank lower.
+  const how = c.upcoming ? 'upcoming' : acquisition(c);
+  const avail = how === 'limited' || how === 'upcoming' ? availability(c.id) : null;
+  const score = fit * availabilityWeight(avail);
+  return {
+    character: c,
+    teams: done,
+    near,
+    partners: [...partners.entries()].sort((x, y) => y[1] - x[1]).map(([id]) => CHARACTER_BY_ID[id]).filter(Boolean),
+    how: avail?.state === 'now' ? 'now' : avail?.state === 'soon' ? 'soon' : how,
+    acquisition: how,
+    avail,
+    fit,
+    score,
+  };
+}
+
 export function worthPulling(owned) {
   const out = [];
   for (const c of CHARACTERS) {
     if (owned.has(c.id)) continue;
-    const mine = PRESETS.map((p, rank) => ({ ...p, rank })).filter((p) => p.members.includes(c.id));
-    const missing = (p) => p.members.filter((m) => m !== c.id && !owned.has(m)).length;
-    const done = mine.filter((p) => !missing(p));
-    const near = mine.filter((p) => missing(p) === 1);
-    if (!done.length && !near.length) continue;
-    const partners = new Map();
-    done.forEach((p) => p.members.forEach((m) => m !== c.id && partners.set(m, (partners.get(m) ?? 0) + 1)));
-    const fit = done.reduce((s, p) => s + 1 / (1 + p.rank * 0.05), 0) + near.length * 0.3 + (c.rarity === 'S' ? 0.3 : 0);
-    // Espers on a banner now rank higher; ones whose banner is long gone rank lower.
-    const how = c.upcoming ? 'upcoming' : acquisition(c);
-    const avail = how === 'limited' || how === 'upcoming' ? availability(c.id) : null;
-    const score = fit * availabilityWeight(avail);
-    out.push({
-      character: c,
-      teams: done,
-      near,
-      partners: [...partners.entries()].sort((x, y) => y[1] - x[1]).map(([id]) => CHARACTER_BY_ID[id]).filter(Boolean),
-      how: avail?.state === 'now' ? 'now' : avail?.state === 'soon' ? 'soon' : how,
-      avail,
-      score,
-    });
+    const e = scoreEsper(c, owned);
+    if (e.teams.length || e.near.length) out.push({ ...e, pull: pullValue(e) });
   }
   return out.sort((x, y) => y.score - x.score);
+}
+
+/**
+ * How much a banner is worth pulling on for you (as on the ZZZ builder):
+ * { value 0–100, verdict, why } for an Esper on a banner now or announced,
+ * else null. Weighs how well they fit your Espers and how rare their banners
+ * are. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
+ */
+export function pullValue(e, owned = null) {
+  const st = e.avail?.state;
+  if (st !== 'now' && st !== 'soon') return null;
+  if (owned?.has(e.character.id)) return { value: null, verdict: 'owned', why: ['Already recruited: pull only for Awakenings.'] };
+  // Squads are four, so teams one Esper short count a little more here than in the ranking.
+  const fitN = 1 - Math.exp(-(e.fit + 0.2 * e.near.length) / 2.5);
+  const teamsN = Math.min(1, e.teams.length / 4);
+  // Debuts and first reruns come round less often than Espers who've had a few.
+  const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
+  const value = Math.round(Math.max(0, Math.min(100, 100 * (0.6 * fitN + 0.25 * teamsN + 0.15 * scarcity))));
+  const why = [];
+  if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Espers.`);
+  else why.push('Doesn’t complete a team with your Espers yet.');
+  if (e.near.length) why.push(`${e.near.length} more team${e.near.length > 1 ? 's are' : ' is'} one Esper short.`);
+  if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
+  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why };
+}
+
+/**
+ * The banners running now and announced, judged for your account: [{ entry,
+ * pull, wait }], best first. wait: a better-valued Esper announced after this
+ * one, worth saving for.
+ */
+export function bannerVerdicts(owned, { beta = false } = {}) {
+  const rows = [];
+  for (const c of CHARACTERS) {
+    if (c.upcoming && !beta) continue;
+    const st = availability(c.id).state;
+    if (st !== 'now' && st !== 'soon') continue;
+    const e = scoreEsper(c, owned);
+    rows.push({ entry: e, pull: pullValue(e, owned) });
+  }
+  for (const r of rows) {
+    if (r.entry.avail.state !== 'now' || r.pull?.value == null) continue;
+    const better = rows.find((x) => x.entry.avail.state === 'soon' && x.pull?.value != null && x.pull.value >= r.pull.value + 10);
+    if (better) r.wait = better.entry;
+  }
+  const rank = (r) => (r.pull?.value ?? -1) + (r.entry.avail.state === 'now' ? 0.5 : 0);
+  return rows.sort((x, y) => rank(y) - rank(x));
 }

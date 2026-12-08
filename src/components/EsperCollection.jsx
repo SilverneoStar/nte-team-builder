@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { COLLECTION, loadOwned, loadWanted, saveOwned, saveWanted, shortName, worthPulling } from '../lib/collection.js';
+import { COLLECTION, bannerVerdicts, loadOwned, loadWanted, saveOwned, saveWanted, shortName, worthPulling } from '../lib/collection.js';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
 import { EARNED_FROM } from '../data/characters.js';
@@ -15,6 +15,18 @@ const HOW = {
   free: 'Free',
   upcoming: 'Upcoming',
 };
+
+const VERDICT = { pull: 'Pull', maybe: 'Worth considering', skip: 'Skip', owned: 'Recruited' };
+
+function PullBadge({ pull }) {
+  if (!pull) return null;
+  return (
+    <span className={`pullval is-${pull.verdict}`} title="Pull value: how well this banner suits your account (0–100)">
+      {pull.value != null && <b>{pull.value}</b>}
+      {VERDICT[pull.verdict]}
+    </span>
+  );
+}
 
 // "Esper collection" under Tools (as on the ZZZ builder): tap Espers you've
 // recruited or want, see who's missing, and which missing ones would complete the
@@ -52,6 +64,7 @@ export default function EsperCollection() {
   const list = beta ? COLLECTION : released;
   const got = released.filter((c) => owned.has(c.id)).length;
   const picks = useMemo(() => worthPulling(owned).filter((x) => beta || !x.character.upcoming).slice(0, 10), [owned, beta]);
+  const banners = useMemo(() => bannerVerdicts(owned, { beta }), [owned, beta]);
   const shown =
     view === 'got'
       ? list.filter((c) => owned.has(c.id))
@@ -110,6 +123,29 @@ export default function EsperCollection() {
         ))}
       </div>
 
+      {view === 'pulls' && banners.length > 0 && (
+        <section className="pullpanel" aria-labelledby="pullpanel-title">
+          <p id="pullpanel-title" className="mini-title">
+            Pull or skip <span>banners running now and announced</span>
+          </p>
+          <ul>
+            {banners.map(({ entry: e, pull, wait }) => (
+              <li key={e.character.id}>
+                <Portrait character={e.character} size="sm" />
+                <div>
+                  <b>{e.character.name}</b> <PullBadge pull={pull} />
+                  <p className="small muted">
+                    {availabilityLine(e.avail)}
+                    {pull?.why?.length ? ` · ${pull.why.join(' ')}` : ''}
+                    {wait && ` Worth saving for ${shortName(wait.character)} instead.`}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {got < 6 && <p className="small muted">Mark more of your Espers for a better read.</p>}
+        </section>
+      )}
       {view === 'pulls' ? (
         picks.length ? (
           <ol className="collection__picks">
@@ -123,6 +159,7 @@ export default function EsperCollection() {
                   <span className={`collection__how is-${p.how}`}>
                     {p.how === 'free' && EARNED_FROM[p.character.id] ? `Free: from ${EARNED_FROM[p.character.id]}` : HOW[p.how]}
                   </span>
+                  <PullBadge pull={p.pull} />
                   <p className="small">
                     {p.teams.length > 0 &&
                       `Completes ${p.teams.length} recommended team${p.teams.length > 1 ? 's' : ''} with your Espers${
@@ -183,7 +220,8 @@ export default function EsperCollection() {
       {view === 'pulls' && (
         <p className="muted small">
           Ranked by how many recommended teams they’d complete with Espers you have, then teams they’d be one Esper short
-          of. Tap a portrait once you’ve recruited them.
+          of. Pull value (0–100) also weighs how often their banner comes back: 70+ is worth pulling, under 45 is worth
+          skipping. Tap a portrait once you’ve recruited them.
         </p>
       )}
     </section>
