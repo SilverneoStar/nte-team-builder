@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
-import { COLLECTION, loadOwned, loadWanted, saveOwned, saveWanted, shortName, worthAPull } from '../lib/collection.js';
+import { COLLECTION, loadOwned, loadWanted, saveOwned, saveWanted, shortName, worthPulling } from '../lib/collection.js';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
 import { useShowBeta } from '../lib/betaInfo.js';
+import { availabilityLine } from '../lib/availability.js';
 
 const HOW = {
+  now: 'On a banner now',
+  soon: 'Banner announced',
   limited: 'Limited: wait for a rerun',
   standard: 'Standard banner: any time',
   'a-rank': 'A-rank: from any banner',
@@ -47,7 +50,7 @@ export default function EsperCollection() {
   const released = COLLECTION.filter((c) => !c.upcoming);
   const list = beta ? COLLECTION : released;
   const got = released.filter((c) => owned.has(c.id)).length;
-  const picks = useMemo(() => worthAPull(owned).filter((x) => beta || !x.character.upcoming).slice(0, 10), [owned, beta]);
+  const picks = useMemo(() => worthPulling(owned).filter((x) => beta || !x.character.upcoming).slice(0, 10), [owned, beta]);
   const shown =
     view === 'got'
       ? list.filter((c) => owned.has(c.id))
@@ -98,7 +101,7 @@ export default function EsperCollection() {
           ['got', 'Recruited'],
           ['missing', 'Missing'],
           ['wanted', `Wanted${wanted.size ? ` (${wanted.size})` : ''}`],
-          ['pulls', 'Worth a pull'],
+          ['pulls', 'Worth pulling'],
         ].map(([id, label]) => (
           <button key={id} type="button" className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
             {label}
@@ -125,6 +128,9 @@ export default function EsperCollection() {
                     {p.near.length > 0 &&
                       `${p.teams.length ? ' Also n' : 'N'}early completes ${p.near.slice(0, 2).map((t) => t.name).join(', ')}${p.near.length > 2 ? ' and more' : ''} (one more Esper needed).`}
                   </p>
+                  {availabilityLine(p.avail) && (
+                    <p className={`small collection__when is-${p.avail.state}`}>{availabilityLine(p.avail)}</p>
+                  )}
                 </div>
               </li>
             ))}
