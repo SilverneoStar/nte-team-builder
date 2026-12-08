@@ -194,7 +194,7 @@ export default function App() {
 
         {route.view === 'endgame' && <EndgamePage stageId={route.stageId} activeTeam={active} />}
 
-        {route.view === 'tools' && <ToolsPage characterId={route.characterId} />}
+        {route.view === 'tools' && <ToolsPage characterId={route.characterId} tool={route.tool} />}
         {route.view === 'glossary' && <GlossaryPage />}
       </Suspense>
       </ErrorBoundary>

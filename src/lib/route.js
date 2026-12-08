@@ -31,6 +31,9 @@ export function parseHash(hash) {
   if (h.startsWith('achievements-')) return { view: 'achievements', category: h.slice(13) };
   if (h.startsWith('endgame-')) return { view: 'endgame', stageId: h.slice(8) };
   if (h.startsWith('console-')) return { view: 'console', characterId: h.slice(8) };
+  // #collection and #cartridge-checker: the other Tools pages.
+  if (h === 'collection') return { view: 'tools', tool: 'collection', characterId: null };
+  if (h === 'cartridge-checker') return { view: 'tools', tool: 'cartridges', characterId: null };
   if (h.startsWith('tools-')) return { view: 'tools', characterId: h.slice(6) };
   if (VIEWS.some((v) => v.id === h)) return { view: h, characterId: null };
   return { view: 'builder', characterId: null };

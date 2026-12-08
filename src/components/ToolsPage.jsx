@@ -6,10 +6,14 @@ import { navigate } from '../lib/route.js';
 import GearCompare from './GearCompare.jsx';
 import MatchaPeek from './MatchaPeek.jsx';
 import Portrait from './Portrait.jsx';
+import ToolSwitch from './ToolSwitch.jsx';
+import CartridgeChecker from './CartridgeChecker.jsx';
+import EsperCollection from './EsperCollection.jsx';
 
-// Tools: bigger helpers that would crowd an Esper's page. For now, Compare
-// gear (two Arc + Cartridge picks on one Esper). #tools-<id> opens it on that Esper.
-export default function ToolsPage({ characterId }) {
+// Tools: bigger helpers that would crowd an Esper's page. Compare gear (two Arc
+// + Cartridge picks on one Esper; #tools-<id> opens it on that Esper), the
+// Cartridge checker (#cartridge-checker) and the Esper collection (#collection).
+export default function ToolsPage({ characterId, tool }) {
   const showBeta = useShowBeta();
   const list = useMemo(
     () => CHARACTERS.filter((c) => CHARACTER_CONSOLE[c.id] && (!c.upcoming || showBeta)).sort((x, y) => x.name.localeCompare(y.name)),
@@ -21,8 +25,12 @@ export default function ToolsPage({ characterId }) {
       <header className="page__head page__head--peek">
         <MatchaPeek />
         <h2 className="page__title">Tools</h2>
-        <p className="muted">Helpers for planning gear, kept here so Esper pages stay tidy.</p>
+        <p className="muted">Helpers for planning gear and pulls, kept here so Esper pages stay tidy.</p>
+        <ToolSwitch current={tool === 'collection' ? 'collection' : tool === 'cartridges' ? 'cartridge-checker' : 'tools'} />
       </header>
+      {tool === 'collection' && <EsperCollection />}
+      {tool === 'cartridges' && <CartridgeChecker />}
+      {!tool && (
       <section className="tool">
         <h3 className="mini-title">Compare gear</h3>
         <p className="muted small">
@@ -49,6 +57,7 @@ export default function ToolsPage({ characterId }) {
         </label>
         {c && <GearCompare key={c.id} character={CHARACTER_BY_ID[c.id]} />}
       </section>
+      )}
     </div>
   );
 }

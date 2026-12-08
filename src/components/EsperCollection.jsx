@@ -1,0 +1,182 @@
+import { useMemo, useState } from 'react';
+import { COLLECTION, loadOwned, loadWanted, saveOwned, saveWanted, shortName, worthAPull } from '../lib/collection.js';
+import { allMyBuilds } from '../lib/myBuilds.js';
+import Portrait from './Portrait.jsx';
+import { useShowBeta } from '../lib/betaInfo.js';
+
+const HOW = {
+  limited: 'Limited: wait for a rerun',
+  standard: 'Standard banner: any time',
+  'a-rank': 'A-rank: from any banner',
+  free: 'Free',
+  upcoming: 'Upcoming',
+};
+
+// "Esper collection" under Tools (as on the ZZZ builder): tap Espers you've
+// recruited or want, see who's missing, and which missing ones would complete the
+// most recommended teams with the Espers you already have.
+export default function EsperCollection() {
+  const fromBuilds = useMemo(() => new Set(allMyBuilds().map((b) => b.characterId)), []);
+  // First visit: start from the Espers you have builds for.
+  const [owned, setOwned] = useState(() => loadOwned() ?? new Set(fromBuilds));
+  const [wanted, setWanted] = useState(loadWanted);
+  const [mark, setMark] = useState('owned');
+  const [view, setView] = useState('all');
+  const [note, setNote] = useState('');
+
+  const update = (next) => {
+    setOwned(next);
+    if (!saveOwned(next)) setNote('Couldn’t save in this browser.');
+  };
+  const flip = (set, id) => {
+    const next = new Set(set);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  };
+  const toggleOwned = (id) => update(flip(owned, id));
+  const toggleWanted = (id) => {
+    const next = flip(wanted, id);
+    setWanted(next);
+    if (!saveWanted(next)) setNote('Couldn’t save in this browser.');
+  };
+  const toggle = (id) => (mark === 'wanted' ? toggleWanted(id) : toggleOwned(id));
+
+  // Upcoming Espers show only with beta info on, as on the other Tools pages.
+  const beta = useShowBeta();
+  const released = COLLECTION.filter((c) => !c.upcoming);
+  const list = beta ? COLLECTION : released;
+  const got = released.filter((c) => owned.has(c.id)).length;
+  const picks = useMemo(() => worthAPull(owned).filter((x) => beta || !x.character.upcoming).slice(0, 10), [owned, beta]);
+  const shown =
+    view === 'got'
+      ? list.filter((c) => owned.has(c.id))
+      : view === 'missing'
+        ? list.filter((c) => !owned.has(c.id))
+        : view === 'wanted'
+          ? list.filter((c) => wanted.has(c.id))
+          : list;
+  const unsynced = [...fromBuilds].filter((id) => !owned.has(id));
+
+  return (
+    <section className="collection" aria-label="Esper collection">
+      <div className="collection__head">
+        <h3 className="mini-title">Esper collection</h3>
+        <span className="collection__count">
+          <b>{got}</b> / {released.length} recruited
+        </span>
+      </div>
+      <p className="muted small">
+        Tap the Espers you’ve recruited, or switch to Wanted and tap the ones you’d like to pull or build later (the
+        Cartridge checker uses both). Kept in this browser only.
+        {unsynced.length > 0 && (
+          <>
+            {' '}
+            <button type="button" className="btn btn--quiet btn--small" onClick={() => update(new Set([...owned, ...fromBuilds]))}>
+              Add {unsynced.length} from my builds
+            </button>
+          </>
+        )}
+      </p>
+      {note && (
+        <p className="small" role="status">
+          {note}
+        </p>
+      )}
+      <div className="chips collection__mark" role="group" aria-label="A tap marks">
+        <span className="muted small">Tap marks</span>
+        <button type="button" className="chip" aria-pressed={mark === 'owned'} onClick={() => setMark('owned')}>
+          ✓ Recruited
+        </button>
+        <button type="button" className="chip" aria-pressed={mark === 'wanted'} onClick={() => setMark('wanted')}>
+          ♥ Wanted
+        </button>
+      </div>
+      <div className="chips" role="group" aria-label="Show">
+        {[
+          ['all', 'All'],
+          ['got', 'Recruited'],
+          ['missing', 'Missing'],
+          ['wanted', `Wanted${wanted.size ? ` (${wanted.size})` : ''}`],
+          ['pulls', 'Worth a pull'],
+        ].map(([id, label]) => (
+          <button key={id} type="button" className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'pulls' ? (
+        picks.length ? (
+          <ol className="collection__picks">
+            {picks.map((p) => (
+              <li key={p.character.id}>
+                <button type="button" className="collection__tile is-missing" onClick={() => toggleOwned(p.character.id)} title="Tap once recruited">
+                  <Portrait character={p.character} size="md" />
+                </button>
+                <div>
+                  <b>{p.character.name}</b>
+                  <span className={`collection__how is-${p.how}`}>{HOW[p.how]}</span>
+                  <p className="small">
+                    {p.teams.length > 0 &&
+                      `Completes ${p.teams.length} recommended team${p.teams.length > 1 ? 's' : ''} with your Espers${
+                        p.partners.length ? `, most with ${p.partners.slice(0, 3).map(shortName).join(', ')}` : ''
+                      }.`}
+                    {p.near.length > 0 &&
+                      `${p.teams.length ? ' Also n' : 'N'}early completes ${p.near.slice(0, 2).map((t) => t.name).join(', ')}${p.near.length > 2 ? ' and more' : ''} (one more Esper needed).`}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="muted small">Tap the Espers you have first, and this lists the missing ones that fit your account best.</p>
+        )
+      ) : (
+        <ul className="collection__grid">
+          {shown.map((c) => {
+            const has = owned.has(c.id);
+            const want = wanted.has(c.id);
+            return (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  className={`collection__tile${has ? ' is-got' : ' is-missing'}${want ? ' is-wanted' : ''}${c.upcoming ? ' is-soon' : ''}`}
+                  aria-pressed={mark === 'wanted' ? want : has}
+                  onClick={() => toggle(c.id)}
+                  title={
+                    mark === 'wanted'
+                      ? `${c.name}: ${want ? 'wanted (tap to undo)' : 'tap to mark as wanted'}`
+                      : has
+                        ? `${c.name}: recruited (tap to undo)`
+                        : `${c.name}: tap once recruited`
+                  }
+                >
+                  <Portrait character={c} size="md" />
+                  {has && (
+                    <span className="collection__tick" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
+                  {want && (
+                    <span className="collection__want" aria-label="Wanted">
+                      ♥
+                    </span>
+                  )}
+                  {c.upcoming && <span className="collection__soon">{c.version ?? 'Soon'}</span>}
+                  <span className="collection__name">{shortName(c)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {view === 'pulls' && (
+        <p className="muted small">
+          Ranked by how many recommended teams they’d complete with Espers you have, then teams they’d be one Esper short
+          of. Tap a portrait once you’ve recruited them.
+        </p>
+      )}
+    </section>
+  );
+}
