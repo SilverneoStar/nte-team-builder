@@ -2,6 +2,7 @@
 // which missing ones would add the most to their account (as on the ZZZ builder).
 import { CHARACTERS, CHARACTER_BY_ID, acquisition } from '../data/characters.js';
 import { availability, availabilityWeight } from './availability.js';
+import { strengthOf } from './meta.js';
 import { PRESETS } from '../data/presets.js';
 
 const KEY = 'nte-team-builder:owned';
@@ -51,7 +52,9 @@ export function scoreEsper(c, owned) {
   // Espers on a banner now rank higher; ones whose banner is long gone rank lower.
   const how = c.upcoming ? 'upcoming' : acquisition(c);
   const avail = how === 'limited' || how === 'upcoming' ? availability(c.id) : null;
-  const score = fit * availabilityWeight(avail);
+  // Strong in the guides' rankings and fitting many teams lifts them a little.
+  const strength = strengthOf(c);
+  const score = fit * (0.85 + 0.15 * (strength.meta ?? 0.5) + 0.15 * strength.versatility) * availabilityWeight(avail);
   return {
     character: c,
     teams: done,
@@ -61,6 +64,7 @@ export function scoreEsper(c, owned) {
     acquisition: how,
     avail,
     fit,
+    strength,
     score,
   };
 }
@@ -78,8 +82,9 @@ export function worthPulling(owned) {
 /**
  * How much a banner is worth pulling on for you (as on the ZZZ builder):
  * { value 0–100, verdict, why } for an Esper on a banner now or announced,
- * else null. Weighs how well they fit your Espers and how rare their banners
- * are. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
+ * else null. Weighs how well they fit your Espers, how high the guides rank
+ * their teams (meta), how many teams they fit (versatility) and how rare their
+ * banners are. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
  */
 export function pullValue(e, owned = null) {
   const st = e.avail?.state;
@@ -90,11 +95,21 @@ export function pullValue(e, owned = null) {
   const teamsN = Math.min(1, e.teams.length / 4);
   // Debuts and first reruns come round less often than Espers who've had a few.
   const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
-  const value = Math.round(Math.max(0, Math.min(100, 100 * (0.6 * fitN + 0.25 * teamsN + 0.15 * scarcity))));
+  const meta = e.strength.meta ?? 0.5;
+  const vers = e.strength.versatility;
+  const value = Math.round(
+    Math.max(0, Math.min(100, 100 * (0.42 * fitN + 0.15 * teamsN + 0.16 * meta + 0.14 * vers + 0.13 * scarcity))),
+  );
   const why = [];
   if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Espers.`);
   else why.push('Doesn’t complete a team with your Espers yet.');
   if (e.near.length) why.push(`${e.near.length} more team${e.near.length > 1 ? 's are' : ' is'} one Esper short.`);
+  if (e.strength.meta == null) why.push('Not out yet, so not in the guides’ rankings.');
+  else if (meta >= 0.7) why.push('High in the community guides’ team rankings.');
+  else if (meta < 0.2) why.push('Rarely in the guides’ top teams.');
+  if (vers >= 0.6) why.push('Fits many teams.');
+  else if (e.strength.isNew && e.strength.meta != null) why.push('New, so few teams list them yet.');
+  else if (vers < 0.2) why.push('Fits only a few teams.');
   if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
   return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why };
 }
