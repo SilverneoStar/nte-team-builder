@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { COLLECTION, loadOwned, loadWanted, saveOwned, saveWanted, shortName, worthPulling } from '../lib/collection.js';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
+import { EARNED_FROM } from '../data/characters.js';
 import { useShowBeta } from '../lib/betaInfo.js';
 import { availabilityLine } from '../lib/availability.js';
 
@@ -119,7 +120,9 @@ export default function EsperCollection() {
                 </button>
                 <div>
                   <b>{p.character.name}</b>
-                  <span className={`collection__how is-${p.how}`}>{HOW[p.how]}</span>
+                  <span className={`collection__how is-${p.how}`}>
+                    {p.how === 'free' && EARNED_FROM[p.character.id] ? `Free: from ${EARNED_FROM[p.character.id]}` : HOW[p.how]}
+                  </span>
                   <p className="small">
                     {p.teams.length > 0 &&
                       `Completes ${p.teams.length} recommended team${p.teams.length > 1 ? 's' : ''} with your Espers${
