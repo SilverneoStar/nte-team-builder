@@ -16,7 +16,7 @@ const HOW = {
   upcoming: 'Upcoming',
 };
 
-const VERDICT = { pull: 'Pull', maybe: 'Worth considering', skip: 'Skip', owned: 'Recruited' };
+const VERDICT = { pull: 'Worth pulling', maybe: 'Your call', skip: 'Save for another', owned: 'Recruited' };
 
 function PullBadge({ pull }) {
   if (!pull) return null;
@@ -27,12 +27,30 @@ function PullBadge({ pull }) {
   );
 }
 
-// How a pull value is worked out: each factor's points out of its share, then bonuses.
-function PullBreakdown({ pull }) {
+// The detail behind a verdict, folded away until asked for: the reasons, the
+// teammates they work best with, and how the value is worked out.
+function PullDetails({ pull, wait }) {
   if (!pull?.parts) return null;
   return (
     <details className="pullwhy">
-      <summary>How it’s worked out</summary>
+      <summary>Why</summary>
+      <ul className="pullwhy__reasons">
+        {pull.why.map((w) => (
+          <li key={w}>{w}</li>
+        ))}
+        {wait && <li>Worth saving for {shortName(wait.character)} instead.</li>}
+        {pull.needs && (
+          <li>
+            Works best with {pull.needs.text}.{' '}
+            {pull.needs.yours.length
+              ? `Yours: ${pull.needs.yours.slice(0, 4).map(shortName).join(', ')}${
+                  pull.needs.yours.length > 4 ? ` and ${pull.needs.yours.length - 4} more` : ''
+                }.`
+              : 'You don’t have one yet.'}
+          </li>
+        )}
+      </ul>
+      <p className="pullwhy__h">How it’s worked out</p>
       <ul>
         {pull.parts.map((x) =>
           x.bonus != null ? (
@@ -54,8 +72,8 @@ function PullBreakdown({ pull }) {
         )}
       </ul>
       <p className="muted small">
-        Total {pull.value} out of 100: 70 or more says pull, 45–69 worth considering, under 45 skip. Bonuses can take
-        it past the factors’ total; capped at 100.
+        Total {pull.value} out of 100: 70 or more is worth pulling, 45–69 your call, under 45 better saved for
+        another. Bonuses can take it past the factors’ total; capped at 100.
       </p>
     </details>
   );
@@ -169,20 +187,9 @@ export default function EsperCollection() {
                   <b>{e.character.name}</b> <PullBadge pull={pull} />
                   <p className="small muted">
                     {availabilityLine(e.avail)}
-                    {pull?.why?.length ? ` · ${pull.why.join(' ')}` : ''}
-                    {wait && ` Worth saving for ${shortName(wait.character)} instead.`}
+                    {pull?.summary ? ` · ${pull.summary}` : pull?.why?.length ? ` · ${pull.why[0]}` : ''}
                   </p>
-                  {pull?.needs && (
-                    <p className="small pullpanel__needs">
-                      Works best with {pull.needs.text}.{' '}
-                      {pull.needs.yours.length
-                        ? `Yours: ${pull.needs.yours.slice(0, 4).map(shortName).join(', ')}${
-                            pull.needs.yours.length > 4 ? ` and ${pull.needs.yours.length - 4} more` : ''
-                          }.`
-                        : 'You don’t have one yet.'}
-                    </p>
-                  )}
-                  <PullBreakdown pull={pull} />
+                  <PullDetails pull={pull} wait={wait} />
                 </div>
               </li>
             ))}
@@ -219,7 +226,7 @@ export default function EsperCollection() {
                   {availabilityLine(p.avail) && (
                     <p className={`small collection__when is-${p.avail.state}`}>{availabilityLine(p.avail)}</p>
                   )}
-                  <PullBreakdown pull={p.pull} />
+                  <PullDetails pull={p.pull} />
                 </div>
               </li>
             ))}

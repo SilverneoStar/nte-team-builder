@@ -289,7 +289,16 @@ export function pullValue(e, owned = null) {
   if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
   value = Math.round(Math.max(0, Math.min(100, value)));
   const needs = partnerNeeds(e.character.id, owned);
-  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts, needs };
+  const highlights = [
+    roleGap && `your first ${role}`,
+    why.some((w) => w.startsWith('Gives you a')) && `a ${elName(e.character.element)} damage dealer you lack`,
+    an?.needsLimited && 'needs their limited Arc',
+  ].filter(Boolean);
+  const teamBit = e.teams.length
+    ? `completes ${e.teams.length} team${e.teams.length > 1 ? 's' : ''} with your Espers`
+    : `${e.near.length ? `${e.near.length} team${e.near.length > 1 ? 's' : ''} one Esper short` : 'no full team with your Espers yet'}`;
+  const summary = `${[teamBit, ...highlights].slice(0, 3).join('; ').replace(/^./, (c) => c.toUpperCase())}.`;
+  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts, needs, summary };
 }
 
 /**
@@ -318,7 +327,11 @@ export function copyValue(e) {
   return {
     value,
     verdict,
-    label: `${{ pull: 'Pull', maybe: 'Consider', skip: 'Skip' }[verdict]} for A${d + 1}`,
+    label: verdict === 'pull' ? `Pull for A${d + 1}` : verdict === 'maybe' ? `A${d + 1}: your call` : 'Save for another',
+    summary:
+      verdict === 'skip'
+        ? `You have ${d ? `A${d}` : 'one copy'}: better to save for another Esper.`
+        : `You have ${d ? `A${d}` : 'one copy'}: A${d + 1} is the next step.`,
     why: [
       `You have ${d ? `${d} Awakening${d > 1 ? 's' : ''}` : 'one copy'}${build ? '' : ' (set your Awakenings in My build for a better read)'}.`,
       d + 1 === 6
