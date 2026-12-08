@@ -3,6 +3,7 @@
 import { CHARACTERS, CHARACTER_BY_ID, acquisition } from '../data/characters.js';
 import { availability, availabilityWeight } from './availability.js';
 import { strengthOf } from './meta.js';
+import { synergyScore } from './synergy.js';
 import { PRESETS } from '../data/presets.js';
 
 const KEY = 'nte-team-builder:owned';
@@ -82,9 +83,25 @@ export function worthPulling(owned) {
 }
 
 /**
+ * The best Synergy score they reach with three of your Espers (squads are
+ * four). Checks every trio, so it's only worked out for the few Espers on banners.
+ */
+export function bestSynergyWith(id, owned) {
+  const pool = [...owned].filter((x) => x !== id && CHARACTER_BY_ID[x]);
+  let best = { score: 0, ids: [] };
+  for (let i = 0; i < pool.length; i++)
+    for (let j = i + 1; j < pool.length; j++)
+      for (let k = j + 1; k < pool.length; k++) {
+        const sc = synergyScore([id, pool[i], pool[j], pool[k]]).score;
+        if (sc > best.score) best = { score: sc, ids: [pool[i], pool[j], pool[k]] };
+      }
+  return best;
+}
+
+/**
  * How much a banner is worth pulling on for you (as on the ZZZ builder):
  * { value 0–100, verdict, why } for an Esper on a banner now or announced,
- * else null. Weighs how well they fit your Espers, how high the guides rank
+ * else null. Weighs how well they fit your Espers, their Synergy with them, how high the guides rank
  * their teams (meta), how many teams they fit (versatility) and how rare their
  * banners are. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
  */
@@ -102,7 +119,22 @@ export function pullValue(e, owned = null) {
   // Role: Main DPS Espers lead a team and shape it; Buff and Survival Espers
   // lean on how many teams they fit, already counted above.
   const lead = e.character.tags?.includes('Main DPS');
-  let value = 100 * (0.38 * fitN + 0.12 * teamsN + 0.15 * meta + 0.12 * vers + 0.11 * scarcity + 0.12 * (lead ? 0.8 : 0.5));
+  // Synergy: how well your Espers work with their kit (reactions, passives).
+  // Neutral when we don't know enough of your Espers.
+  const syn = owned?.size >= 3 ? bestSynergyWith(e.character.id, owned) : null;
+  const synN = syn ? Math.max(0, Math.min(1, (syn.score - 50) / 45)) : 0.5;
+  // Each factor's share of the value (max points add up to 100), kept for the breakdown.
+  const factor = (label, max, n) => ({ label, max, points: Math.round(max * n) });
+  const parts = [
+    factor('Fit with your Espers', 32, fitN),
+    factor('Teams it completes', 10, teamsN),
+    factor('Synergy with your Espers', 12, synN),
+    factor(e.strength.meta == null ? 'Guides’ rankings (not out yet)' : 'Guides’ team rankings (meta)', 14, meta),
+    factor('Versatility', 10, vers),
+    factor(lead ? 'Role: leads a team' : 'Role: supports a team', 12, lead ? 0.8 : 0.5),
+    factor('Banner rarity', 10, scarcity),
+  ];
+  let value = parts.reduce((n, x) => n + x.points, 0);
   const role = e.character.roles?.[0];
   const sameRole = CHARACTERS.filter((x) => !x.upcoming && x.roles?.[0] === role);
   // Filling a role you don't have yet, especially one few Espers have.
@@ -117,17 +149,21 @@ export function pullValue(e, owned = null) {
   if (vers >= 0.6) why.push('Fits many teams.');
   else if (e.strength.isNew && e.strength.meta != null) why.push('New, so few teams list them yet.');
   else if (vers < 0.2) why.push('Fits only a few teams.');
+  if (syn?.ids.length)
+    why.push(`Best Synergy ${syn.score}, with ${syn.ids.map((x) => shortName(CHARACTER_BY_ID[x])).join(', ')}.`);
   if (roleGap) {
     value += 8;
+    parts.push({ label: `Fills a role you lack (${role})`, bonus: 8 });
     why.push(`Fills a role you don’t have yet (${role}).`);
   }
   if (sameRole.length <= 4) {
     value += 4;
+    parts.push({ label: `Rare role (${sameRole.length} ${role} Espers)`, bonus: 4 });
     why.push(`One of only ${sameRole.length} ${role} Espers so far.`);
   }
   if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
   value = Math.round(Math.max(0, Math.min(100, value)));
-  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why };
+  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts };
 }
 
 /**
