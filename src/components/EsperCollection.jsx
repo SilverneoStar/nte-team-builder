@@ -9,7 +9,7 @@ const HOW = {
   now: 'On a banner now',
   soon: 'Banner announced',
   limited: 'Limited: wait for a rerun',
-  standard: 'Standard banner: any time',
+  standard: 'Standard banner, or the Warp Exchange shop',
   'a-rank': 'A-rank: from any banner',
   free: 'Free',
   upcoming: 'Upcoming',

@@ -18,7 +18,7 @@ export const ARC_TYPES = ['Solid', 'Liquid', 'Gas', 'Plasma', 'Condensate'];
 
 // Standard (permanent) S-rank characters. Unlike many gacha games, NTE doesn't
 // hand them out on limited banners (no losing a 50/50 to them), so their
-// copies only come from the standard banner. Esper Zero is a standard S-rank
+// copies only come from the standard banner (or the Warp Exchange shop). Esper Zero is a standard S-rank
 // too but isn't on any banner; his copies come from playing the game.
 // Every other S-rank is limited.
 export const STANDARD_S = new Set(['baicang', 'daffodill', 'fadia', 'hathor', 'jiuyuan', 'sakiri']);
