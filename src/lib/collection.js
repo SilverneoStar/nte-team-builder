@@ -43,7 +43,9 @@ export const COLLECTION = [...CHARACTERS].sort((a, b) => (a.upcoming ? 1 : 0) - 
 /** One Esper's entry for Worth pulling (see worthPulling). */
 export function scoreEsper(c, owned) {
   const mine = PRESETS.map((p, rank) => ({ ...p, rank })).filter((p) => p.members.includes(c.id));
-  const missing = (p) => p.members.filter((m) => m !== c.id && !owned.has(m)).length;
+  // Free Espers (Esper Zero, Chiz) count as ones you can have.
+  const have = (m) => owned.has(m) || (CHARACTER_BY_ID[m] && acquisition(CHARACTER_BY_ID[m]) === 'free');
+  const missing = (p) => p.members.filter((m) => m !== c.id && !have(m)).length;
   const done = mine.filter((p) => !missing(p));
   const near = mine.filter((p) => missing(p) === 1);
   const partners = new Map();
@@ -74,7 +76,7 @@ export function worthPulling(owned) {
   for (const c of CHARACTERS) {
     if (owned.has(c.id)) continue;
     const e = scoreEsper(c, owned);
-    if (e.teams.length || e.near.length) out.push({ ...e, pull: pullValue(e) });
+    if (e.teams.length || e.near.length) out.push({ ...e, pull: pullValue(e, owned) });
   }
   return out.sort((x, y) => y.score - x.score);
 }
@@ -97,9 +99,14 @@ export function pullValue(e, owned = null) {
   const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
   const meta = e.strength.meta ?? 0.5;
   const vers = e.strength.versatility;
-  const value = Math.round(
-    Math.max(0, Math.min(100, 100 * (0.42 * fitN + 0.15 * teamsN + 0.16 * meta + 0.14 * vers + 0.13 * scarcity))),
-  );
+  // Role: Main DPS Espers lead a team and shape it; Buff and Survival Espers
+  // lean on how many teams they fit, already counted above.
+  const lead = e.character.tags?.includes('Main DPS');
+  let value = 100 * (0.38 * fitN + 0.12 * teamsN + 0.15 * meta + 0.12 * vers + 0.11 * scarcity + 0.12 * (lead ? 0.8 : 0.5));
+  const role = e.character.roles?.[0];
+  const sameRole = CHARACTERS.filter((x) => !x.upcoming && x.roles?.[0] === role);
+  // Filling a role you don't have yet, especially one few Espers have.
+  const roleGap = owned && role && ![...owned].some((id) => CHARACTER_BY_ID[id]?.roles?.[0] === role);
   const why = [];
   if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Espers.`);
   else why.push('Doesn’t complete a team with your Espers yet.');
@@ -110,7 +117,16 @@ export function pullValue(e, owned = null) {
   if (vers >= 0.6) why.push('Fits many teams.');
   else if (e.strength.isNew && e.strength.meta != null) why.push('New, so few teams list them yet.');
   else if (vers < 0.2) why.push('Fits only a few teams.');
+  if (roleGap) {
+    value += 8;
+    why.push(`Fills a role you don’t have yet (${role}).`);
+  }
+  if (sameRole.length <= 4) {
+    value += 4;
+    why.push(`One of only ${sameRole.length} ${role} Espers so far.`);
+  }
   if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
+  value = Math.round(Math.max(0, Math.min(100, value)));
   return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why };
 }
 
