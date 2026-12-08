@@ -9,6 +9,9 @@ import { navigate } from '../lib/route.js';
 import ElementGlyph from './ElementGlyph.jsx';
 import MaterialIcon from './MaterialIcon.jsx';
 import Portrait from './Portrait.jsx';
+import ExportDialog from './ExportDialog.jsx';
+import MyCrucibleTeams from './MyCrucibleTeams.jsx';
+import { loadMine, saveMine } from '../lib/myCrucible.js';
 
 // "A, B or C"
 const orList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}`);
@@ -67,6 +70,13 @@ export default function EndgamePage({ stageId, activeTeam }) {
   const picks = allPicks[stage.id] ?? blankPicks();
   const setPicks = (patch) => setAllPicks((p) => ({ ...p, [stage.id]: { ...picks, ...patch } }));
   const score = crucibleScore(stage, picks);
+  // "Your teams": every boss together, saved in this browser.
+  const [mine, setMineState] = useState(loadMine);
+  const setMine = (m) => {
+    setMineState(m);
+    saveMine(m);
+  };
+  const [exporting, setExporting] = useState(false);
   const C = CRUCIBLE.conditions;
 
   // The active team's elements: Resistance Up for any other element costs nothing.
@@ -244,6 +254,16 @@ export default function EndgamePage({ stageId, activeTeam }) {
           </>
         )}
 
+        <MyCrucibleTeams
+          stage={stage}
+          mine={mine}
+          onChange={setMine}
+          calcScore={score.total > score.basic * score.multiplier || picks.difficulty !== 'easy' ? score.total : 0}
+          calcDifficulty={picks.difficulty}
+          activeTeam={activeTeam}
+          onExport={() => setExporting(true)}
+        />
+
         {!stage.tallyOnly && (
           <>
             <h4 className="crux__h">Rewards (once per stage, by best score)</h4>
@@ -267,6 +287,15 @@ export default function EndgamePage({ stageId, activeTeam }) {
           </>
         )}
       </section>
+      {exporting && (
+        <ExportDialog
+          title="Hunter’s Crucible card"
+          name={mine.kind === 'suggest' ? 'crucible-teams-i-suggest' : 'crucible-my-run'}
+          suffix="nte-crucible"
+          onClose={() => setExporting(false)}
+          render={(opts) => import('../lib/crucibleCard.js').then((m) => m.renderCrucibleCard(mine, opts))}
+        />
+      )}
     </div>
   );
 }

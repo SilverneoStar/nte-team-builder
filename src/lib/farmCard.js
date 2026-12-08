@@ -43,7 +43,7 @@ export const FARM_H = 920;
 export const IG_W = 1080;
 export const IG_H = 1350;
 
-const K = {
+export const K = {
   bg: '#121318',
   panel: 'rgba(29, 30, 36, 0.94)',
   inset: '#26272e',
@@ -54,11 +54,11 @@ const K = {
 };
 
 // Fan-project line and site links. Wide: one row; Instagram: two rows.
-function footer(ctx, W, H, PAD, ig, bottomGap = 30) {
+export function footer(ctx, W, H, PAD, ig, bottomGap = 30, note = 'Amounts may change with updates') {
   ctx.font = `600 13px ${BODY}`;
   ctx.fillStyle = K.muted;
   ctx.fillText(
-    'Unofficial fan project · Neverness to Everness © Hotta Studio / Perfect World Games · Amounts may change with updates',
+    `Unofficial fan project · Neverness to Everness © Hotta Studio / Perfect World Games${note ? ` · ${note}` : ''}`,
     PAD,
     H - bottomGap,
   );

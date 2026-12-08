@@ -12968,3 +12968,127 @@ th[aria-sort='descending'] .th-btn {
 .statprog { margin-top: 14px; }
 .statprog__count { white-space: nowrap; }
 @media (max-width: 640px) { .statprog__head .mini-title span { display: none; } }
+
+/* ---- Your teams (Endgame), from the ZZZ builder ---- */
+.eg-mine {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: grid;
+  gap: 12px;
+}
+.eg-mine .mini-title {
+  margin: 0;
+}
+.eg-mine p {
+  margin: 0;
+}
+.eg-mine__rows {
+  display: grid;
+  gap: 10px;
+}
+.eg-mine__row {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--band-fill);
+  border: 1px solid var(--band-line);
+}
+.eg-mine__head {
+  font-size: 0.95rem;
+}
+.eg-mine__slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.eg-mine__select,
+.eg-mine__buff select,
+.eg-mine__score input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+.eg-mine__extra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.eg-mine__buff,
+.eg-mine__score {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.eg-mine__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.eg-mine > summary::-webkit-details-marker {
+  display: none;
+}
+.eg-mine__summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+  flex: none;
+  margin-right: 4px;
+}
+.eg-mine[open] > .eg-mine__summary::before {
+  transform: rotate(45deg);
+}
+.eg-mine__summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 36px;
+}
+.eg-mine__summary .mini-title {
+  margin: 0;
+}
+.eg-mine:not([open]) {
+  gap: 0;
+}
+/* NTE squads have four: one row on wide screens, two by two on phones. */
+.eg-mine__slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.eg-mine__extra { display: flex; flex-wrap: wrap; align-items: flex-end; }
+.eg-mine__extra .eg-mine__buff, .eg-mine__extra .eg-mine__score { flex: 1 1 140px; }
+.eg-mine__extra > .btn { flex: none; align-self: flex-end; }
+@media (max-width: 640px) {
+  .eg-mine__slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eg-mine__summary::before {
+    transition: none;
+  }
+}
+.eg-mine__all { margin-top: 12px; }
+.eg-mine__all ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.eg-mine__all li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.eg-mine__all li.is-here { border-color: var(--accent); }
+.eg-mine__all a { font-weight: 700; color: var(--fg); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eg-mine__faces { display: flex; gap: 4px; }
+@media (max-width: 640px) {
+  .eg-mine__all li { grid-template-columns: minmax(0, 1fr) auto; }
+  .eg-mine__all li > .muted { grid-column: 1 / -1; }
+}
+
+.eg-mine__extra > .btn { min-height: 40px; }
