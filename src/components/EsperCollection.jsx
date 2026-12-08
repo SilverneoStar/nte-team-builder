@@ -179,6 +179,10 @@ export default function EsperCollection() {
             ))}
           </ul>
           {got < 6 && <p className="small muted">Mark more of your Espers for a better read.</p>}
+          <p className="small pullpanel__note">
+            These values are only a guide. If you like an Esper, pull for them anyway: their teammates can come later
+            from reruns, the standard banner or the Warp Exchange.
+          </p>
         </section>
       )}
       {view === 'pulls' ? (
