@@ -18,6 +18,7 @@ import { MiniBoard } from './ConsolePage.jsx';
 import ExportIcon from './ExportIcon.jsx';
 import GearStats from './GearStats.jsx';
 import BuildReview from './BuildReview.jsx';
+import StatProgress from './StatProgress.jsx';
 import AwakenChip from './AwakenChip.jsx';
 
 const ALL_AWAKENINGS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'];
@@ -271,6 +272,8 @@ export default function MyBuildEditor({ character: c, activeTeam, onShare }) {
         gear={{ arc: build.arc, cartStats: build.cartStats, pieces: build.pieces, cartridge: build.cartridge }}
         title="Stats with your build"
       />
+
+      <StatProgress character={c} build={build} />
 
       <BuildReview characterId={c.id} build={build} />
 

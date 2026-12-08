@@ -12756,3 +12756,215 @@ th[aria-sort='descending'] .th-btn {
 .dcheck .setcmp__field select { width: 100%; }
 .dcheck__form, .dcheck .setcmp__field { grid-template-columns: minmax(0, 1fr); }
 .dcheck__sub { min-width: 0; }
+
+/* ---- Stat progress (My build), from the ZZZ builder ---- */
+.statprog {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+.statprog > p {
+  margin: 0;
+}
+.statprog__row {
+  display: grid;
+  grid-template-columns: minmax(70px, 0.9fr) 2.6fr 24px;
+  align-items: center;
+  gap: 8px;
+}
+.statprog__label {
+  font-weight: 800;
+  font-size: 0.85rem;
+  line-height: 1.1;
+}
+.statprog__bar {
+  position: relative;
+  height: 28px;
+  border-radius: 999px;
+  background: #24262e;
+  overflow: hidden;
+  cursor: text;
+}
+.statprog__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #9fd0ff));
+  transition: width 0.3s ease;
+}
+.statprog__row.is-done .statprog__fill {
+  background: linear-gradient(90deg, #2f9e5b, #5fd38a);
+}
+.statprog__nums {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 10px;
+  gap: 4px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.65);
+}
+.statprog__nums input {
+  width: 5.5ch;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 1px 2px;
+  border: 0;
+  box-shadow: none;
+  border-bottom: 1px dashed currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+.statprog__nums input:focus,
+.statprog__nums input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.statprog__bar:focus-within {
+  box-shadow: 0 0 0 2px var(--el, #4fa2f0);
+}
+.statprog__nums input::placeholder {
+  color: inherit;
+  opacity: 0.55;
+  font-weight: 600;
+}
+.statprog__tick svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--muted, #888);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+.statprog__row.is-done .statprog__tick svg {
+  stroke: #3cc274;
+  opacity: 1;
+}
+.statprog__tips {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+  font-size: 0.88rem;
+}
+.statprog__tips .is-done,
+.statprog__tips .is-spare {
+  color: var(--muted, #888);
+}
+.statprog__two {
+  margin: 0;
+}
+.statprog__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+}
+.statprog__toggle {
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.statprog__count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #24262e;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.statprog__count.is-done {
+  background: #2f9e5b;
+}
+.statprog__hint {
+  margin: 0;
+}
+.statprog__fix {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 3px solid #4fa2f0;
+  border-radius: 6px;
+  background: color-mix(in srgb, #4fa2f0 10%, transparent);
+}
+.statprog__fixes .is-reach::marker {
+  color: #3cc274;
+}
+.statprog__row.is-est .statprog__nums input::placeholder {
+  opacity: 0.85;
+  font-weight: 800;
+  font-style: italic;
+}
+.statprog__row.is-est .statprog__fill {
+  opacity: 0.6;
+}
+.statprog__estdot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4fa2f0;
+  opacity: 0.6;
+}
+.statprog__sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
+}
+.statprog__sum > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  font-size: 0.85rem;
+}
+.statprog__sum dt {
+  color: var(--el, var(--accent));
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.statprog__sum dd {
+  margin: 0;
+  font-weight: 700;
+}
+.statprog__more {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.statprog__more > p {
+  margin: 0;
+}
+.statprog__sub {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #888);
+}
+.statprog__head .mini-title { margin: 0; }
+.statprog { margin-top: 14px; }
+.statprog__count { white-space: nowrap; }
+@media (max-width: 640px) { .statprog__head .mini-title span { display: none; } }
