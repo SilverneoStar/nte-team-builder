@@ -6,6 +6,8 @@ import { strengthOf } from './meta.js';
 import { synergyScore } from './synergy.js';
 import { PRESETS } from '../data/presets.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
+import { ARCS, ARC_BY_ID, FREE_ARCS, RECOMMENDED, arcAccess } from '../data/arcs.js';
+import { loadMyBuilds } from './myBuilds.js';
 
 const KEY = 'nte-team-builder:owned';
 const WANT_KEY = 'nte-team-builder:wanted';
@@ -130,6 +132,30 @@ export function partnerNeeds(id, owned) {
   return { text: bits.join(', and '), yours };
 }
 
+
+// ---- Arcs: does the Esper need their signature (or another limited) Arc? ----
+const ARC_COST_NAME = { free: 'free', pass: 'from the battle pass', paid: 'from a paid pack', banner: 'from the standard banners' };
+/** { best, bestCost, alt, altCost, needsLimited }: their top Arc and the best free stand-in the guides list. */
+export function arcNeed(id) {
+  const sig = ARCS.find((a) => a.signature === id);
+  const recs = [...(sig ? [sig.id] : []), ...(RECOMMENDED[id] ?? []).filter((x) => x !== sig?.id)];
+  if (!recs.length) return null;
+  const best = ARC_BY_ID[recs[0]];
+  const bestCost = arcAccess(recs[0]);
+  const altId = [...(FREE_ARCS[id] ?? []), ...recs.slice(1, 4)].find((x) => x !== recs[0] && arcAccess(x) && arcAccess(x) !== 'limited');
+  return {
+    best,
+    bestCost,
+    alt: altId ? ARC_BY_ID[altId] : null,
+    altCost: altId ? arcAccess(altId) : null,
+    needsLimited: bestCost === 'limited' && !altId,
+  };
+}
+
+// ---- Copies you already have: each one unlocks an Awakening of your choice ----
+// The first copies (best Awakening first) and the sixth (R6) usually add the most.
+const NEXT_COPY = [0, 0.75, 0.6, 0.5, 0.45, 0.4, 0.75];
+
 /**
  * The best Synergy score they reach with three of your Espers (squads are
  * four). Checks every trio, so it's only worked out for the few Espers on banners.
@@ -156,7 +182,7 @@ export function bestSynergyWith(id, owned) {
 export function pullValue(e, owned = null) {
   const st = e.avail?.state;
   if (st !== 'now' && st !== 'soon') return null;
-  if (owned?.has(e.character.id)) return { value: null, verdict: 'owned', why: ['Already recruited: pull only for Awakenings.'] };
+  if (owned?.has(e.character.id)) return copyValue(e);
   // Squads are four, so teams one Esper short count a little more here than in the ranking.
   const fitN = 1 - Math.exp(-(e.fit + 0.2 * e.near.length) / 2.5);
   const teamsN = Math.min(1, e.teams.length / 4);
@@ -216,6 +242,19 @@ export function pullValue(e, owned = null) {
   else if (vers < 0.2) why.push('Fits only a few teams.');
   if (syn?.ids.length)
     why.push(`Best Synergy ${syn.score}, with ${syn.ids.map((x) => shortName(CHARACTER_BY_ID[x])).join(', ')}.`);
+  // Arcs: an easy-to-get Arc that does the job keeps the pull cheaper.
+  const an = arcNeed(e.character.id);
+  if (an?.needsLimited) {
+    value -= 5;
+    parts.push({ label: 'Leans on a limited Arc', bonus: -5 });
+    why.push(`Leans on a limited Arc (${an.best.name}): no free stand-in in the guides’ picks.`);
+  } else if (an && an.bestCost && an.bestCost !== 'limited') {
+    value += 3;
+    parts.push({ label: 'Best Arc is easy to get', bonus: 3 });
+    why.push(`Their best Arc (${an.best.name}) is ${ARC_COST_NAME[an.bestCost] ?? 'easy to get'}.`);
+  } else if (an?.alt) {
+    why.push(`${an.best.name} is best; ${an.alt.name} (${ARC_COST_NAME[an.altCost] ?? 'easier to get'}) does the job.`);
+  }
   // Element gap: a damage dealer of an element where none of yours is strong
   // (high in the guides' rankings, or fitting many teams).
   if (lead && owned) {
@@ -251,6 +290,44 @@ export function pullValue(e, owned = null) {
   value = Math.round(Math.max(0, Math.min(100, value)));
   const needs = partnerNeeds(e.character.id, owned);
   return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts, needs };
+}
+
+/**
+ * Pull value for another copy of an Esper you have: what the next Awakening
+ * typically adds, how strong they are and how rare their banner is. Your copies
+ * come from your build in My builds (one copy if none).
+ */
+export function copyValue(e) {
+  const build = loadMyBuilds()[e.character.id];
+  const d = Math.min(6, build?.dupes ?? build?.awakenings?.length ?? 0);
+  if (d >= 6) return { value: null, verdict: 'owned', label: 'A6 already', why: ['Every Awakening is on: nothing more to pull for.'] };
+  const meta = e.strength.meta ?? 0.5;
+  const vers = e.strength.versatility;
+  const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
+  const lead = e.character.tags?.includes('Main DPS');
+  const factor = (label, max, n) => ({ label, max, points: Math.round(max * n) });
+  const parts = [
+    factor(`What copy ${d + 2} adds (typical)`, 40, NEXT_COPY[d + 1]),
+    factor('Guides’ team rankings (meta)', 20, meta),
+    factor('Versatility', 15, vers),
+    factor(lead ? 'Role: leads a team' : 'Role: supports a team', 15, lead ? 0.8 : 0.5),
+    factor('Banner rarity', 10, scarcity),
+  ];
+  const value = Math.round(Math.min(100, parts.reduce((n, x) => n + x.points, 0)));
+  const verdict = value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip';
+  return {
+    value,
+    verdict,
+    label: `${{ pull: 'Pull', maybe: 'Consider', skip: 'Skip' }[verdict]} for A${d + 1}`,
+    why: [
+      `You have ${d ? `${d} Awakening${d > 1 ? 's' : ''}` : 'one copy'}${build ? '' : ' (set your Awakenings in My build for a better read)'}.`,
+      d + 1 === 6
+        ? 'A sixth copy completes them (R6), often a big step.'
+        : 'Each copy unlocks an Awakening of your choice; the first ones usually add the most.',
+    ],
+    parts,
+    copy: true,
+  };
 }
 
 /**
