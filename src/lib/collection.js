@@ -5,6 +5,7 @@ import { availability, availabilityWeight } from './availability.js';
 import { strengthOf } from './meta.js';
 import { synergyScore } from './synergy.js';
 import { PRESETS } from '../data/presets.js';
+import { ELEMENT_BY_ID } from '../data/elements.js';
 
 const KEY = 'nte-team-builder:owned';
 const WANT_KEY = 'nte-team-builder:wanted';
@@ -82,6 +83,53 @@ export function worthPulling(owned) {
   return out.sort((x, y) => y.score - x.score);
 }
 
+const orList = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}`);
+const elName = (id) => ELEMENT_BY_ID[id]?.name ?? id;
+
+/** How a missing teammate is had, in a word or two. */
+export function howToGet(id) {
+  const c = CHARACTER_BY_ID[id];
+  if (!c) return '';
+  if (c.upcoming) return 'coming soon';
+  const how = acquisition(c);
+  if (how === 'free') return 'free';
+  if (how === 'a-rank') return 'A-rank';
+  if (how === 'standard') return 'standard';
+  const st = availability(id).state;
+  return st === 'now' ? 'on a banner now' : st === 'soon' ? 'banner announced' : 'limited';
+}
+
+/**
+ * The teammates an Esper works best with, from their recommended teams: the
+ * elements that fill 30%+ of the other slots, and their own element when a
+ * third or more of their teams add a teammate who shares it (Exe and Chaos).
+ * { text, yours: [Esper] } — yours: your Espers who fit, best matches first.
+ */
+export function partnerNeeds(id, owned) {
+  const c = CHARACTER_BY_ID[id];
+  const teams = PRESETS.filter((p) => p.members.includes(id));
+  if (!teams.length) return null;
+  const slots = teams.flatMap((t) => t.members.filter((m) => m !== id)).map((m) => CHARACTER_BY_ID[m]?.element);
+  const count = {};
+  slots.forEach((e) => e && (count[e] = (count[e] ?? 0) + 1));
+  const top = Object.entries(count)
+    .filter(([e, n]) => e !== c.element && n / slots.length >= 0.3)
+    .sort((a, b) => b[1] - a[1])
+    .map(([e]) => e);
+  const sharesOwn = teams.filter((t) => t.members.some((m) => m !== id && CHARACTER_BY_ID[m]?.element === c.element)).length;
+  const own = sharesOwn / teams.length >= 1 / 3;
+  if (!top.length && !own) return null;
+  const want = new Set([...top, ...(own ? [c.element] : [])]);
+  const bits = [];
+  if (top.length) bits.push(`${orList(top.map(elName))} teammates`);
+  if (own) bits.push(`another ${elName(c.element)} Esper`);
+  const yours = [...(owned ?? [])]
+    .map((x) => CHARACTER_BY_ID[x])
+    .filter((m) => m && m.id !== id && want.has(m.element))
+    .sort((x, y) => (y.element === c.element) - (x.element === c.element));
+  return { text: bits.join(', and '), yours };
+}
+
 /**
  * The best Synergy score they reach with three of your Espers (squads are
  * four). Checks every trio, so it's only worked out for the few Espers on banners.
@@ -142,7 +190,24 @@ export function pullValue(e, owned = null) {
   const why = [];
   if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Espers.`);
   else why.push('Doesn’t complete a team with your Espers yet.');
-  if (e.near.length) why.push(`${e.near.length} more team${e.near.length > 1 ? 's are' : ' is'} one Esper short.`);
+  if (e.near.length) {
+    // Who those teams still need, and how they're had: not only reruns.
+    const missing = [
+      ...new Set(
+        e.near.flatMap((t) =>
+          t.members.filter(
+            (m) => m !== e.character.id && !owned?.has(m) && CHARACTER_BY_ID[m] && acquisition(CHARACTER_BY_ID[m]) !== 'free',
+          ),
+        ),
+      ),
+    ];
+    const named = missing.slice(0, 3).map((m) => `${shortName(CHARACTER_BY_ID[m])} (${howToGet(m)})`);
+    why.push(
+      `${e.near.length} more team${e.near.length > 1 ? 's are' : ' is'} one Esper short: ${named.join(', ')}${
+        missing.length > 3 ? ` and ${missing.length - 3} more` : ''
+      }.`,
+    );
+  }
   if (e.strength.meta == null) why.push('Not out yet, so not in the guides’ rankings.');
   else if (meta >= 0.7) why.push('High in the community guides’ team rankings.');
   else if (meta < 0.2) why.push('Rarely in the guides’ top teams.');
@@ -151,6 +216,27 @@ export function pullValue(e, owned = null) {
   else if (vers < 0.2) why.push('Fits only a few teams.');
   if (syn?.ids.length)
     why.push(`Best Synergy ${syn.score}, with ${syn.ids.map((x) => shortName(CHARACTER_BY_ID[x])).join(', ')}.`);
+  // Element gap: a damage dealer of an element where none of yours is strong
+  // (high in the guides' rankings, or fitting many teams).
+  if (lead && owned) {
+    const same = [...owned]
+      .map((x) => CHARACTER_BY_ID[x])
+      .filter((m) => m && m.rarity === 'S' && m.tags?.includes('Main DPS') && m.element === e.character.element);
+    const strong = same.filter((m) => {
+      const st = strengthOf(m);
+      return (st.meta ?? 0) >= 0.5 || st.versatility >= 0.6;
+    });
+    if (!strong.length) {
+      const el = elName(e.character.element);
+      value += 6;
+      parts.push({ label: `Strong ${el} damage dealer you lack`, bonus: 6 });
+      why.push(
+        same.length
+          ? `Gives you a strong ${el} damage dealer: yours (${same.map(shortName).join(', ')}) rate lower in the guides’ rankings and team lists.`
+          : `Gives you a ${el} damage dealer: you don’t have an S-rank one yet.`,
+      );
+    }
+  }
   if (roleGap) {
     value += 8;
     parts.push({ label: `Fills a role you lack (${role})`, bonus: 8 });
@@ -163,7 +249,8 @@ export function pullValue(e, owned = null) {
   }
   if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
   value = Math.round(Math.max(0, Math.min(100, value)));
-  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts };
+  const needs = partnerNeeds(e.character.id, owned);
+  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts, needs };
 }
 
 /**

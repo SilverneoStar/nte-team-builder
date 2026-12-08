@@ -22,7 +22,6 @@ function PullBadge({ pull }) {
   if (!pull) return null;
   return (
     <span className={`pullval is-${pull.verdict}`} title="Pull value: how well this banner suits your account (0–100)">
-      {pull.value != null && <b>{pull.value}</b>}
       {VERDICT[pull.verdict]}
     </span>
   );
@@ -33,7 +32,7 @@ function PullBreakdown({ pull }) {
   if (!pull?.parts) return null;
   return (
     <details className="pullwhy">
-      <summary>How {pull.value} is worked out</summary>
+      <summary>How it’s worked out</summary>
       <ul>
         {pull.parts.map((x) =>
           x.bonus != null ? (
@@ -55,8 +54,8 @@ function PullBreakdown({ pull }) {
         )}
       </ul>
       <p className="muted small">
-        Out of 100: 70 or more says pull, 45–69 worth considering, under 45 skip. Bonuses can take it past the
-        factors’ total; capped at 100.
+        Total {pull.value} out of 100: 70 or more says pull, 45–69 worth considering, under 45 skip. Bonuses can take
+        it past the factors’ total; capped at 100.
       </p>
     </details>
   );
@@ -173,6 +172,16 @@ export default function EsperCollection() {
                     {pull?.why?.length ? ` · ${pull.why.join(' ')}` : ''}
                     {wait && ` Worth saving for ${shortName(wait.character)} instead.`}
                   </p>
+                  {pull?.needs && (
+                    <p className="small pullpanel__needs">
+                      Works best with {pull.needs.text}.{' '}
+                      {pull.needs.yours.length
+                        ? `Yours: ${pull.needs.yours.slice(0, 4).map(shortName).join(', ')}${
+                            pull.needs.yours.length > 4 ? ` and ${pull.needs.yours.length - 4} more` : ''
+                          }.`
+                        : 'You don’t have one yet.'}
+                    </p>
+                  )}
                   <PullBreakdown pull={pull} />
                 </div>
               </li>
@@ -180,8 +189,8 @@ export default function EsperCollection() {
           </ul>
           {got < 6 && <p className="small muted">Mark more of your Espers for a better read.</p>}
           <p className="small pullpanel__note">
-            These values are only a guide. If you like an Esper, pull for them anyway: their teammates can come later
-            from reruns, the standard banner or the Warp Exchange.
+            These verdicts are only a guide. If you like an Esper, pull for them anyway: their teammates can come later,
+            and many teams work with standard, free or A-rank Espers, or ones still to come, not only reruns.
           </p>
         </section>
       )}
