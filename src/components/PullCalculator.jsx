@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ANNULITH_PER, ARC, BOARD, arcOnce, goalName, plan, rollOnce, searchesFrom, simulatePlan } from '../lib/gacha.js';
 import { CHARACTERS, CHARACTER_BY_ID } from '../data/characters.js';
-import { ARCS } from '../data/arcs.js';
+import { ARCS, ARC_SOURCES } from '../data/arcs.js';
 import { BANNERS } from '../data/banners.js';
 import Portrait from './Portrait.jsx';
 import MaterialIcon from './MaterialIcon.jsx';
@@ -19,7 +19,11 @@ const signatureArc = (id) => ARCS.find((a) => a.signature === id) ?? null;
 const A_ESPERS = CHARACTERS.filter((c) => c.rarity === 'A' && !c.upcoming);
 const A_ARCS = ARCS.filter((a) => a.rarity === 'A' && !a.upcoming);
 const B_ARCS = ARCS.filter((a) => a.rarity === 'B' && !a.upcoming);
-const S_ARCS = ARCS.filter((a) => a.rarity === 'S' && !a.upcoming);
+// The off-featured S-rank Arcs on a limited Arc banner: the standard ones the
+// Arc Research Program lists. Battle Pass (Fluff), paid and other limited
+// Arcs never come from it.
+const ON_ARC_BANNERS = (a) => (ARC_SOURCES[a.id] ?? []).some((x) => x.startsWith('Arc banners'));
+const S_ARCS = ARCS.filter((a) => a.rarity === 'S' && !a.upcoming && ON_ARC_BANNERS(a));
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 const DEFAULTS = { esper: NOW[0] ?? LIMITED[0], annulith: 0, dice: 0, keys: 0, espers: 1, arcs: 1, pity: 0, arcPityS: 0, arcPityF: 0 };
@@ -40,13 +44,21 @@ function Num({ label, value, onChange, max, suffix, icon }) {
         {icon && <MaterialIcon name={icon} size={22} />}
         {label}
       </span>
+      {/* Digits only: no signs, decimals or exponents; capped at max. */}
       <input
-        type="number"
+        type="text"
         inputMode="numeric"
-        min="0"
-        max={max}
+        pattern="[0-9]*"
+        autoComplete="off"
         value={value}
-        onChange={(e) => onChange(Math.max(0, Math.min(max ?? Infinity, Math.floor(Number(e.target.value) || 0))))}
+        onKeyDown={(e) => {
+          if (e.key.length === 1 && !/[0-9]/.test(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+        }}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => {
+          const digits = e.target.value.replace(/\D/g, '').slice(0, 7);
+          onChange(Math.min(max ?? Infinity, Number(digits) || 0));
+        }}
       />
       {suffix && <small className="muted">{suffix}</small>}
     </label>
@@ -210,13 +222,69 @@ function Space({ t, esper, aEsper }) {
   );
 }
 
+// A board result as a reveal card.
+function boardCard(g, esper) {
+  if (g.esper) return { rank: g.rank, esper: CHARACTER_BY_ID[g.esper], name: CHARACTER_BY_ID[g.esper]?.name, tag: g.rank === 'S' ? 'New' : null };
+  if (g.arc) {
+    const a = ARCS.find((x) => x.id === g.arc);
+    return { rank: g.rank, arc: a, name: a?.name };
+  }
+  const t = TILE[g.tile];
+  return { rank: g.rank, icon: t.icon, name: t.cls === 'cosmetic' ? `${t.label} (${esper.name})` : t.label.replace(/ ×\d+$/, ''), qty: /×(\d+)/.exec(t.label)?.[1] };
+}
+
+// Ten results laid out like the game's reveal: two rows of five cards, S-rank first.
+function PullResults({ items, onClose }) {
+  const order = { S: 0, A: 1, B: 2 };
+  const sorted = items.map((x, i) => ({ ...x, i })).sort((a, b) => order[a.rank] - order[b.rank] || a.i - b.i);
+  const sCount = items.filter((x) => x.rank === 'S').length;
+  return (
+    <div className="pc-reveal" role="status">
+      <div className="pc-reveal__head">
+        <b>Results ×{items.length}</b>
+        {sCount > 0 && <span className="pc-reveal__s">{sCount} S-rank</span>}
+        {onClose && (
+          <button type="button" className="btn btn--quiet btn--small" onClick={onClose}>
+            Close
+          </button>
+        )}
+      </div>
+      <ul className="pc-reveal__grid">
+        {sorted.map((x) => (
+          <li key={x.i} className={`pc-card is-${x.rank}`} title={x.name}>
+            <span className="pc-card__art">
+              {x.esper ? (
+                <img src={`${BASE}characters/hd/${portraitPath(x.esper.id)}`} alt="" />
+              ) : x.arc ? (
+                <ArcArt arc={x.arc} size={72} />
+              ) : x.icon ? (
+                <MaterialIcon name={x.icon} size={56} />
+              ) : (
+                <span className="pc-card__glyph">✦</span>
+              )}
+            </span>
+            {x.qty && <span className="pc-card__qty">×{x.qty}</span>}
+            {x.tag && <span className="pc-card__tag">{x.tag}</span>}
+            <span className="pc-card__foot">
+              <b className="pc-card__rank">{x.rank}</b>
+              <small>{x.name}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Board({ esper }) {
   const [aEsper] = useState(() => pick(A_ESPERS));
   const fresh = { pos: { i: 0 }, state: { pity: 0, aPity: 0 }, die: 0, got: null, rolls: 0, s: 0 };
   const [b, setB] = useState(fresh);
   const late = b.state.pity >= BOARD.softFrom;
+  const [ten, setTen] = useState(null);
   const roll = (times) => {
     let cur = b;
+    const batch = [];
     for (let n = 0; n < times; n++) {
       const lateNow = cur.state.pity >= BOARD.softFrom;
       const r = rollOnce(cur.state);
@@ -241,8 +309,10 @@ function Board({ esper }) {
       else if (tile === 'fair') got = { rank: 'B', text: 'Over the bridge to the side board next roll' };
       else got = { rank: 'B', text: TILE[tile].label };
       cur = { pos, state: r.state, die, got: { ...got, tile }, rolls: cur.rolls + 1, s: cur.s + (r.rank === 'S') };
+      batch.push({ ...got, tile });
     }
     setB(cur);
+    setTen(times > 1 ? batch : null);
   };
   const g = b.got;
   const main = late ? MAIN_LATE : MAIN;
@@ -305,11 +375,12 @@ function Board({ esper }) {
           <button type="button" className="btn btn--small" onClick={() => roll(10)}>
             Roll ×10
           </button>
-          <button type="button" className="btn btn--quiet btn--small" onClick={() => setB(fresh)}>
+          <button type="button" className="btn btn--quiet btn--small" onClick={() => (setB(fresh), setTen(null))}>
             Reset
           </button>
         </div>
       </div>
+      {ten && <PullResults items={ten.map((g) => boardCard(g, esper))} onClose={() => setTen(null)} />}
       <ul className="pc__legend small">
         {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'warp', 'glider', 'fair', 'journey'].map((t) => (
           <li key={t}>
@@ -355,17 +426,12 @@ function ArcPulls({ arc }) {
         </button>
       </div>
       {p.tiles.length > 0 && (
-        <ul className="pc__tiles" aria-label="Last pulls">
-          {p.tiles.map((t, i) => (
-            <li key={i} className={`is-${t.rank}${t.rank === 'S' && !t.featured ? ' is-lost' : ''}`}>
-              {t.arc ? <ArcArt arc={t.arc} size={40} /> : t.rank}
-              {t.rank === 'S' && <small>{t.featured ? '★' : 'S'}</small>}
-            </li>
-          ))}
-        </ul>
+        <PullResults
+          items={p.tiles.map((t) => ({ rank: t.rank, arc: t.arc, name: t.arc?.name, tag: t.rank === 'S' ? (t.featured ? 'Featured' : 'Lost 75/25') : null }))}
+        />
       )}
       <p className="small muted">
-        {p.total} pulls · {p.got} × {arc?.name ?? 'featured Arc'} · {p.state.s} since an S-rank Arc, {p.state.f} since the featured one.
+        {p.total} pulls · {p.got} × {arc?.name ?? 'featured Arc'} · {p.state.s} since an S-rank Arc, {p.state.f} since the featured one. Other S-rank Arcs come from the standard Arc banner pool (no Battle Pass, paid or other limited Arcs).
       </p>
     </div>
   );
