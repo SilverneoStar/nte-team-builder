@@ -282,7 +282,7 @@ export function pullValue(e, owned = null) {
       why.push(
         same.length
           ? `Gives you a strong ${el} damage dealer: yours (${same.map(shortName).join(', ')}) rate lower in the guides’ rankings and team lists.`
-          : `Gives you a ${el} damage dealer: you don’t have an S-rank one yet.`,
+          : `Gives you ${/^[AEIOU]/i.test(el) ? 'an' : 'a'} ${el} damage dealer: you don’t have an S-rank one yet.`,
       );
     }
   }
@@ -301,13 +301,17 @@ export function pullValue(e, owned = null) {
   const needs = partnerNeeds(e.character.id, owned);
   const highlights = [
     roleGap && `your first ${role}`,
-    why.some((w) => w.startsWith('Gives you a')) && `a ${elName(e.character.element)} damage dealer you lack`,
+    why.some((w) => w.startsWith('Gives you a')) && `${/^[AEIOU]/i.test(elName(e.character.element)) ? 'an' : 'a'} ${elName(e.character.element)} damage dealer you lack`,
     an?.needsLimited && 'needs their limited Arc',
   ].filter(Boolean);
   const teamBit = e.teams.length
     ? `completes ${e.teams.length} team${e.teams.length > 1 ? 's' : ''} with your Espers`
     : `${e.near.length ? `${e.near.length} team${e.near.length > 1 ? 's' : ''} one Esper short` : 'no full team with your Espers yet'}`;
-  const summary = `${[teamBit, ...highlights].slice(0, 3).join('; ').replace(/^./, (c) => c.toUpperCase())}.`;
+  const summary = [teamBit, ...highlights]
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((x) => `${x.replace(/^./, (c) => c.toUpperCase())}.`)
+    .join(' ');
   return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', tier: tierOf(value), why, parts, needs, summary };
 }
 
@@ -339,6 +343,7 @@ export function copyValue(e) {
     verdict,
     tier: tierOf(value),
     label: tierOf(value).id === 'save' ? 'Save for another' : `${tierOf(value).label} for A${d + 1}`,
+    classicLabel: verdict === 'pull' ? `Pull for A${d + 1}` : verdict === 'maybe' ? `A${d + 1}: your call` : 'Save for another',
     summary:
       verdict === 'skip'
         ? `You have ${d ? `A${d}` : 'one copy'}: better to save for another Esper.`
