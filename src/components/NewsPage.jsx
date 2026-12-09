@@ -160,7 +160,10 @@ export default function NewsPage() {
           <article className="news-card">
             <p className="news-kicker">Upcoming Espers</p>
             <img className="news-img" src={`${BASE}${FUTURE.images.characters}`} alt={FUTURE.characters.join(', ')} loading="lazy" decoding="async" />
-            <p className="news-small">{FUTURE.characters.join(' · ')}</p>
+            <p className="news-small">
+              {FUTURE.characters.join(' · ')}
+              {FUTURE.unnamed ? `, plus ${FUTURE.unnamed} unnamed Espers seen in the trailer` : ''}
+            </p>
           </article>
           <article className="news-card">
             <p className="news-kicker">Free Esper</p>
