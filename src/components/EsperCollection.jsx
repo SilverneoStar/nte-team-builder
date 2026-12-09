@@ -91,13 +91,16 @@ function PullDetails({ pull, wait }) {
 // "Esper collection" under Tools (as on the ZZZ builder): tap Espers you've
 // recruited or want, see who's missing, and which missing ones would complete the
 // most recommended teams with the Espers you already have.
-export default function EsperCollection() {
+// mode 'pulls' is the Worth pulling tool (#worth-pulling): the same marks,
+// showing only the pull advice.
+export default function EsperCollection({ mode = 'collection' }) {
   const fromBuilds = useMemo(() => new Set(allMyBuilds().map((b) => b.characterId)), []);
   // First visit: start from the Espers you have builds for.
   const [owned, setOwned] = useState(() => loadOwned() ?? new Set(fromBuilds));
   const [wanted, setWanted] = useState(loadWanted);
   const [mark, setMark] = useState('owned');
-  const [view, setView] = useState('all');
+  const pullsOnly = mode === 'pulls';
+  const [view, setView] = useState(pullsOnly ? 'pulls' : 'all');
   const [note, setNote] = useState('');
 
   const update = (next) => {
@@ -136,13 +139,19 @@ export default function EsperCollection() {
   const unsynced = [...fromBuilds].filter((id) => !owned.has(id));
 
   return (
-    <section className="collection" aria-label="Esper collection">
+    <section className="collection" aria-label={pullsOnly ? 'Worth pulling' : 'Esper collection'}>
       <div className="collection__head">
-        <h3 className="mini-title">Esper collection</h3>
+        <h3 className="mini-title">{pullsOnly ? 'Worth pulling' : 'Esper collection'}</h3>
         <span className="collection__count">
           <b>{got}</b> / {released.length} recruited
         </span>
       </div>
+      {pullsOnly ? (
+        <p className="muted small">
+          Which banners suit your account and the missing Espers that fit best. It reads the Espers you’ve marked in the{' '}
+          <a href="#collection">Esper collection</a>.
+        </p>
+      ) : (
       <p className="muted small">
         Tap the Espers you’ve recruited, or switch to Wanted and tap the ones you’d like to pull or build later (the
         Cartridge checker uses both). Kept in this browser only.
@@ -155,11 +164,14 @@ export default function EsperCollection() {
           </>
         )}
       </p>
+      )}
       {note && (
         <p className="small" role="status">
           {note}
         </p>
       )}
+      {!pullsOnly && (
+        <>
       <div className="chips collection__mark" role="group" aria-label="A tap marks">
         <span className="muted small">Tap marks</span>
         <button type="button" className="chip" aria-pressed={mark === 'owned'} onClick={() => setMark('owned')}>
@@ -175,13 +187,17 @@ export default function EsperCollection() {
           ['got', 'Recruited'],
           ['missing', 'Missing'],
           ['wanted', `Wanted${wanted.size ? ` (${wanted.size})` : ''}`],
-          ['pulls', 'Worth pulling'],
         ].map(([id, label]) => (
           <button key={id} type="button" className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
             {label}
           </button>
         ))}
       </div>
+      <p className="small">
+        Which to pull next? See <a href="#worth-pulling">Worth pulling</a>.
+      </p>
+        </>
+      )}
 
       {view === 'pulls' && banners.length > 0 && (
         <section className="pullpanel" aria-labelledby="pullpanel-title">
@@ -286,8 +302,7 @@ export default function EsperCollection() {
       {view === 'pulls' && (
         <p className="muted small">
           Ranked by how many recommended teams they’d complete with Espers you have, then teams they’d be one Esper short
-          of. Pull value (0–100) also weighs how often their banner comes back: 70+ is worth pulling, under 45 is worth
-          skipping. Tap a portrait once you’ve recruited them.
+          of. Pull value also weighs how often their banner comes back (see a banner’s Why). Tap a portrait once you’ve recruited them.
         </p>
       )}
     </section>

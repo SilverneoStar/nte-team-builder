@@ -27,9 +27,10 @@ export default function ToolsPage({ characterId, tool }) {
         <MatchaPeek />
         <h2 className="page__title">Tools</h2>
         <p className="muted">Helpers for planning gear and pulls, kept here so Esper pages stay tidy.</p>
-        <ToolSwitch current={tool === 'collection' ? 'collection' : tool === 'cartridges' ? 'cartridge-checker' : tool === 'pulls' ? 'pull-calculator' : 'tools'} />
+        <ToolSwitch current={tool === 'collection' ? 'collection' : tool === 'cartridges' ? 'cartridge-checker' : tool === 'pulls' ? 'pull-calculator' : tool === 'worth' ? 'worth-pulling' : 'tools'} />
       </header>
       {tool === 'collection' && <EsperCollection />}
+      {tool === 'worth' && <EsperCollection key="worth" mode="pulls" />}
       {tool === 'cartridges' && <CartridgeChecker />}
       {tool === 'pulls' && <PullCalculator />}
       {!tool && (

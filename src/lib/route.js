@@ -36,6 +36,8 @@ export function parseHash(hash) {
   if (h === 'collection') return { view: 'tools', tool: 'collection', characterId: null };
   if (h === 'cartridge-checker') return { view: 'tools', tool: 'cartridges', characterId: null };
   if (h === 'pull-calculator') return { view: 'tools', tool: 'pulls', characterId: null };
+  // #worth-pulling: Tools' Worth pulling (banner and Esper advice).
+  if (h === 'worth-pulling') return { view: 'tools', tool: 'worth', characterId: null };
   if (h.startsWith('tools-')) return { view: 'tools', characterId: h.slice(6) };
   if (VIEWS.some((v) => v.id === h)) return { view: h, characterId: null };
   return { view: 'builder', characterId: null };
