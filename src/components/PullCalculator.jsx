@@ -191,6 +191,8 @@ const FITS = {
   A: ['aChar', 'mystery', 'fair'],
   B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp', 'fair', 'livery', 'outfit', 'glider'],
 };
+// The Arc-light Mystery Box: an Arc player with a question mark, as on the game board.
+const MYSTERY_ARC = { id: 'mystery', name: 'Arc-light Mystery Box', type: 'Solid' };
 const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
 function Space({ t, esper, aEsper }) {
@@ -200,10 +202,14 @@ function Space({ t, esper, aEsper }) {
     <>
       {who ? (
         <img className="pc__face" src={`${BASE}characters/${portraitPath(who.id)}`} alt="" />
+      ) : t === 'mystery' ? (
+        <span className="pc__mystery">
+          <ArcPlayer arc={MYSTERY_ARC} className="is-mystery" />
+        </span>
       ) : tile.icon ? (
         <MaterialIcon name={tile.icon} size={22} />
       ) : null}
-      <span className="pc__short">{t === 'journey' ? 'Journey' : who ? '' : tile.short}</span>
+      <span className="pc__short">{t === 'journey' ? 'Journey' : who || t === 'mystery' ? '' : tile.short}</span>
     </>
   );
 }
