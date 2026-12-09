@@ -197,3 +197,40 @@ export function simulatePlan({ annulith = 0, dice = 0, keys = 0, espers = 0, arc
   }
   return out;
 }
+
+// Board simulator, from the limited board's own Rules page (Offline
+// Equations, Dec 2026). Landing rates per roll, in %: Apprentice Chest 45.93
+// (0.2% the featured S-class Esper, else a B-class Arc), Hero Chest 20.07 (3%
+// the featured Esper, else a B-class Arc, plus 2 Warp Pieces), Journey
+// Together 10.86 (1.19 the featured Esper, 9.67 an A-class Esper), Lost Piece
+// Box 15.47, Arc-light Mystery Box 3.31 (an A-class Arc), Roll Again 1.57 (1
+// Solid Die), Multiple Surprises 0.38 (5 Solid Dice), Daily Outfit 0.33, Mod
+// Up! livery 0.33, Fashion Center glider 1.71. The S-class chance itself
+// follows the pity model above (0.99% Baseline, 19.59% once Modified, the
+// 90th roll for sure); these weights pick which space gave it.
+// Every 10 rolls a Points Gift adds an A-class item: 20% an A-class Esper,
+// 80% an A-class Arc. Bonuses: each A-class Arc +4 Warp Pieces, each B-class
+// Arc +20 Lost Pieces.
+export const BOARD_TILES = {
+  S: { apprentice: 45.93 * 0.002, hero: 20.07 * 0.03, journey: 1.19 },
+  other: {
+    apprentice: 45.93 * 0.998, hero: 20.07 * 0.97, aChar: 9.67, lost: 15.47, mystery: 3.31,
+    dice1: 1.57, dice5: 0.38, outfit: 0.33, livery: 0.33, glider: 1.71,
+  },
+};
+const weighted = (w, rng) => {
+  const entries = Object.entries(w);
+  let x = rng() * entries.reduce((t, [, v]) => t + v, 0);
+  for (const [k, v] of entries) if ((x -= v) < 0) return k;
+  return entries[entries.length - 1][0];
+};
+
+/** One roll on the board. state { pity, gift } → { s, kind, gift: 'esper' | 'arc' | null, state }. */
+export function boardRoll(state, rng = Math.random) {
+  const n = state.pity + 1;
+  const g = (state.gift ?? 0) + 1;
+  const s = rng() < boardRate(n);
+  const kind = weighted(s ? BOARD_TILES.S : BOARD_TILES.other, rng);
+  const gift = g >= 10 ? (rng() < 0.2 ? 'esper' : 'arc') : null;
+  return { s, kind, gift, state: { pity: s ? 0 : n, gift: gift ? 0 : g } };
+}

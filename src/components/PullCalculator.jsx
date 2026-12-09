@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ANNULITH_PER, ARC, BOARD, arcOnce, goalName, plan, rollOnce, searchesFrom, simulatePlan } from '../lib/gacha.js';
-import { CHARACTERS, CHARACTER_BY_ID } from '../data/characters.js';
+import { ANNULITH_PER, ARC, BOARD, arcOnce, boardRoll, goalName, plan, searchesFrom, simulatePlan } from '../lib/gacha.js';
+import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ARCS, ARC_SOURCES } from '../data/arcs.js';
 import { BANNERS } from '../data/banners.js';
 import Portrait from './Portrait.jsx';
@@ -16,7 +16,6 @@ const of = (b) => [...(b.characters ?? []), ...(b.reruns ?? [])];
 const NOW = BANNERS.filter((b) => b.start <= today && today <= b.end).flatMap(of).filter((id) => CHARACTER_BY_ID[id]);
 const LIMITED = [...new Set(BANNERS.slice().reverse().flatMap(of))].filter((id) => CHARACTER_BY_ID[id]);
 const signatureArc = (id) => ARCS.find((a) => a.signature === id) ?? null;
-const A_ESPERS = CHARACTERS.filter((c) => c.rarity === 'A' && !c.upcoming);
 const A_ARCS = ARCS.filter((a) => a.rarity === 'A' && !a.upcoming);
 const B_ARCS = ARCS.filter((a) => a.rarity === 'B' && !a.upcoming);
 // The off-featured S-rank Arcs on a limited Arc banner: the standard ones the
@@ -128,11 +127,12 @@ const TILE = {
   mystery: { label: 'Arc-light Mystery Box', short: '?', cls: 'mystery' },
   lost30: { label: 'Lost Pieces ×30', short: '×30', cls: 'lost', icon: 'Lost Piece' },
   lost50: { label: 'Lost Pieces ×50', short: '×50', cls: 'lost', icon: 'Lost Piece' },
-  warp: { label: 'Warp Pieces', short: 'Warp', cls: 'warp', icon: 'Warp Piece' },
-  fair: { label: 'Secret Fair', short: '➜', cls: 'fair' },
-  livery: { label: 'Vehicle livery', short: 'Livery', cls: 'cosmetic' },
-  outfit: { label: 'Board outfit', short: 'Outfit', cls: 'cosmetic' },
-  glider: { label: 'Glider', short: 'Glider', cls: 'cosmetic' },
+  dice1: { label: 'Roll Again: Solid Die ×1', short: '×1', cls: 'dice', icon: 'Solid Dice' },
+  dice5: { label: 'Multiple Surprises: Solid Dice ×5', short: '×5', cls: 'dice', icon: 'Solid Dice' },
+  fair: { label: 'Arrow', short: '➜', cls: 'fair' },
+  livery: { label: 'Mod Up! (livery)', short: 'Livery', cls: 'cosmetic' },
+  outfit: { label: 'Daily Outfit', short: 'Outfit', cls: 'cosmetic' },
+  glider: { label: 'Fashion Center (glider)', short: 'Glider', cls: 'cosmetic' },
   journey: { label: 'Journey Together', short: 'Journey', cls: 'journey' },
 };
 // 15 × 7 grid. The loop runs clockwise from the top left of columns 4 to 12.
@@ -144,9 +144,9 @@ const loopCells = [
 ];
 const MAIN = [
   'apprentice', 'lost30', 'apprentice', 'hero', 'glider', 'apprentice', 'mystery', 'aChar', 'lost50',
-  'fair', 'apprentice', 'warp', 'apprentice', 'hero',
+  'fair', 'apprentice', 'dice1', 'apprentice', 'hero',
   'apprentice', 'lost30', 'aChar', 'apprentice', 'hero', 'apprentice', 'mystery', 'lost30', 'apprentice',
-  'fair', 'warp', 'apprentice', 'hero', 'apprentice',
+  'fair', 'lost30', 'apprentice', 'hero', 'apprentice',
 ];
 const MAIN_LATE = MAIN.map((t, i) => (i % 5 === 2 && t !== 'fair' ? 'journey' : t));
 // Side boards: from the arrow over a bridge, round the outside, back over a
@@ -156,14 +156,14 @@ const SIDES = {
     from: 9,
     back: 13,
     cells: [[2, 14], [2, 15], [3, 15], [4, 15], [5, 15], [6, 15], [6, 14]],
-    tiles: ['sChar', 'livery', 'apprentice', 'lost50', 'hero', 'apprentice', 'warp'],
+    tiles: ['sChar', 'livery', 'apprentice', 'lost50', 'hero', 'apprentice', 'dice5'],
     bridges: [[2, 13], [6, 13]],
   },
   L: {
     from: 23,
     back: 27,
     cells: [[6, 2], [6, 1], [5, 1], [4, 1], [3, 1], [2, 1], [2, 2]],
-    tiles: ['apprentice', 'outfit', 'hero', 'apprentice', 'lost50', 'mystery', 'apprentice'],
+    tiles: ['apprentice', 'outfit', 'hero', 'aChar', 'lost50', 'mystery', 'apprentice'],
     bridges: [[6, 3], [2, 3]],
   },
 };
@@ -185,14 +185,19 @@ const move = (pos, d) => {
   return !p.side && (p.i === SIDES.R.from || p.i === SIDES.L.from) ? { i: p.i, enter: true } : { i: p.i, side: p.side };
 };
 const same = (a, b) => a.i === b.i && (a.side ?? null) === (b.side ?? null);
-// Which spaces can give each result.
-const FITS = {
-  S: ['journey', 'sChar', 'hero', 'apprentice'],
-  A: ['aChar', 'mystery', 'fair'],
-  B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp', 'fair', 'livery', 'outfit', 'glider'],
-};
 // The Arc-light Mystery Box: an Arc player with a question mark, as on the game board.
 const MYSTERY_ARC = { id: 'mystery', name: 'Arc-light Mystery Box', type: 'Solid' };
+// The board's own A-class line-up (Offline Equations Board Details, Dec
+// 2026): three Journey Together Espers on the board, three more only from the
+// Points Gift, and five A-class Arcs.
+const JOURNEY_A = ['haniel', 'skia', 'aurelia'].filter((id) => CHARACTER_BY_ID[id]);
+const GIFT_A = [...JOURNEY_A, ...['mint', 'edgar', 'adler'].filter((id) => CHARACTER_BY_ID[id])];
+const BOARD_A_ARCS = ['the-forgotten', 'clear-skies', 'watch-your-heads', 'umbrella', 'drawn-blade'].map((id) => ARCS.find((a) => a.id === id)).filter(Boolean);
+// Which spaces can give each kind of roll (an arrow can give any A or B prize).
+const KIND_TILES = {
+  apprentice: ['apprentice', 'fair'], hero: ['hero', 'fair'], aChar: ['aChar', 'fair'], mystery: ['mystery', 'fair'],
+  lost: ['lost30', 'lost50'], dice1: ['dice1'], dice5: ['dice5'], outfit: ['outfit'], livery: ['livery'], glider: ['glider'],
+};
 const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
 function Space({ t, esper, aEsper }) {
@@ -216,32 +221,27 @@ function Space({ t, esper, aEsper }) {
 
 // A board result as a reveal card.
 function boardCard(g, esper) {
-  if (g.esper) return { rank: g.rank, esper: CHARACTER_BY_ID[g.esper], name: CHARACTER_BY_ID[g.esper]?.name, tag: g.rank === 'S' ? 'New' : null };
+  const tag = g.gift ? 'Gift' : g.rank === 'S' && g.esper ? 'New' : null;
+  if (g.esper) return { rank: g.rank, esper: CHARACTER_BY_ID[g.esper], name: CHARACTER_BY_ID[g.esper]?.name, tag, count: g.rank === 'S' };
   if (g.arc) {
     const a = ARCS.find((x) => x.id === g.arc);
-    return { rank: g.rank, arc: a, name: a?.name };
+    return { rank: g.rank, arc: a, name: a?.name, tag };
   }
-  const t = TILE[g.tile];
-  const glyph = { glider: '🪂', livery: '🚗', outfit: '👗' }[g.tile];
-  return {
-    rank: g.rank,
-    icon: t.icon,
-    glyph,
-    label: t.cls === 'cosmetic' ? t.short : null,
-    name: t.cls === 'cosmetic' ? `${t.label} (${esper.name})` : t.label.replace(/ ×\d+$/, ''),
-    qty: /×(\d+)/.exec(t.label)?.[1],
-  };
+  if (g.item) return { rank: g.rank, icon: g.item, name: g.item === 'Solid Dice' ? 'Solid Dice' : 'Lost Pieces', qty: g.qty };
+  const t = TILE[g.cosmetic];
+  return { rank: g.rank, glyph: { glider: '🪂', livery: '🚗', outfit: '👗' }[g.cosmetic], label: t?.short, name: `${t?.label} (${esper.name})` };
 }
 
 // Ten results laid out like the game's reveal: two rows of five cards, S-rank first.
 function PullResults({ items, onClose }) {
   const order = { S: 0, A: 1, B: 2 };
-  const sorted = items.map((x, i) => ({ ...x, i })).sort((a, b) => order[a.rank] - order[b.rank] || a.i - b.i);
-  const sCount = items.filter((x) => x.rank === 'S').length;
+  // S-rank first; the Points Gift card goes last, as in the game.
+  const sorted = items.map((x, i) => ({ ...x, i })).sort((a, b) => (a.tag === 'Gift') - (b.tag === 'Gift') || order[a.rank] - order[b.rank] || a.i - b.i);
+  const sCount = items.filter((x) => x.count ?? (x.rank === 'S' && !x.icon && !x.glyph)).length;
   return (
     <div className="pc-reveal" role="status">
       <div className="pc-reveal__head">
-        <b>Results ×{items.length}</b>
+        <b>Results ×{items.filter((x) => x.tag !== 'Gift').length}{items.some((x) => x.tag === 'Gift') ? ' + Points Gift' : ''}</b>
         {sCount > 0 && <span className="pc-reveal__s">{sCount} S-rank</span>}
         {onClose && (
           <button type="button" className="btn btn--quiet btn--small" onClick={onClose}>
@@ -249,7 +249,7 @@ function PullResults({ items, onClose }) {
           </button>
         )}
       </div>
-      <ul className="pc-reveal__grid">
+      <ul className="pc-reveal__grid" style={{ '--cols': Math.min(6, Math.ceil(items.length / 2)) }}>
         {sorted.map((x) => (
           <li key={x.i} className={`pc-card is-${x.rank}`} title={x.name}>
             <span className="pc-card__art">
@@ -277,8 +277,13 @@ function PullResults({ items, onClose }) {
 }
 
 function Board({ esper }) {
-  const [aEsper] = useState(() => pick(A_ESPERS));
-  const fresh = { pos: { i: 0 }, state: { pity: 0, aPity: 0 }, die: 0, got: null, rolls: 0, s: 0 };
+  // Each A-class Esper space shows one of the board's Journey Together Espers.
+  const aAt = (pos) => {
+    const keys = [...MAIN.map((t, i) => (t === 'aChar' ? `m${i}` : null)), ...Object.entries(SIDES).flatMap(([k, sb]) => sb.tiles.map((t, i) => (t === 'aChar' ? `${k}${i}` : null)))].filter(Boolean);
+    const n = keys.indexOf(`${pos.side ?? 'm'}${pos.i}`);
+    return CHARACTER_BY_ID[JOURNEY_A[(n < 0 ? 0 : n) % JOURNEY_A.length]];
+  };
+  const fresh = { pos: { i: 0 }, state: { pity: 0, gift: 0 }, die: 0, got: null, rolls: 0, s: 0, warp: 0, lost: 0, dice: 0 };
   const [b, setB] = useState(fresh);
   const late = b.state.pity >= BOARD.softFrom;
   const [ten, setTen] = useState(null);
@@ -287,28 +292,62 @@ function Board({ esper }) {
     const batch = [];
     for (let n = 0; n < times; n++) {
       const lateNow = cur.state.pity >= BOARD.softFrom;
-      const r = rollOnce(cur.state);
-      // Pick a die face that lands on a space able to give this result.
-      const faces = [1, 2, 3, 4, 5, 6].filter((d) => FITS[r.rank].includes(tileAt(move(cur.pos, d), lateNow)));
+      const r = boardRoll(cur.state);
+      // Spaces that can give this roll; a die face that lands on one.
+      const want = r.s ? (r.kind === 'journey' ? (lateNow ? ['journey', 'sChar'] : ['sChar']) : [r.kind]) : KIND_TILES[r.kind];
+      const faces = [1, 2, 3, 4, 5, 6].filter((d) => want.includes(tileAt(move(cur.pos, d), lateNow)));
       const die = faces.length ? pick(faces) : 1 + Math.floor(Math.random() * 6);
       const pos = move(cur.pos, die);
       const tile = tileAt(pos, lateNow);
       let got;
-      if (r.rank === 'S') got = { rank: 'S', esper: esper.id, text: `${esper.name}!` };
-      else if (r.rank === 'A') {
-        if (tile === 'aChar' || (tile === 'fair' && Math.random() < 0.5)) got = { rank: 'A', esper: aEsper?.id, text: `A-class Esper: ${aEsper?.name}` };
-        else {
-          const a = pick(A_ARCS);
-          got = { rank: 'A', arc: a?.id, text: `A-class Arc: ${a?.name}` };
-        }
-      } else if ((tile === 'apprentice' || tile === 'hero' || tile === 'fair') && B_ARCS.length) {
+      let warp = 0;
+      let lost = 0;
+      let dice = 0;
+      if (r.s) got = { rank: 'S', esper: esper.id, text: `${esper.name}!` };
+      else if (r.kind === 'apprentice' || r.kind === 'hero') {
         const a = pick(B_ARCS);
         got = { rank: 'B', arc: a.id, text: `B-class Arc: ${a.name}` };
-      } else if (TILE[tile].cls === 'cosmetic')
-        got = { rank: 'B', text: `${TILE[tile].label} for ${esper.name} (a cosmetic, left out of the odds)` };
-      else got = { rank: 'B', text: TILE[tile].label };
-      cur = { pos, state: r.state, die, got: { ...got, tile }, rolls: cur.rolls + 1, s: cur.s + (r.rank === 'S') };
+        lost += 20;
+      } else if (r.kind === 'aChar') {
+        const who = tile === 'aChar' ? aAt(pos) : CHARACTER_BY_ID[pick(JOURNEY_A)];
+        got = { rank: 'A', esper: who?.id, text: `A-class Esper: ${who?.name}` };
+      } else if (r.kind === 'mystery') {
+        const a = pick(BOARD_A_ARCS);
+        got = { rank: 'A', arc: a?.id, text: `A-class Arc: ${a?.name}` };
+        warp += 4;
+      } else if (r.kind === 'lost') {
+        const q = tile === 'lost50' ? 50 : 30;
+        got = { rank: 'A', item: 'Lost Piece', qty: q, text: `Lost Pieces ×${q}`, kind: 'lost' };
+        lost += q;
+      } else if (r.kind === 'dice1' || r.kind === 'dice5') {
+        const q = r.kind === 'dice5' ? 5 : 1;
+        got = { rank: 'S', item: 'Solid Dice', qty: q, text: `Solid Dice ×${q}`, kind: r.kind };
+        dice += q;
+      } else {
+        const what = { outfit: 'Daily Outfit', livery: 'Vehicle livery', glider: 'Glider skin' }[r.kind];
+        got = { rank: 'S', cosmetic: r.kind, text: `${what} for ${esper.name}`, kind: r.kind };
+      }
+      if (r.kind === 'hero' && !r.s) warp += 2;
       batch.push({ ...got, tile });
+      // The Points Gift every 10 rolls: an extra A-class item.
+      if (r.gift) {
+        const gift =
+          r.gift === 'esper'
+            ? (() => {
+                const c = CHARACTER_BY_ID[pick(GIFT_A)];
+                return { rank: 'A', esper: c?.id, text: `Points Gift: ${c?.name}`, gift: true };
+              })()
+            : (() => {
+                const a = pick(BOARD_A_ARCS);
+                warp += 4;
+                return { rank: 'A', arc: a?.id, text: `Points Gift: ${a?.name}`, gift: true };
+              })();
+        batch.push({ ...gift, tile: 'gift' });
+      }
+      cur = {
+        pos, state: r.state, die, got: { ...got, tile }, rolls: cur.rolls + 1, s: cur.s + (r.s ? 1 : 0),
+        warp: cur.warp + warp, lost: cur.lost + lost, dice: cur.dice + dice,
+      };
     }
     setB(cur);
     setTen(times > 1 ? batch : null);
@@ -324,7 +363,7 @@ function Board({ esper }) {
       <h5 className="pc__h5">Limited board</h5>
       <ul className="pc__track small">
         <li>
-          Guaranteed 1 additional <b className="is-a">A-class</b> item within roll ×10 <span>{b.state.aPity ?? 0}/10</span>
+          Guaranteed 1 additional <b className="is-a">A-class</b> item within roll ×10 <span>{b.state.gift ?? 0}/10</span>
         </li>
         <li>
           Guaranteed <b className="is-s">S-class</b> Esper {esper.name} within roll ×90 <span>{b.state.pity}/90</span>
@@ -339,9 +378,9 @@ function Board({ esper }) {
             key={`${pos.side ?? 'm'}${pos.i}`}
             className={`pc__space is-${TILE[t].cls}${pos.side ? ' is-side' : ''}${same(b.pos, pos) ? ' is-here' : ''}`}
             style={{ gridRow: cell[0], gridColumn: cell[1] }}
-            title={t === 'sChar' || t === 'journey' ? `${TILE[t].label}: ${esper.name}` : t === 'aChar' ? `A-class Esper: ${aEsper?.name}` : TILE[t].label}
+            title={t === 'sChar' || t === 'journey' ? `${TILE[t].label}: ${esper.name}` : t === 'aChar' ? `Journey Together: ${aAt(pos)?.name}` : TILE[t].label}
           >
-            <Space t={t} esper={esper} aEsper={aEsper} />
+            <Space t={t} esper={esper} aEsper={t === 'aChar' ? aAt(pos) : null} />
             {same(b.pos, pos) && <i className="pc__token" aria-label="You are here" />}
           </div>
         ))}
@@ -360,9 +399,9 @@ function Board({ esper }) {
           <div className={`pc__got is-${g.rank}`}>
             {g.esper && CHARACTER_BY_ID[g.esper] && <Portrait character={CHARACTER_BY_ID[g.esper]} size="md" />}
             {g.arc && <span className="pc__gotarc"><ArcPlayer arc={ARCS.find((a) => a.id === g.arc)} /></span>}
-            {!g.esper && !g.arc && TILE[g.tile].icon && <MaterialIcon name={TILE[g.tile].icon} size={36} />}
+            {g.item && <MaterialIcon name={g.item} size={36} />}
             <span>
-              {g.text !== TILE[g.tile].label && <small>{TILE[g.tile].label}</small>}
+              {TILE[g.tile] && g.text !== TILE[g.tile].label && <small>{TILE[g.tile].label}</small>}
               {g.text}
             </span>
           </div>
@@ -381,17 +420,19 @@ function Board({ esper }) {
       </div>
       {ten && <PullResults items={ten.map((g) => boardCard(g, esper))} onClose={() => setTen(null)} />}
       <ul className="pc__legend small">
-        {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'warp', 'glider', 'fair', 'journey'].map((t) => (
+        {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'dice1', 'glider', 'fair', 'journey'].map((t) => (
           <li key={t}>
             <i className={`is-${TILE[t].cls}`} />
-            {t === 'lost30' ? 'Lost Pieces' : t === 'glider' ? 'Glider, livery and board outfit' : t === 'fair' ? 'Arrow: an A or B prize, then over the bridge next roll' : TILE[t].label}
+            {t === 'lost30' ? 'Lost Piece Box' : t === 'dice1' ? 'Solid Dice (Roll Again ×1, Multiple Surprises ×5)' : t === 'aChar' ? 'Journey Together (A-class Esper)' : t === 'sChar' ? `Journey Together (${esper.name})` : t === 'glider' ? 'Glider, livery and Daily Outfit' : t === 'fair' ? 'Arrow: an A or B prize, then over the bridge next roll' : t === 'journey' ? `Journey Together (${esper.name}, after Board Modification)` : TILE[t].label}
           </li>
         ))}
       </ul>
       <p className="small muted">
-        {b.rolls} rolls · {b.s} × {esper.name}. Apprentice Chests give {esper.name} 0.2% of the time and Hero Chests 3%,
-        otherwise a B-class Arc. Just for fun: the result follows the published odds and the token lands on a space that
-        gives it.
+        {b.rolls} rolls · {b.s} × {esper.name} · +{b.warp} Warp Pieces · +{b.lost} Lost Pieces · +{b.dice} Solid Dice. Rates
+        from the board’s Rules page: Apprentice Chest 45.93% (0.2% {esper.name}), Hero Chest 20.07% (3% {esper.name}, +2
+        Warp), Journey Together 10.86%, Lost Piece Box 15.47%, Mystery Box 3.31%, dice 1.95%, cosmetics 2.37%. Every 10 rolls
+        a Points Gift adds an A-class Esper (20%) or Arc (80%). A-class Arcs give +4 Warp Pieces and B-class Arcs +20 Lost
+        Pieces. Just for fun: the token lands on a space that gives each result.
       </p>
     </div>
   );
