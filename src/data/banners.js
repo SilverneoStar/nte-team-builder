@@ -16,4 +16,6 @@ export const BANNERS = [
   { v: '1.4', phase: 2, start: '2026-10-21', end: '2026-11-11', characters: ['akane'] },
   { v: '1.5', phase: 1, start: '2026-11-11', end: '2026-12-02', characters: ['elyms'], reruns: ['shinku'] },
   { v: '1.5', phase: 2, start: '2026-12-02', end: '2026-12-23', characters: ['exe'], reruns: ['chaos'] },
+  { v: '1.6', phase: 1, start: '2026-12-23', end: '2027-01-13', characters: ['nitsa'], reruns: ['iroi'] },
+  { v: '1.6', phase: 2, start: '2027-01-13', end: '2027-02-03', characters: ['ellie'], reruns: ['zankou'] },
 ];

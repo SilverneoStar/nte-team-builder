@@ -87,6 +87,7 @@ export const CHARACTERS = [
     arcType: 'Liquid', faction: 'Bureau of Anomaly Control', unit: 'CSU-2', ability: 'Infant Dream',
     summons: 'Lambs',
     tags: ['Healing', 'DMG Boost'], stats: stats(1420, 75, 75),
+    banner: { name: 'The Lifeline (rerun)', from: 'Dec 23 (after update)', to: 'Jan 13, 05:59' },
   },
   {
     id: 'jiuyuan', name: 'Jiuyuan', rarity: 'S', version: '1.0', element: 'anima', roles: ['Damage'],
@@ -123,6 +124,7 @@ export const CHARACTERS = [
     id: 'zankou', name: 'Zankou', rarity: 'S', version: '1.3', element: 'incantation', roles: ['Damage'],
     arcType: 'Gas', faction: null, formerFaction: 'The Scarlet Letter', ability: 'Eye of Delusion',
     tags: ['Main DPS', 'DoT', 'Follow-up Attack'], stats: stats(1280, 83, 75),
+    banner: { name: 'Alluring Shadows (rerun)', from: 'Jan 13 (after update)', to: 'Feb 3, 05:59' },
   },
   {
     id: 'akane', name: 'Akane Rin', rarity: 'S', version: '1.4', element: 'lakshana', roles: ['Damage'],
@@ -152,15 +154,22 @@ export const CHARACTERS = [
   // Incantation DMG; Nitsa is an ETD reserve; Psyche (mentioned Nov 2026).
   // Drip marketing (Nov 14-15, 2026): Nitsa leads 1.6 (Psyche), Ellie is the
   // second-half Esper (her preview art confirms Incantation).
+  // 1.6 preview stream (Dec 9, 2026): Arc type, role tags, voice actors and
+  // board dates. Nitsa: Main DPS, Solid. Ellie: Instant Cycle, Healing and
+  // DMG Boost, Condensate; Survival role (project owner).
   {
-    id: 'nitsa', name: 'Nitsa', rarity: 'S', version: '1.6', element: 'psyche', roles: [],
-    arcType: null, faction: 'Bureau of Anomaly Control', unit: 'ETD Reserve', ability: null,
-    tags: [], stats: null, upcoming: true,
+    id: 'nitsa', name: 'Nitsa', rarity: 'S', version: '1.6', element: 'psyche', roles: ['Damage'],
+    arcType: 'Solid', faction: 'Bureau of Anomaly Control', unit: 'ETD Reserve', ability: null,
+    voice: 'Madeline Dorroh',
+    tags: ['Main DPS'], stats: null, upcoming: true,
+    banner: { name: 'Theory of Fluidity', from: 'Dec 23 (after update)', to: 'Jan 13, 05:59' },
   },
   {
-    id: 'ellie', name: 'Ellie', rarity: 'S', version: '1.6', element: 'incantation', roles: [],
-    arcType: null, faction: null, ability: null,
-    tags: [], stats: null, upcoming: true,
+    id: 'ellie', name: 'Ellie', rarity: 'S', version: '1.6', element: 'incantation', roles: ['Survival'],
+    arcType: 'Condensate', faction: null, ability: null,
+    voice: 'Abigail Blythe', summons: 'Crimson Knight',
+    tags: ['Instant Cycle', 'Healing', 'DMG Boost'], stats: null, upcoming: true,
+    banner: { name: 'The Paradox of Puppetry', from: 'Jan 13 (after update)', to: 'Feb 3, 05:59' },
   },
   // A-rank
   {

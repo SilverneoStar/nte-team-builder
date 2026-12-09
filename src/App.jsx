@@ -36,6 +36,7 @@ const ExportDialog = lazyPage(() => import('./components/ExportDialog.jsx'));
 const EndgamePage = lazyPage(() => import('./components/EndgamePage.jsx'));
 const ToolsPage = lazyPage(() => import('./components/ToolsPage.jsx'));
 const GlossaryPage = lazyPage(() => import('./components/GlossaryPage.jsx'));
+const NewsPage = lazyPage(() => import('./components/NewsPage.jsx'));
 
 /**
  * Shown while a page's code downloads. Quick loads show nothing; if it takes
@@ -196,6 +197,7 @@ export default function App() {
 
         {route.view === 'tools' && <ToolsPage characterId={route.characterId} tool={route.tool} />}
         {route.view === 'glossary' && <GlossaryPage />}
+        {route.view === 'news' && <NewsPage />}
       </Suspense>
       </ErrorBoundary>
 

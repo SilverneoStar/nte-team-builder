@@ -54,6 +54,10 @@ export const ARCS = [
   arc('The Wrong Gate', 'S', 'Liquid', 570, 'ATK 30%', 'Anima DMG up; healing boosts allies’ DMG.', 'iroi'),
   arc('Voice of the Voyager', 'S', 'Plasma', 570, 'Crit Rate 24%', 'Support Skill Crit DMG up; stacks Ultimate Crit DMG.', 'linko'),
   arc("What's Desired", 'S', 'Condensate', 570, 'Crit Rate 24%', 'Lakshana DMG up; Crit DMG up after Redirect Skill or Ultimate.', 'chaos'),
+  // Version 1.6 signature Arcs, from the 1.6 preview stream (Dec 9, 2026):
+  // names, Arc types and Arc Research Programs. Stats and passives aren't out.
+  arc('e8=Q#', 'S', 'Solid', 570, 'Crit Rate 24%', 'Nitsa’s signature Arc. Passive not shown yet.', 'nitsa', PREVIEW),
+  arc('The Flower Theater', 'S', 'Condensate', 570, 'Crit Rate 24%', 'Ellie’s signature Arc. Passive not shown yet.', 'ellie', PREVIEW),
   arc('Your Happiness is Priceless', 'S', 'Solid', 512, 'DEF 38.5%', 'HP up; random heal or shield after Ultimate.'),
   arc('Youthful Fantasy', 'S', 'Liquid', 570, 'ATK 30%', 'Break Intensity up; summons Black Tome for Chaos DMG.', 'daffodill'),
   // A-rank
@@ -98,7 +102,7 @@ export const FIELD_EFFECTS = {
 // "Arc banners" the Arc Research Program, and the Arc Shop is the Arc
 // Exchange paid in U-00NE from anomaly bosses.
 // Limited Arc banner names (Oct 2026): official 1.5 preview stream (Echo,
-// Encryption); NTE Global on X (Resolve Special);
+// Encryption); 1.6 preview stream (Endgame, Bouquet); NTE Global on X (Resolve Special);
 // GameWith banner list (Dreamgate, Spellbound, Tiger, Bright Moon, Chorus);
 // The Games Wiki (Nocturne, Pursuit); AllThings.how 1.4 banners (Roostfeather,
 // Celestial).
@@ -120,6 +124,8 @@ export const ARC_SOURCES = {
   'crime-and-punishment': [limited('Roostfeather', 'Blackbird’s')],
   'day-off': ['Eclipse side quest at the Bureau of Anomaly Control'],
   'dotted-horizon': [limited('Encryption', 'Exe’s') + ', Dec 2 (after update) – Dec 23, 05:59 (UTC+8)'],
+  'e8-q': [limited('Endgame', 'Nitsa’s') + ', Dec 23 (after update) – Jan 13, 05:59 (UTC+8)'],
+  'the-flower-theater': [limited('Bouquet', 'Ellie’s') + ', Jan 13 (after update) – Feb 3, 05:59 (UTC+8)'],
   'echoes-on-hold': [limited('Echo', 'Elyms’s') + ', Nov 11 (after update) – Dec 2, 05:59 (UTC+8)'],
   'eternal-waltz': ['Anomaly Pilgrimage: first clear against The Never-ending Arachne'],
   'far-side-of-the-moon': [limited('Celestial', 'Akane Rin’s')],
@@ -132,7 +138,7 @@ export const ARC_SOURCES = {
   'hethereaus-keeper': ['Max out your Wanted Level, defeat the Justice Executioner, then visit the Security Office'],
   'marching-beyond-time': [limited('Bright Moon', 'Hotori’s')],
   'raging-flames': [commission('Ride Assault', 'Bridge Crossings'), ARC_BANNERS],
-  'ravenous-blade': [limited('Spellbound', 'Zankou’s')],
+  'ravenous-blade': [limited('Spellbound', 'Zankou’s') + ', rerun Jan 13 (after update) – Feb 3, 05:59 (UTC+8)'],
   'ready-ready': [limited('Tiger', 'Nanally’s')],
   'reality-refuge': [commission('Let’s Go See a Movie', 'New Herland District'), ARC_BANNERS],
   'song-of-the-whale': [commission('Deep Blue Sorrow', 'New Herland District')],
@@ -140,7 +146,7 @@ export const ARC_SOURCES = {
   'tears-beneath-the-mask': [commission('Call of the Lost', 'New Herland District')],
   'the-last-rose': [limited('Nocturne', 'Lacrimosa’s')],
   'the-rain-that-shook-the-world': ['Limited Press Arc Pack in the Mall (paid)', 'Arc Shop, after buying the pack'],
-  'the-wrong-gate': [limited('Dreamgate', 'Iroi’s')],
+  'the-wrong-gate': [limited('Dreamgate', 'Iroi’s') + ', rerun Dec 23 (after update) – Jan 13, 05:59 (UTC+8)'],
   'voice-of-the-voyager': [limited('Chorus', 'Linko’s')],
   'whats-desired': [limited('Pursuit', 'Chaos’s')],
   'your-happiness-is-priceless': ['Mall, for Nacupeda Coins: “Make a Sincere Wish” once a day at Nacupeda’s Pool, southwest Illusion Town'],

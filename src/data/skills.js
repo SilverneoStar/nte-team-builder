@@ -307,6 +307,28 @@ export const SKILLS = {
       s('Life', 'Networking and Connection', 'Exchanging collectibles for furniture costs 1 fewer collectible on the first exchange (the first two at Lv 2); resets each exchange cycle.'),
     ],
   },
+  // Version 1.6 Espers: skill text shown in the 1.6 preview stream (Dec 9,
+  // 2026), marked there as subject to change. Support Skills not shown yet.
+  nitsa: {
+    combat: [
+      s(B, 'Lockdown', 'Martial arts and her Alterplasm hair in multi-hit Psyche combos; hits give Scattered Thoughts, her own combat resource.'),
+      s(R, 'Sow Fear', 'Rapid strikes from several angles for Psyche DMG; hits give Scattered Thoughts.'),
+      s(`${R} (Hyperempathy)`, 'Dread Manifest', 'In Hyperempathy her hair turns into Dreadforms: up to 3 strikes of Psyche DMG (the 2nd and 3rd add Mental DMG), each giving Condensed Emotion (up to 3).'),
+      s(`${R} (hold Basic Attack)`, 'Checkmate', 'Hold Basic Attack with Condensed Emotion to spend it all on a stomp and flurry of Mental DMG; she gains as many Renewed Resolve stacks, with bonus effects by the count.'),
+      s(`${R} (off-field)`, 'Fractured Psyche', 'Off-field: when a teammate uses a Redirect or Support Skill she spends 1 Condensed Emotion for area Psyche DMG and gains 1 Reforged Self.'),
+      s(U, 'Unraveled Alter Ego', 'Dreadforms charge the target for several heavy Psyche hits. Each Reforged Self adds Mental Penetration and Mental DMG, each Renewed Resolve adds Psyche Penetration and Psyche DMG; both reset after.'),
+    ],
+  },
+  ellie: {
+    combat: [
+      s(B, 'Monologue', 'She pulls her strings or directs the Crimson Knight for up to 5 Basic Attacks of Incantation DMG.'),
+      s(R, 'Intermezzo', 'The Crimson Knight hits an area, grants 40 Applause and heals the whole team.'),
+      s(U, 'Stringed Waltz Denouement', 'Area Incantation DMG that pulls enemies together; Ellie gets String Stage, the active Esper gets Showstopper for 20s, and up to 5 enemies get Spotlight. Resets Scene Change to 1: switching to a compatible teammate spends it to trigger an Esper Cycle at once, without using Cycle Energy.'),
+      s(`${U} (mark)`, 'Spotlight', 'A mark on enemies (Spotlight Targets): Movement Speed −20% for a set time.'),
+      s(`${U} (state)`, 'String Stage', 'Until Showstopper ends, Ellie deals String DMG to each Spotlight Target, converted from the team’s Redirect Skill and Ultimate DMG to them; the rate rises with Applause spent on her Ultimate.'),
+      s(`${U} (resource)`, 'Applause', 'Gained by dealing or taking DMG from Spotlight Targets (with cooldowns; not from String DMG), from Intermezzo and from any Esper Cycle. Her Ultimate spends all of it to boost Showstopper and String Stage.'),
+    ],
+  },
   exe: {
     combat: [
       s(B, 'Brute-Force Hacking', 'The Hand of Y attacks up to 5 times for Chaos DMG; the last hit can spend 10 Frames to summon 1 Digital Echo. Hold Basic Attack for Network Penetration, which resets the combo; in Shader Compile it executes the non-Boss enemy with the lowest HP once it drops below 15%, extending Shader Compile. His Critical Riposte (Zero-Latency Response) also spends 10 Frames for an Echo.'),
