@@ -13277,3 +13277,6 @@ th[aria-sort='descending'] .th-btn {
   .pc__token { width: 9px; height: 9px; top: -3px; right: -3px; }
 }
 .pc__space .mat-icon { width: 62% !important; height: auto !important; max-width: 30px; flex: none; }
+.pc__space.is-cosmetic { background: linear-gradient(160deg, #6ee7d8, #4f8df5); color: #06243a; }
+.pc__legend .is-cosmetic { background: linear-gradient(160deg, #6ee7d8, #4f8df5); }
+@media (max-width: 480px) { .pc__space.is-cosmetic .pc__short { display: none; } }

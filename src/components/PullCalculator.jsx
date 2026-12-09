@@ -114,9 +114,12 @@ function Curve({ p, have }) {
 // loop of 28 spaces round the middle, and a side board on each side reached
 // over a bridge from a Secret Fair arrow. Landing on an arrow sends the next
 // roll over the bridge; the side board's last space leads back to the loop.
-// Spaces: Apprentice Chests (purple: 0.2% the featured Esper, else a B-class
+// Special spaces: the featured Esper first over the right bridge with their
+// vehicle livery next to it, their board outfit second over the left bridge
+// (the one from 200 rolls), and their glider at the top middle of the loop.
+// Other spaces: Apprentice Chests (purple: 0.2% the featured Esper, else a B-class
 // Arc), Hero Chests (orange: 3% the featured Esper, else a B-class Arc),
-// featured S and A-class Esper spaces, Arc-light Mystery Boxes (a random
+// featured A-class Esper spaces, Arc-light Mystery Boxes (a random
 // A-class Arc), Lost and Warp Pieces. After roll 70 the Board Modification
 // puts a Journey Together space (the featured Esper) every 5 on the loop.
 // Rainbow Bridge choices aren't in it yet.
@@ -130,6 +133,9 @@ const TILE = {
   lost50: { label: 'Lost Pieces ×50', short: '×50', cls: 'lost', icon: 'Lost Piece' },
   warp: { label: 'Warp Pieces', short: 'Warp', cls: 'warp', icon: 'Warp Piece' },
   fair: { label: 'Secret Fair', short: '➜', cls: 'fair' },
+  livery: { label: 'Vehicle livery', short: 'Livery', cls: 'cosmetic' },
+  outfit: { label: 'Board outfit', short: 'Outfit', cls: 'cosmetic' },
+  glider: { label: 'Glider', short: 'Glider', cls: 'cosmetic' },
   journey: { label: 'Journey Together', short: 'Journey', cls: 'journey' },
 };
 // 15 × 7 grid. The loop runs clockwise from the top left of columns 4 to 12.
@@ -140,9 +146,9 @@ const loopCells = [
   ...[6, 5, 4, 3, 2].map((r) => [r, 4]),
 ];
 const MAIN = [
-  'apprentice', 'lost30', 'apprentice', 'hero', 'aChar', 'apprentice', 'mystery', 'apprentice', 'lost50',
+  'apprentice', 'lost30', 'apprentice', 'hero', 'glider', 'apprentice', 'mystery', 'aChar', 'lost50',
   'fair', 'apprentice', 'warp', 'apprentice', 'hero',
-  'apprentice', 'lost30', 'aChar', 'apprentice', 'sChar', 'apprentice', 'mystery', 'lost30', 'apprentice',
+  'apprentice', 'lost30', 'aChar', 'apprentice', 'hero', 'apprentice', 'mystery', 'lost30', 'apprentice',
   'fair', 'warp', 'apprentice', 'hero', 'apprentice',
 ];
 const MAIN_LATE = MAIN.map((t, i) => (i % 5 === 2 && t !== 'fair' ? 'journey' : t));
@@ -153,14 +159,14 @@ const SIDES = {
     from: 9,
     back: 13,
     cells: [[2, 14], [2, 15], [3, 15], [4, 15], [5, 15], [6, 15], [6, 14]],
-    tiles: ['mystery', 'hero', 'lost50', 'sChar', 'hero', 'warp', 'aChar'],
+    tiles: ['sChar', 'livery', 'apprentice', 'lost50', 'hero', 'apprentice', 'warp'],
     bridges: [[2, 13], [6, 13]],
   },
   L: {
     from: 23,
     back: 27,
     cells: [[6, 2], [6, 1], [5, 1], [4, 1], [3, 1], [2, 1], [2, 2]],
-    tiles: ['hero', 'lost50', 'aChar', 'sChar', 'hero', 'mystery', 'warp'],
+    tiles: ['apprentice', 'outfit', 'hero', 'apprentice', 'lost50', 'mystery', 'apprentice'],
     bridges: [[6, 3], [2, 3]],
   },
 };
@@ -185,7 +191,7 @@ const same = (a, b) => a.i === b.i && (a.side ?? null) === (b.side ?? null);
 const FITS = {
   S: ['journey', 'sChar', 'hero', 'apprentice'],
   A: ['aChar', 'mystery'],
-  B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp', 'fair'],
+  B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp', 'fair', 'livery', 'outfit', 'glider'],
 };
 const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
@@ -230,7 +236,9 @@ function Board({ esper }) {
       } else if ((tile === 'apprentice' || tile === 'hero') && B_ARCS.length) {
         const a = pick(B_ARCS);
         got = { rank: 'B', arc: a.id, text: `B-class Arc: ${a.name}` };
-      } else if (tile === 'fair') got = { rank: 'B', text: 'Over the bridge to the side board next roll' };
+      } else if (TILE[tile].cls === 'cosmetic')
+        got = { rank: 'B', text: `${TILE[tile].label} for ${esper.name} (a cosmetic, left out of the odds)` };
+      else if (tile === 'fair') got = { rank: 'B', text: 'Over the bridge to the side board next roll' };
       else got = { rank: 'B', text: TILE[tile].label };
       cur = { pos, state: r.state, die, got: { ...got, tile }, rolls: cur.rolls + 1, s: cur.s + (r.rank === 'S') };
     }
@@ -303,10 +311,10 @@ function Board({ esper }) {
         </div>
       </div>
       <ul className="pc__legend small">
-        {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'warp', 'fair', 'journey'].map((t) => (
+        {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'warp', 'glider', 'fair', 'journey'].map((t) => (
           <li key={t}>
             <i className={`is-${TILE[t].cls}`} />
-            {t === 'lost30' ? 'Lost Pieces' : t === 'fair' ? 'Secret Fair, over the bridge' : TILE[t].label}
+            {t === 'lost30' ? 'Lost Pieces' : t === 'glider' ? 'Glider, livery and board outfit' : t === 'fair' ? 'Secret Fair, over the bridge' : TILE[t].label}
           </li>
         ))}
       </ul>
