@@ -13382,3 +13382,8 @@ th[aria-sort='descending'] .th-btn {
 .pc__gotarc { display: block; width: 64px; flex: none; }
 .pc__gotarc .arc-player { width: 100%; }
 .pc__arcp { display: inline-block; flex: none; vertical-align: middle; }
+.pc-card__glyph { display: grid; justify-items: center; gap: 4px; font-size: 2rem; line-height: 1; }
+.pc-card__glyph small { font: 700 0.6rem/1.1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; color: #d6dae4; text-align: center; }
+.pc-card__art:has(.pc-card__glyph) { inset: 0 0 34% 0; }
+.pc-card__qty { top: 6px; right: 6px; }
+@media (max-width: 520px) { .pc-card__glyph { font-size: 1.5rem; } .pc-card__glyph small { font-size: 0.5rem; } .pc-card__qty { font-size: 0.6rem; padding: 0 5px; } }

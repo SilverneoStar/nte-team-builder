@@ -215,7 +215,15 @@ function boardCard(g, esper) {
     return { rank: g.rank, arc: a, name: a?.name };
   }
   const t = TILE[g.tile];
-  return { rank: g.rank, icon: t.icon, name: t.cls === 'cosmetic' ? `${t.label} (${esper.name})` : t.label.replace(/ ×\d+$/, ''), qty: /×(\d+)/.exec(t.label)?.[1] };
+  const glyph = { fair: '➜', glider: '🪂', livery: '🚗', outfit: '👗' }[g.tile];
+  return {
+    rank: g.rank,
+    icon: t.icon,
+    glyph,
+    label: g.tile === 'fair' ? 'Secret Fair' : t.cls === 'cosmetic' ? t.short : null,
+    name: t.cls === 'cosmetic' ? `${t.label} (${esper.name})` : g.tile === 'fair' ? 'Secret Fair: over the bridge' : t.label.replace(/ ×\d+$/, ''),
+    qty: /×(\d+)/.exec(t.label)?.[1],
+  };
 }
 
 // Ten results laid out like the game's reveal: two rows of five cards, S-rank first.
@@ -245,7 +253,7 @@ function PullResults({ items, onClose }) {
               ) : x.icon ? (
                 <MaterialIcon name={x.icon} size={56} />
               ) : (
-                <span className="pc-card__glyph">✦</span>
+                <span className="pc-card__glyph">{x.glyph ?? x.rank}{x.label && <small>{x.label}</small>}</span>
               )}
             </span>
             {x.qty && <span className="pc-card__qty">×{x.qty}</span>}
