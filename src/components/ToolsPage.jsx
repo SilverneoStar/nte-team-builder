@@ -9,6 +9,7 @@ import Portrait from './Portrait.jsx';
 import ToolSwitch from './ToolSwitch.jsx';
 import CartridgeChecker from './CartridgeChecker.jsx';
 import EsperCollection from './EsperCollection.jsx';
+import PullCalculator from './PullCalculator.jsx';
 
 // Tools: bigger helpers that would crowd an Esper's page. Compare gear (two Arc
 // + Cartridge picks on one Esper; #tools-<id> opens it on that Esper), the
@@ -26,10 +27,11 @@ export default function ToolsPage({ characterId, tool }) {
         <MatchaPeek />
         <h2 className="page__title">Tools</h2>
         <p className="muted">Helpers for planning gear and pulls, kept here so Esper pages stay tidy.</p>
-        <ToolSwitch current={tool === 'collection' ? 'collection' : tool === 'cartridges' ? 'cartridge-checker' : 'tools'} />
+        <ToolSwitch current={tool === 'collection' ? 'collection' : tool === 'cartridges' ? 'cartridge-checker' : tool === 'pulls' ? 'pull-calculator' : 'tools'} />
       </header>
       {tool === 'collection' && <EsperCollection />}
       {tool === 'cartridges' && <CartridgeChecker />}
+      {tool === 'pulls' && <PullCalculator />}
       {!tool && (
       <section className="tool">
         <h3 className="mini-title">Compare gear</h3>

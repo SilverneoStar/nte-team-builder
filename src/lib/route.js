@@ -34,6 +34,7 @@ export function parseHash(hash) {
   // #collection and #cartridge-checker: the other Tools pages.
   if (h === 'collection') return { view: 'tools', tool: 'collection', characterId: null };
   if (h === 'cartridge-checker') return { view: 'tools', tool: 'cartridges', characterId: null };
+  if (h === 'pull-calculator') return { view: 'tools', tool: 'pulls', characterId: null };
   if (h.startsWith('tools-')) return { view: 'tools', characterId: h.slice(6) };
   if (VIEWS.some((v) => v.id === h)) return { view: h, characterId: null };
   return { view: 'builder', characterId: null };
