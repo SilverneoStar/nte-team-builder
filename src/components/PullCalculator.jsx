@@ -173,22 +173,23 @@ const step = (pos) => {
     const sb = SIDES[pos.side];
     return pos.i + 1 < sb.tiles.length ? { side: pos.side, i: pos.i + 1 } : { i: sb.back };
   }
-  if (pos.i === SIDES.R.from && pos.enter) return { side: 'R', i: 0 };
-  if (pos.i === SIDES.L.from && pos.enter) return { side: 'L', i: 0 };
   return { i: (pos.i + 1) % MAIN.length };
 };
 const move = (pos, d) => {
   let p = pos;
   for (let k = 0; k < d; k++) p = step(p);
-  // An arrow only sends you over the bridge if you stop on it.
-  return !p.side && (p.i === SIDES.R.from || p.i === SIDES.L.from) ? { ...p, enter: true } : { i: p.i, side: p.side };
+  // Stopping on an arrow sends you straight over the bridge: the roll's prize
+  // is the first space of the side board (arrows are never a result).
+  if (!p.side && p.i === SIDES.R.from) return { side: 'R', i: 0 };
+  if (!p.side && p.i === SIDES.L.from) return { side: 'L', i: 0 };
+  return { i: p.i, side: p.side };
 };
 const same = (a, b) => a.i === b.i && (a.side ?? null) === (b.side ?? null);
 // Which spaces can give each result.
 const FITS = {
   S: ['journey', 'sChar', 'hero', 'apprentice'],
   A: ['aChar', 'mystery'],
-  B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp', 'fair', 'livery', 'outfit', 'glider'],
+  B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp', 'livery', 'outfit', 'glider'],
 };
 const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
@@ -215,13 +216,13 @@ function boardCard(g, esper) {
     return { rank: g.rank, arc: a, name: a?.name };
   }
   const t = TILE[g.tile];
-  const glyph = { fair: '➜', glider: '🪂', livery: '🚗', outfit: '👗' }[g.tile];
+  const glyph = { glider: '🪂', livery: '🚗', outfit: '👗' }[g.tile];
   return {
     rank: g.rank,
     icon: t.icon,
     glyph,
-    label: g.tile === 'fair' ? 'Secret Fair' : t.cls === 'cosmetic' ? t.short : null,
-    name: t.cls === 'cosmetic' ? `${t.label} (${esper.name})` : g.tile === 'fair' ? 'Secret Fair: over the bridge' : t.label.replace(/ ×\d+$/, ''),
+    label: t.cls === 'cosmetic' ? t.short : null,
+    name: t.cls === 'cosmetic' ? `${t.label} (${esper.name})` : t.label.replace(/ ×\d+$/, ''),
     qty: /×(\d+)/.exec(t.label)?.[1],
   };
 }
@@ -299,7 +300,6 @@ function Board({ esper }) {
         got = { rank: 'B', arc: a.id, text: `B-class Arc: ${a.name}` };
       } else if (TILE[tile].cls === 'cosmetic')
         got = { rank: 'B', text: `${TILE[tile].label} for ${esper.name} (a cosmetic, left out of the odds)` };
-      else if (tile === 'fair') got = { rank: 'B', text: 'Over the bridge to the side board next roll' };
       else got = { rank: 'B', text: TILE[tile].label };
       cur = { pos, state: r.state, die, got: { ...got, tile }, rolls: cur.rolls + 1, s: cur.s + (r.rank === 'S') };
       batch.push({ ...got, tile });
@@ -378,7 +378,7 @@ function Board({ esper }) {
         {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'warp', 'glider', 'fair', 'journey'].map((t) => (
           <li key={t}>
             <i className={`is-${TILE[t].cls}`} />
-            {t === 'lost30' ? 'Lost Pieces' : t === 'glider' ? 'Glider, livery and board outfit' : t === 'fair' ? 'Secret Fair, over the bridge' : TILE[t].label}
+            {t === 'lost30' ? 'Lost Pieces' : t === 'glider' ? 'Glider, livery and board outfit' : t === 'fair' ? 'Arrow: straight over the bridge' : TILE[t].label}
           </li>
         ))}
       </ul>
