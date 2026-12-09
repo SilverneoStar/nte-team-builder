@@ -13377,3 +13377,8 @@ th[aria-sort='descending'] .th-btn {
 .pc-card__qty { position: absolute; right: 6px; top: 52%; padding: 1px 7px; border-radius: 999px; background: rgba(8, 10, 16, 0.85); font: 700 0.72rem var(--font-mono); }
 .pc-card__tag { position: absolute; left: 6px; top: 6px; padding: 1px 7px; border-radius: 999px; background: var(--rk); color: #1a1205; font: 700 0.6rem var(--font-mono); text-transform: uppercase; }
 @media (max-width: 520px) { .pc-reveal { padding: 10px; } .pc-reveal__grid { gap: 6px; } .pc-card__foot small { display: none; } }
+.pc-card__player { display: block; width: 92%; }
+.pc-card__player .arc-player { width: 100%; }
+.pc__gotarc { display: block; width: 64px; flex: none; }
+.pc__gotarc .arc-player { width: 100%; }
+.pc__arcp { display: inline-block; flex: none; vertical-align: middle; }

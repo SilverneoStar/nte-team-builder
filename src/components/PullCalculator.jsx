@@ -5,7 +5,7 @@ import { ARCS, ARC_SOURCES } from '../data/arcs.js';
 import { BANNERS } from '../data/banners.js';
 import Portrait from './Portrait.jsx';
 import MaterialIcon from './MaterialIcon.jsx';
-import { arcArtFile } from '../lib/arcPlayer.js';
+import ArcPlayer from './ArcPlayer.jsx';
 import { portraitPath } from '../lib/portraits.js';
 
 const BASE = import.meta.env.BASE_URL;
@@ -66,27 +66,12 @@ function Num({ label, value, onChange, max, suffix, icon }) {
 }
 
 function ArcArt({ arc, size = 40 }) {
-  // Arc icon, or the Arc player's art for Arcs without one yet, or the rank letter.
-  const [step, setStep] = useState({ id: null, n: 0 });
+  // The Arc as the site draws it everywhere else: its Arc-type disc and player.
   if (!arc) return null;
-  const n = step.id === arc.id ? step.n : 0;
-  const srcs = [`${BASE}arcs/${arc.id}.webp`, `${BASE}arc-player/art/${arcArtFile(arc.id)}`];
-  if (n >= srcs.length)
-    return (
-      <span className="pc__arcletter" style={{ width: size, height: size }}>
-        {arc.rarity}
-      </span>
-    );
   return (
-    <img
-      className="pc__arc"
-      src={srcs[n]}
-      width={size}
-      height={size}
-      alt={arc.name}
-      title={arc.name}
-      onError={() => setStep({ id: arc.id, n: n + 1 })}
-    />
+    <span className="pc__arcp" style={{ width: Math.round(size * 1.13) }} title={arc.name}>
+      <ArcPlayer arc={arc} />
+    </span>
   );
 }
 
@@ -256,7 +241,7 @@ function PullResults({ items, onClose }) {
               {x.esper ? (
                 <img src={`${BASE}characters/hd/${portraitPath(x.esper.id)}`} alt="" />
               ) : x.arc ? (
-                <ArcArt arc={x.arc} size={72} />
+                <span className="pc-card__player"><ArcPlayer arc={x.arc} /></span>
               ) : x.icon ? (
                 <MaterialIcon name={x.icon} size={56} />
               ) : (
@@ -360,7 +345,7 @@ function Board({ esper }) {
         {g && (
           <div className={`pc__got is-${g.rank}`}>
             {g.esper && CHARACTER_BY_ID[g.esper] && <Portrait character={CHARACTER_BY_ID[g.esper]} size="md" />}
-            {g.arc && <ArcArt arc={ARCS.find((a) => a.id === g.arc)} size={44} />}
+            {g.arc && <span className="pc__gotarc"><ArcPlayer arc={ARCS.find((a) => a.id === g.arc)} /></span>}
             {!g.esper && !g.arc && TILE[g.tile].icon && <MaterialIcon name={TILE[g.tile].icon} size={36} />}
             <span>
               {g.text !== TILE[g.tile].label && <small>{TILE[g.tile].label}</small>}
