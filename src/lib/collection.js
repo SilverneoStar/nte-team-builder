@@ -172,6 +172,16 @@ export function bestSynergyWith(id, owned) {
   return best;
 }
 
+// How a pull value reads (Worth pulling): five steps, each with its own colour.
+export const TIERS = [
+  { id: 'top', min: 85, label: 'Highly recommended' },
+  { id: 'rec', min: 70, label: 'Recommended' },
+  { id: 'consider', min: 55, label: 'Worth considering' },
+  { id: 'optional', min: 45, label: 'Optional' },
+  { id: 'save', min: -Infinity, label: 'Save for another' },
+];
+export const tierOf = (value) => TIERS.find((t) => value >= t.min);
+
 /**
  * How much a banner is worth pulling on for you (as on the ZZZ builder):
  * { value 0–100, verdict, why } for an Esper on a banner now or announced,
@@ -298,7 +308,7 @@ export function pullValue(e, owned = null) {
     ? `completes ${e.teams.length} team${e.teams.length > 1 ? 's' : ''} with your Espers`
     : `${e.near.length ? `${e.near.length} team${e.near.length > 1 ? 's' : ''} one Esper short` : 'no full team with your Espers yet'}`;
   const summary = `${[teamBit, ...highlights].slice(0, 3).join('; ').replace(/^./, (c) => c.toUpperCase())}.`;
-  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts, needs, summary };
+  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', tier: tierOf(value), why, parts, needs, summary };
 }
 
 /**
@@ -327,7 +337,8 @@ export function copyValue(e) {
   return {
     value,
     verdict,
-    label: verdict === 'pull' ? `Pull for A${d + 1}` : verdict === 'maybe' ? `A${d + 1}: your call` : 'Save for another',
+    tier: tierOf(value),
+    label: tierOf(value).id === 'save' ? 'Save for another' : `${tierOf(value).label} for A${d + 1}`,
     summary:
       verdict === 'skip'
         ? `You have ${d ? `A${d}` : 'one copy'}: better to save for another Esper.`

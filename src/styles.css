@@ -13132,3 +13132,10 @@ th[aria-sort='descending'] .th-btn {
 .pullwhy__reasons { list-style: disc !important; padding-left: 18px !important; display: block !important; max-width: 720px !important; }
 .pullwhy__reasons li { display: list-item !important; margin: 2px 0; color: var(--fg); }
 .pullwhy__h { margin: 8px 0 0; font-weight: 700; color: var(--muted); }
+/* Pull value tiers: deep green → green → amber → orange → red. */
+.pullval.is-tier-top { background: #17804a; }
+.pullval.is-tier-rec { background: #2f9e5b; }
+.pullval.is-tier-consider { background: #c98a1a; }
+.pullval.is-tier-optional { background: #b8642a; }
+.pullval.is-tier-save { background: #9b3d3d; }
+.pullval b { padding: 0 5px; }
