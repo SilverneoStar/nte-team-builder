@@ -13,6 +13,7 @@ import RoleList from './RoleList.jsx';
 import ArcTypeIcon from './ArcTypeIcon.jsx';
 import CharacterFilters, { matchesCharacterFilters, useCharacterFilters } from './CharacterFilters.jsx';
 import { ENDGAME, endgameNumber } from '../data/endgame.js';
+import { ANNOUNCED } from '../data/news.js';
 
 const BASE = import.meta.env.BASE_URL;
 const VIEW_KEY = 'nte-team-builder:charView';
@@ -311,6 +312,31 @@ export default function CharactersPage({ characterId, tab, activeTeam, onAdd, on
           {rows.length === 0 && <p className="empty">No characters match these filters.</p>}
         </div>
       )}
+      <section className="announced">
+        <h3 className="section-title">Unknown &amp; upcoming</h3>
+        <p className="muted small">
+          Shown in the 1.6 preview for Version 2.0 and later. Element, role and kit aren’t known yet.{' '}
+          <a href="#news">What’s New</a>
+        </p>
+        <ul className="char-grid">
+          {ANNOUNCED.map((a) => (
+            <li key={a.id}>
+              <span className="char-tile char-tile--announced" title={a.full ?? a.name}>
+                <span className="char-tile__art">
+                  <img src={`${BASE}characters/announced/${a.id}.webp`} alt="" loading="lazy" decoding="async" />
+                  <span className="char-tile__tag">{a.note ? `Upcoming · ${a.note}` : 'Upcoming'}</span>
+                </span>
+                <span className="char-tile__info">
+                  <span className="char-tile__name">
+                    <span style={{ '--len': a.name.length }}>{a.name}</span>
+                  </span>
+                  <span className="char-tile__roles muted">Unknown</span>
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <p className="muted small">
         Recommended endgame stats, tuned for each character’s signature Arc. Elem. DMG is the character’s own element.
         “—” means not published yet.

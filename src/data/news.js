@@ -113,3 +113,12 @@ export const FUTURE = {
   free: { name: 'Sinclair', full: 'Sinclair Dvořák', note: 'A free playable Esper.' },
   images: { characters: 'news/upcoming-characters.webp', sinclair: 'news/sinclair.webp' },
 };
+
+// Espers announced without a kit, element or date yet (1.6 preview recap:
+// "New characters will be introduced in future updates"; Version 2.x and
+// later). Shown on the Espers page under "Unknown & upcoming", not in the
+// roster, so they can't be picked for teams until they're out.
+export const ANNOUNCED = [
+  ...['Yao', 'Ailin', 'Maliya', 'Lisieux', 'Nemi', 'Nemo', 'Ria', 'Carmen'].map((name) => ({ id: name.toLowerCase(), name })),
+  { id: 'sinclair', name: 'Sinclair', full: 'Sinclair Dvořák', note: 'Free' },
+];
