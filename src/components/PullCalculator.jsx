@@ -173,23 +173,23 @@ const step = (pos) => {
     const sb = SIDES[pos.side];
     return pos.i + 1 < sb.tiles.length ? { side: pos.side, i: pos.i + 1 } : { i: sb.back };
   }
+  if (pos.i === SIDES.R.from && pos.enter) return { side: 'R', i: 0 };
+  if (pos.i === SIDES.L.from && pos.enter) return { side: 'L', i: 0 };
   return { i: (pos.i + 1) % MAIN.length };
 };
 const move = (pos, d) => {
   let p = pos;
   for (let k = 0; k < d; k++) p = step(p);
-  // Stopping on an arrow sends you straight over the bridge: the roll's prize
-  // is the first space of the side board (arrows are never a result).
-  if (!p.side && p.i === SIDES.R.from) return { side: 'R', i: 0 };
-  if (!p.side && p.i === SIDES.L.from) return { side: 'L', i: 0 };
-  return { i: p.i, side: p.side };
+  // An arrow gives its own prize (an A- or B-class Arc or an A-class Esper);
+  // the next roll then starts over the bridge on the side board.
+  return !p.side && (p.i === SIDES.R.from || p.i === SIDES.L.from) ? { i: p.i, enter: true } : { i: p.i, side: p.side };
 };
 const same = (a, b) => a.i === b.i && (a.side ?? null) === (b.side ?? null);
 // Which spaces can give each result.
 const FITS = {
   S: ['journey', 'sChar', 'hero', 'apprentice'],
-  A: ['aChar', 'mystery'],
-  B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp', 'livery', 'outfit', 'glider'],
+  A: ['aChar', 'mystery', 'fair'],
+  B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp', 'fair', 'livery', 'outfit', 'glider'],
 };
 const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
@@ -290,12 +290,12 @@ function Board({ esper }) {
       let got;
       if (r.rank === 'S') got = { rank: 'S', esper: esper.id, text: `${esper.name}!` };
       else if (r.rank === 'A') {
-        if (tile === 'aChar') got = { rank: 'A', esper: aEsper?.id, text: `A-class Esper: ${aEsper?.name}` };
+        if (tile === 'aChar' || (tile === 'fair' && Math.random() < 0.5)) got = { rank: 'A', esper: aEsper?.id, text: `A-class Esper: ${aEsper?.name}` };
         else {
           const a = pick(A_ARCS);
           got = { rank: 'A', arc: a?.id, text: `A-class Arc: ${a?.name}` };
         }
-      } else if ((tile === 'apprentice' || tile === 'hero') && B_ARCS.length) {
+      } else if ((tile === 'apprentice' || tile === 'hero' || tile === 'fair') && B_ARCS.length) {
         const a = pick(B_ARCS);
         got = { rank: 'B', arc: a.id, text: `B-class Arc: ${a.name}` };
       } else if (TILE[tile].cls === 'cosmetic')
@@ -378,7 +378,7 @@ function Board({ esper }) {
         {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'warp', 'glider', 'fair', 'journey'].map((t) => (
           <li key={t}>
             <i className={`is-${TILE[t].cls}`} />
-            {t === 'lost30' ? 'Lost Pieces' : t === 'glider' ? 'Glider, livery and board outfit' : t === 'fair' ? 'Arrow: straight over the bridge' : TILE[t].label}
+            {t === 'lost30' ? 'Lost Pieces' : t === 'glider' ? 'Glider, livery and board outfit' : t === 'fair' ? 'Arrow: an A or B prize, then over the bridge next roll' : TILE[t].label}
           </li>
         ))}
       </ul>
