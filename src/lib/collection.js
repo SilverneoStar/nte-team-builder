@@ -194,8 +194,14 @@ export function pullValue(e, owned = null) {
   if (st !== 'now' && st !== 'soon') return null;
   if (owned?.has(e.character.id)) return copyValue(e);
   // Squads are four, so teams one Esper short count a little more here than in the ranking.
-  const fitN = 1 - Math.exp(-(e.fit + 0.2 * e.near.length) / 2.5);
-  const teamsN = Math.min(1, e.teams.length / 4);
+  // Nothing marked yet: fit and teams are neutral, not zero.
+  const blank = !owned?.size;
+  const fitN = blank ? 0.5 : 1 - Math.exp(-(e.fit + 0.2 * e.near.length) / 2.5);
+  const vers0 = e.strength.versatility ?? 0;
+  const lead0 = e.character.tags?.includes('Main DPS');
+  // A support who fits most teams fits yours too, even off the listed teams.
+  const fitUse = !lead0 && !blank ? Math.max(fitN, 0.65 * vers0) : fitN;
+  const teamsN = blank ? 0.5 : Math.min(1, e.teams.length / 4);
   // Debuts and first reruns come round less often than Espers who've had a few.
   const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
   const meta = e.strength.meta ?? 0.5;
@@ -203,6 +209,9 @@ export function pullValue(e, owned = null) {
   // Role: Main DPS Espers lead a team and shape it; Buff and Survival Espers
   // lean on how many teams they fit, already counted above.
   const lead = e.character.tags?.includes('Main DPS');
+  // A support near the top of the guides who fits most teams is a key piece,
+  // worth about as much as a lead.
+  const key = !lead && (e.strength.meta ?? 0) >= 0.8 && (vers ?? 0) >= 0.8;
   // Synergy: how well your Espers work with their kit (reactions, passives).
   // Neutral when we don't know enough of your Espers.
   const syn = owned?.size >= 3 ? bestSynergyWith(e.character.id, owned) : null;
@@ -210,19 +219,19 @@ export function pullValue(e, owned = null) {
   // Each factor's share of the value (max points add up to 100), kept for the breakdown.
   const factor = (label, max, n) => ({ label, max, points: Math.round(max * n) });
   const parts = [
-    factor('Fit with your Espers', 32, fitN),
+    factor('Fit with your Espers', 32, fitUse),
     factor('Teams it completes', 10, teamsN),
     factor('Synergy with your Espers', 12, synN),
     factor(e.strength.meta == null ? 'Guides’ rankings (not out yet)' : 'Guides’ team rankings (meta)', 14, meta),
     factor('Versatility', 10, vers),
-    factor(lead ? 'Role: leads a team' : 'Role: supports a team', 12, lead ? 0.8 : 0.5),
+    factor(lead ? 'Role: leads a team' : key ? 'Role: key support' : 'Role: supports a team', 12, lead ? 0.8 : key ? 0.85 : 0.5),
     factor('Banner rarity', 10, scarcity),
   ];
   let value = parts.reduce((n, x) => n + x.points, 0);
   const role = e.character.roles?.[0];
   const sameRole = CHARACTERS.filter((x) => !x.upcoming && x.roles?.[0] === role);
   // Filling a role you don't have yet, especially one few Espers have.
-  const roleGap = owned && role && ![...owned].some((id) => CHARACTER_BY_ID[id]?.roles?.[0] === role);
+  const roleGap = !blank && role && ![...owned].some((id) => CHARACTER_BY_ID[id]?.roles?.[0] === role);
   const why = [];
   if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Espers.`);
   else why.push('Doesn’t complete a team with your Espers yet.');
@@ -263,7 +272,7 @@ export function pullValue(e, owned = null) {
     parts.push({ label: 'Best Arc is easy to get', bonus: 3 });
     why.push(`Their best Arc (${an.best.name}) is ${ARC_COST_NAME[an.bestCost] ?? 'easy to get'}.`);
   } else if (an?.alt) {
-    why.push(`${an.best.name} is best; ${an.alt.name} (${ARC_COST_NAME[an.altCost] ?? 'easier to get'}) does the job.`);
+    why.push(`${an.best.name} is best, but ${an.alt.name} (${ARC_COST_NAME[an.altCost] ?? 'easier to get'}) does the job.`);
   }
   // Element gap: a damage dealer of an element where none of yours is strong
   // (high in the guides' rankings, or fitting many teams).
@@ -296,6 +305,20 @@ export function pullValue(e, owned = null) {
     parts.push({ label: `Rare role (${sameRole.length} ${role} Espers)`, bonus: 4 });
     why.push(`One of only ${sameRole.length} ${role} Espers so far.`);
   }
+  // A unique kit: the only released S-rank with one of their tags (say Healing).
+  const uniqueTag = e.character.rarity === 'S'
+    ? (e.character.tags ?? []).find(
+        (t) => !['DMG Boost', 'Main DPS', 'Burst DPS'].includes(t) &&
+          !CHARACTERS.some((x) => x.id !== e.character.id && !x.upcoming && x.rarity === 'S' && x.tags?.includes(t)),
+      )
+    : null;
+  if (uniqueTag) {
+    value += 6;
+    parts.push({ label: `Unique kit (the only S-rank with ${uniqueTag})`, bonus: 6 });
+    why.push(`The only S-rank with ${uniqueTag} so far, so no one else covers it.`);
+  }
+  if (key) why.push('A key support: high in the guides and fits most teams.');
+  if (blank) why.push('Mark your Espers in the Esper collection for a closer read on fit.');
   if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
   value = Math.round(Math.max(0, Math.min(100, value)));
   const needs = partnerNeeds(e.character.id, owned);
