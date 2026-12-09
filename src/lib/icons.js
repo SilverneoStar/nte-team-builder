@@ -51,6 +51,8 @@ const MATERIAL_ICONS = new Set([
   'a-handwritten-letter',
   'character-pixels',
   'tri-key',
+  'lost-piece',
+  'warp-piece',
   'puka-membership-program-s-class-arc-selection-box',
   'character-esper-ability-selection-box-ii',
   'character-esper-ability-selection-box-i',

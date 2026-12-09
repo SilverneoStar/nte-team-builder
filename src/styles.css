@@ -13229,3 +13229,21 @@ th[aria-sort='descending'] .th-btn {
   .pc__short { display: inline; }
 }
 .pc__tiles .is-S:not(.is-lost) { box-shadow: 0 0 0 2px #f6c445; }
+.pc__space { flex-direction: column; gap: 2px; }
+.pc__space.is-chest { background: #7b5bd6; color: #fff; }
+.pc__space.is-hero { background: #f0a43a; color: #2e1600; }
+.pc__space.is-schar { background: linear-gradient(160deg, #f6c445, #d9861c); color: #2a1200; }
+.pc__space.is-achar { background: #a77be8; color: #fff; }
+.pc__space.is-mystery { background: #2b2d36; color: #fff; }
+.pc__space.is-lost { background: #cfd8e6; color: #1f2b3d; }
+.pc__space.is-warp { background: #e3c45a; color: #2e2400; }
+.pc__space .portrait { flex: none; }
+.pc__q { font-size: 1.1rem; line-height: 1; }
+.pc__board.is-late .pc__space.is-journey { animation: pc-glow 1.6s ease-in-out infinite alternate; }
+@keyframes pc-glow { to { box-shadow: 0 0 0 3px #f6c445; } }
+@media (prefers-reduced-motion: reduce) { .pc__board.is-late .pc__space.is-journey { animation: none; box-shadow: 0 0 0 3px #f6c445; } }
+.pc__track { list-style: none; margin: 0 0 6px; padding: 6px 10px; border-radius: 10px; background: #2b2216; color: #f3ead8; display: grid; gap: 2px; }
+.pc__track span { margin-left: 6px; padding: 0 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.15); font-variant-numeric: tabular-nums; }
+.pc__track .is-a { color: #c9a2ff; }
+.pc__track .is-s { color: #ffcf5a; }
+.pc__track b { color: #ffcf5a; }

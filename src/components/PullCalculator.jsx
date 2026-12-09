@@ -109,26 +109,31 @@ function Curve({ p, have }) {
   );
 }
 
-// The board for the simulator: 20 spaces round a 6 × 6 grid. From roll 70
-// it reshuffles: Hero Chests go and a Journey Together tile sits every 5 spaces.
+// The limited board for the simulator, after the in-game one: 20 spaces round
+// a 6 × 6 grid of Apprentice Chests (purple: 0.2% the featured Esper, else a
+// B-class Arc), Hero Chests (orange: 3% the featured Esper, else a B-class
+// Arc), featured S and A-class character spaces, Arc-light Mystery Boxes (a
+// random A-class Arc) and Lost and Warp Piece spaces. After roll 70 the Board
+// Modification puts a Journey Together space (the featured Esper) every 5.
+// Secret Fair arrows and Rainbow Bridges aren't in it yet.
 const TILE = {
-  start: { label: 'Start', short: 'Start', cls: 'plain' },
   apprentice: { label: 'Apprentice Chest', short: 'Chest', cls: 'chest' },
   hero: { label: 'Hero Chest', short: 'Hero', cls: 'hero' },
-  miracle: { label: 'Miracle Box', short: 'Miracle', cls: 'miracle' },
-  lost: { label: 'Lost Pieces', short: 'Lost', cls: 'plain' },
-  warp: { label: 'Warp Pieces', short: 'Warp', cls: 'warp' },
-  outfit: { label: 'Outfit', short: 'Outfit', cls: 'plain' },
-  slumber: { label: 'Slumberland', short: 'Slumber', cls: 'plain' },
+  sChar: { label: 'S-class Esper', short: 'S', cls: 'schar' },
+  aChar: { label: 'A-class Esper', short: 'A', cls: 'achar' },
+  mystery: { label: 'Arc-light Mystery Box', short: 'Box', cls: 'mystery' },
+  lost30: { label: 'Lost Pieces ×30', short: '×30', cls: 'lost', icon: 'Lost Piece' },
+  lost50: { label: 'Lost Pieces ×50', short: '×50', cls: 'lost', icon: 'Lost Piece' },
+  warp: { label: 'Warp Pieces', short: 'Warp', cls: 'warp', icon: 'Warp Piece' },
   journey: { label: 'Journey Together', short: 'Journey', cls: 'journey' },
 };
-const EARLY = ['start', 'apprentice', 'lost', 'miracle', 'warp', 'hero', 'lost', 'apprentice', 'outfit', 'miracle', 'warp', 'apprentice', 'lost', 'hero', 'slumber', 'miracle', 'warp', 'apprentice', 'lost', 'miracle'];
-const LATE = EARLY.map((t, i) => (i % 5 === 1 ? 'journey' : t === 'hero' ? 'apprentice' : t));
+const EARLY = ['apprentice', 'lost30', 'apprentice', 'hero', 'aChar', 'apprentice', 'mystery', 'lost50', 'apprentice', 'warp', 'apprentice', 'hero', 'apprentice', 'aChar', 'lost30', 'apprentice', 'sChar', 'apprentice', 'mystery', 'warp'];
+const LATE = EARLY.map((t, i) => (i % 5 === 1 ? 'journey' : t));
 // Which spaces can give each result.
 const FITS = {
-  S: ['journey', 'hero', 'apprentice'],
-  A: ['miracle', 'hero', 'apprentice'],
-  B: ['lost', 'warp', 'apprentice', 'slumber', 'outfit', 'start'],
+  S: ['journey', 'sChar', 'hero', 'apprentice'],
+  A: ['aChar', 'mystery'],
+  B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp'],
 };
 // Grid cell (row, column) of each space, clockwise from the top left.
 const CELL = [
@@ -139,14 +144,34 @@ const CELL = [
 ];
 const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
+function Space({ t, esper, aEsper }) {
+  const tile = TILE[t];
+  const who = t === 'sChar' || t === 'journey' ? esper : t === 'aChar' ? aEsper : null;
+  return (
+    <>
+      {who ? (
+        <Portrait character={who} size="sm" />
+      ) : tile.icon ? (
+        <MaterialIcon name={tile.icon} size={20} />
+      ) : t === 'mystery' ? (
+        <b className="pc__q">?</b>
+      ) : null}
+      <span className="pc__long">{t === 'journey' ? 'Journey Together' : who ? who.name : tile.label}</span>
+      <span className="pc__short">{tile.short}</span>
+    </>
+  );
+}
+
 function Board({ esper }) {
-  const fresh = { pos: 0, state: { pity: 0, aPity: 0 }, die: 0, got: null, rolls: 0, s: 0, history: [] };
+  const [aEsper] = useState(() => pick(A_ESPERS));
+  const fresh = { pos: 0, state: { pity: 0, aPity: 0 }, die: 0, got: null, rolls: 0, s: 0 };
   const [b, setB] = useState(fresh);
-  const layout = b.state.pity >= BOARD.softFrom - 1 ? LATE : EARLY;
+  const late = b.state.pity >= BOARD.softFrom;
+  const layout = late ? LATE : EARLY;
   const roll = (times) => {
     let cur = b;
     for (let i = 0; i < times; i++) {
-      const lay = cur.state.pity >= BOARD.softFrom - 1 ? LATE : EARLY;
+      const lay = cur.state.pity >= BOARD.softFrom ? LATE : EARLY;
       const r = rollOnce(cur.state);
       // Pick a die face that lands on a space able to give this result.
       const faces = [1, 2, 3, 4, 5, 6].filter((d) => FITS[r.rank].includes(lay[(cur.pos + d) % 20]));
@@ -156,34 +181,36 @@ function Board({ esper }) {
       let got;
       if (r.rank === 'S') got = { rank: 'S', esper: esper.id, text: `${esper.name}!` };
       else if (r.rank === 'A') {
-        if (tile !== 'miracle' && Math.random() < 0.5) {
-          const c = pick(A_ESPERS);
-          got = { rank: 'A', esper: c?.id, text: `A-rank Esper: ${c?.name}` };
-        } else {
+        if (tile === 'aChar') got = { rank: 'A', esper: aEsper?.id, text: `A-class Esper: ${aEsper?.name}` };
+        else {
           const a = pick(A_ARCS);
-          got = { rank: 'A', arc: a?.id, text: `A-rank Arc: ${a?.name}` };
+          got = { rank: 'A', arc: a?.id, text: `A-class Arc: ${a?.name}` };
         }
-      } else if (tile === 'apprentice' && B_ARCS.length) {
+      } else if ((tile === 'apprentice' || tile === 'hero') && B_ARCS.length) {
         const a = pick(B_ARCS);
-        got = { rank: 'B', arc: a.id, text: `B-rank Arc: ${a.name}` };
-      } else got = { rank: 'B', text: tile === 'warp' ? 'Warp Pieces' : tile === 'slumber' ? 'Slumberland: chase the Guardian for Warp Pieces' : tile === 'outfit' ? 'No outfit this time' : 'Lost Pieces' };
-      cur = {
-        pos,
-        state: r.state,
-        die,
-        got: { ...got, tile },
-        rolls: cur.rolls + 1,
-        s: cur.s + (r.rank === 'S'),
-        history: [{ ...got, tile }, ...cur.history].slice(0, 10),
-      };
+        got = { rank: 'B', arc: a.id, text: `B-class Arc: ${a.name}` };
+      } else got = { rank: 'B', text: TILE[tile].label };
+      cur = { pos, state: r.state, die, got: { ...got, tile }, rolls: cur.rolls + 1, s: cur.s + (r.rank === 'S') };
     }
     setB(cur);
   };
   const g = b.got;
+  const aLeft = b.state.aPity ?? 0;
   return (
     <div className="pc__play">
       <h5 className="pc__h5">Limited board</h5>
-      <div className="pc__board" aria-label="Board">
+      <ul className="pc__track small">
+        <li>
+          Guaranteed 1 additional <b className="is-a">A-class</b> item within roll ×10 <span>{aLeft}/10</span>
+        </li>
+        <li>
+          Guaranteed <b className="is-s">S-class</b> Esper {esper.name} within roll ×90 <span>{b.state.pity}/90</span>
+        </li>
+        <li>
+          Triggers <b>Board Modification</b> after roll ×70 <span>{Math.min(b.state.pity, 70)}/70</span>
+        </li>
+      </ul>
+      <div className={`pc__board${late ? ' is-late' : ''}`} aria-label="Board">
         {layout.map((t, i) => (
           <div
             key={i}
@@ -191,8 +218,7 @@ function Board({ esper }) {
             style={{ gridRow: CELL[i][0], gridColumn: CELL[i][1] }}
             title={TILE[t].label}
           >
-            <span className="pc__long">{TILE[t].label}</span>
-            <span className="pc__short">{TILE[t].short}</span>
+            <Space t={t} esper={esper} aEsper={aEsper} />
             {b.pos === i && <i className="pc__token" aria-label="You are here" />}
           </div>
         ))}
@@ -204,8 +230,9 @@ function Board({ esper }) {
             <div className={`pc__got is-${g.rank}`}>
               {g.esper && CHARACTER_BY_ID[g.esper] && <Portrait character={CHARACTER_BY_ID[g.esper]} size="md" />}
               {g.arc && <ArcArt arc={ARCS.find((a) => a.id === g.arc)} size={44} />}
+              {!g.esper && !g.arc && TILE[g.tile].icon && <MaterialIcon name={TILE[g.tile].icon} size={36} />}
               <span>
-                <small>{TILE[g.tile].label}</small>
+                {g.text !== TILE[g.tile].label && <small>{TILE[g.tile].label}</small>}
                 {g.text}
               </span>
             </div>
@@ -224,9 +251,10 @@ function Board({ esper }) {
         </div>
       </div>
       <p className="small muted">
-        {b.rolls} rolls · {b.s} × {esper.name} · pity {b.state.pity} of 90
-        {b.state.pity >= BOARD.softFrom - 1 ? ' · the board has reshuffled: Journey Together every 5 spaces' : ''}. Just for fun:
-        the result follows the published odds and the token lands on a space that gives it.
+        {b.rolls} rolls · {b.s} × {esper.name}
+        {late ? ' · Board Modification: Journey Together every 5 spaces' : ''}. Apprentice Chests give {esper.name} 0.2% of the
+        time and Hero Chests 3%, otherwise a B-class Arc. Just for fun: the result follows the published odds and the token
+        lands on a space that gives it.
       </p>
     </div>
   );
