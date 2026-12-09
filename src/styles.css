@@ -13247,3 +13247,33 @@ th[aria-sort='descending'] .th-btn {
 .pc__track .is-a { color: #c9a2ff; }
 .pc__track .is-s { color: #ffcf5a; }
 .pc__track b { color: #ffcf5a; }
+/* Board shaped like the in-game one: loop, two side boards and bridges. */
+.pc__board { grid-template-columns: repeat(15, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; gap: 3px; max-width: 900px; }
+.pc__space { aspect-ratio: 1; min-width: 0; padding: 2px; font-size: 0.62rem; gap: 1px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18); }
+.pc__space.is-side { border: 2px dashed rgba(246, 196, 69, 0.9); }
+.pc__space.is-fair { background: #f3d27a; color: #8a4a00; font-size: 1rem; }
+.pc__short { display: inline; }
+.pc__face { width: 78%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: rgba(255, 255, 255, 0.35); }
+.pc__space .mat-icon { max-width: 70%; height: auto; }
+.pc__bridge { align-self: center; height: 34%; border-radius: 99px; background: linear-gradient(90deg, #ff6b6b, #ffb84d, #ffe066, #6bd68f, #5ab3ff, #a78bfa); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15); }
+.pc__boardmid { grid-row: 2 / 7; grid-column: 5 / 12; border-radius: 14px; background: color-mix(in srgb, #f6c445 16%, transparent); }
+.pc__board.is-late .pc__boardmid { background: color-mix(in srgb, #e0601c 22%, transparent); }
+.pc__mod { font-weight: 800; color: #b8600f; }
+.pc__under { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 6px 0; }
+.pc__legend { list-style: none; padding: 0; margin: 4px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.pc__legend li { display: inline-flex; align-items: center; gap: 5px; }
+.pc__legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.pc__legend .is-chest { background: #7b5bd6; } .pc__legend .is-hero { background: #f0a43a; } .pc__legend .is-schar { background: #e7a52b; }
+.pc__legend .is-achar { background: #a77be8; } .pc__legend .is-mystery { background: #2b2d36; } .pc__legend .is-lost { background: #cfd8e6; }
+.pc__legend .is-warp { background: #e3c45a; } .pc__legend .is-fair { background: #f3d27a; } .pc__legend .is-journey { background: #e0601c; }
+.pc__token { width: 12px; height: 12px; top: -4px; right: -4px; }
+@media (max-width: 480px) {
+  .pc__board { gap: 2px; grid-template-rows: none; }
+  .pc__space { font-size: 0.42rem; padding: 1px; border-radius: 4px; }
+  .pc__space .pc__short { display: none; }
+  .pc__space.is-fair .pc__short, .pc__space.is-mystery .pc__short { display: inline; font-size: 0.7rem; }
+  .pc__space.is-side { border-width: 1px; }
+  .pc__die { font-size: 1.6rem; }
+  .pc__token { width: 9px; height: 9px; top: -3px; right: -3px; }
+}
+.pc__space .mat-icon { width: 62% !important; height: auto !important; max-width: 30px; flex: none; }

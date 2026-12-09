@@ -6,6 +6,7 @@ import { BANNERS } from '../data/banners.js';
 import Portrait from './Portrait.jsx';
 import MaterialIcon from './MaterialIcon.jsx';
 import { arcArtFile } from '../lib/arcPlayer.js';
+import { portraitPath } from '../lib/portraits.js';
 
 const BASE = import.meta.env.BASE_URL;
 const KEY = 'nte-team-builder:pullCalc';
@@ -109,39 +110,83 @@ function Curve({ p, have }) {
   );
 }
 
-// The limited board for the simulator, after the in-game one: 20 spaces round
-// a 6 × 6 grid of Apprentice Chests (purple: 0.2% the featured Esper, else a
-// B-class Arc), Hero Chests (orange: 3% the featured Esper, else a B-class
-// Arc), featured S and A-class character spaces, Arc-light Mystery Boxes (a
-// random A-class Arc) and Lost and Warp Piece spaces. After roll 70 the Board
-// Modification puts a Journey Together space (the featured Esper) every 5.
-// Secret Fair arrows and Rainbow Bridges aren't in it yet.
+// The limited board for the simulator, shaped like the in-game one: a main
+// loop of 28 spaces round the middle, and a side board on each side reached
+// over a bridge from a Secret Fair arrow. Landing on an arrow sends the next
+// roll over the bridge; the side board's last space leads back to the loop.
+// Spaces: Apprentice Chests (purple: 0.2% the featured Esper, else a B-class
+// Arc), Hero Chests (orange: 3% the featured Esper, else a B-class Arc),
+// featured S and A-class Esper spaces, Arc-light Mystery Boxes (a random
+// A-class Arc), Lost and Warp Pieces. After roll 70 the Board Modification
+// puts a Journey Together space (the featured Esper) every 5 on the loop.
+// Rainbow Bridge choices aren't in it yet.
 const TILE = {
   apprentice: { label: 'Apprentice Chest', short: 'Chest', cls: 'chest' },
   hero: { label: 'Hero Chest', short: 'Hero', cls: 'hero' },
   sChar: { label: 'S-class Esper', short: 'S', cls: 'schar' },
   aChar: { label: 'A-class Esper', short: 'A', cls: 'achar' },
-  mystery: { label: 'Arc-light Mystery Box', short: 'Box', cls: 'mystery' },
+  mystery: { label: 'Arc-light Mystery Box', short: '?', cls: 'mystery' },
   lost30: { label: 'Lost Pieces ×30', short: '×30', cls: 'lost', icon: 'Lost Piece' },
   lost50: { label: 'Lost Pieces ×50', short: '×50', cls: 'lost', icon: 'Lost Piece' },
   warp: { label: 'Warp Pieces', short: 'Warp', cls: 'warp', icon: 'Warp Piece' },
+  fair: { label: 'Secret Fair', short: '➜', cls: 'fair' },
   journey: { label: 'Journey Together', short: 'Journey', cls: 'journey' },
 };
-const EARLY = ['apprentice', 'lost30', 'apprentice', 'hero', 'aChar', 'apprentice', 'mystery', 'lost50', 'apprentice', 'warp', 'apprentice', 'hero', 'apprentice', 'aChar', 'lost30', 'apprentice', 'sChar', 'apprentice', 'mystery', 'warp'];
-const LATE = EARLY.map((t, i) => (i % 5 === 1 ? 'journey' : t));
+// 15 × 7 grid. The loop runs clockwise from the top left of columns 4 to 12.
+const loopCells = [
+  ...[4, 5, 6, 7, 8, 9, 10, 11, 12].map((c) => [1, c]),
+  ...[2, 3, 4, 5, 6].map((r) => [r, 12]),
+  ...[12, 11, 10, 9, 8, 7, 6, 5, 4].map((c) => [7, c]),
+  ...[6, 5, 4, 3, 2].map((r) => [r, 4]),
+];
+const MAIN = [
+  'apprentice', 'lost30', 'apprentice', 'hero', 'aChar', 'apprentice', 'mystery', 'apprentice', 'lost50',
+  'fair', 'apprentice', 'warp', 'apprentice', 'hero',
+  'apprentice', 'lost30', 'aChar', 'apprentice', 'sChar', 'apprentice', 'mystery', 'lost30', 'apprentice',
+  'fair', 'warp', 'apprentice', 'hero', 'apprentice',
+];
+const MAIN_LATE = MAIN.map((t, i) => (i % 5 === 2 && t !== 'fair' ? 'journey' : t));
+// Side boards: from the arrow over a bridge, round the outside, back over a
+// second bridge onto the loop.
+const SIDES = {
+  R: {
+    from: 9,
+    back: 13,
+    cells: [[2, 14], [2, 15], [3, 15], [4, 15], [5, 15], [6, 15], [6, 14]],
+    tiles: ['mystery', 'hero', 'lost50', 'sChar', 'hero', 'warp', 'aChar'],
+    bridges: [[2, 13], [6, 13]],
+  },
+  L: {
+    from: 23,
+    back: 27,
+    cells: [[6, 2], [6, 1], [5, 1], [4, 1], [3, 1], [2, 1], [2, 2]],
+    tiles: ['hero', 'lost50', 'aChar', 'sChar', 'hero', 'mystery', 'warp'],
+    bridges: [[6, 3], [2, 3]],
+  },
+};
+const tileAt = (pos, late) => (pos.side ? SIDES[pos.side].tiles[pos.i] : (late ? MAIN_LATE : MAIN)[pos.i]);
+const step = (pos) => {
+  if (pos.side) {
+    const sb = SIDES[pos.side];
+    return pos.i + 1 < sb.tiles.length ? { side: pos.side, i: pos.i + 1 } : { i: sb.back };
+  }
+  if (pos.i === SIDES.R.from && pos.enter) return { side: 'R', i: 0 };
+  if (pos.i === SIDES.L.from && pos.enter) return { side: 'L', i: 0 };
+  return { i: (pos.i + 1) % MAIN.length };
+};
+const move = (pos, d) => {
+  let p = pos;
+  for (let k = 0; k < d; k++) p = step(p);
+  // An arrow only sends you over the bridge if you stop on it.
+  return !p.side && (p.i === SIDES.R.from || p.i === SIDES.L.from) ? { ...p, enter: true } : { i: p.i, side: p.side };
+};
+const same = (a, b) => a.i === b.i && (a.side ?? null) === (b.side ?? null);
 // Which spaces can give each result.
 const FITS = {
   S: ['journey', 'sChar', 'hero', 'apprentice'],
   A: ['aChar', 'mystery'],
-  B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp'],
+  B: ['apprentice', 'hero', 'lost30', 'lost50', 'warp', 'fair'],
 };
-// Grid cell (row, column) of each space, clockwise from the top left.
-const CELL = [
-  ...[0, 1, 2, 3, 4, 5].map((c) => [1, c + 1]),
-  ...[1, 2, 3, 4].map((r) => [r + 1, 6]),
-  ...[5, 4, 3, 2, 1, 0].map((c) => [6, c + 1]),
-  ...[4, 3, 2, 1].map((r) => [r + 1, 1]),
-];
 const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
 function Space({ t, esper, aEsper }) {
@@ -150,34 +195,30 @@ function Space({ t, esper, aEsper }) {
   return (
     <>
       {who ? (
-        <Portrait character={who} size="sm" />
+        <img className="pc__face" src={`${BASE}characters/${portraitPath(who.id)}`} alt="" />
       ) : tile.icon ? (
-        <MaterialIcon name={tile.icon} size={20} />
-      ) : t === 'mystery' ? (
-        <b className="pc__q">?</b>
+        <MaterialIcon name={tile.icon} size={22} />
       ) : null}
-      <span className="pc__long">{t === 'journey' ? 'Journey Together' : who ? who.name : tile.label}</span>
-      <span className="pc__short">{tile.short}</span>
+      <span className="pc__short">{t === 'journey' ? 'Journey' : who ? '' : tile.short}</span>
     </>
   );
 }
 
 function Board({ esper }) {
   const [aEsper] = useState(() => pick(A_ESPERS));
-  const fresh = { pos: 0, state: { pity: 0, aPity: 0 }, die: 0, got: null, rolls: 0, s: 0 };
+  const fresh = { pos: { i: 0 }, state: { pity: 0, aPity: 0 }, die: 0, got: null, rolls: 0, s: 0 };
   const [b, setB] = useState(fresh);
   const late = b.state.pity >= BOARD.softFrom;
-  const layout = late ? LATE : EARLY;
   const roll = (times) => {
     let cur = b;
-    for (let i = 0; i < times; i++) {
-      const lay = cur.state.pity >= BOARD.softFrom ? LATE : EARLY;
+    for (let n = 0; n < times; n++) {
+      const lateNow = cur.state.pity >= BOARD.softFrom;
       const r = rollOnce(cur.state);
       // Pick a die face that lands on a space able to give this result.
-      const faces = [1, 2, 3, 4, 5, 6].filter((d) => FITS[r.rank].includes(lay[(cur.pos + d) % 20]));
+      const faces = [1, 2, 3, 4, 5, 6].filter((d) => FITS[r.rank].includes(tileAt(move(cur.pos, d), lateNow)));
       const die = faces.length ? pick(faces) : 1 + Math.floor(Math.random() * 6);
-      const pos = (cur.pos + die) % 20;
-      const tile = lay[pos];
+      const pos = move(cur.pos, die);
+      const tile = tileAt(pos, lateNow);
       let got;
       if (r.rank === 'S') got = { rank: 'S', esper: esper.id, text: `${esper.name}!` };
       else if (r.rank === 'A') {
@@ -189,19 +230,24 @@ function Board({ esper }) {
       } else if ((tile === 'apprentice' || tile === 'hero') && B_ARCS.length) {
         const a = pick(B_ARCS);
         got = { rank: 'B', arc: a.id, text: `B-class Arc: ${a.name}` };
-      } else got = { rank: 'B', text: TILE[tile].label };
+      } else if (tile === 'fair') got = { rank: 'B', text: 'Over the bridge to the side board next roll' };
+      else got = { rank: 'B', text: TILE[tile].label };
       cur = { pos, state: r.state, die, got: { ...got, tile }, rolls: cur.rolls + 1, s: cur.s + (r.rank === 'S') };
     }
     setB(cur);
   };
   const g = b.got;
-  const aLeft = b.state.aPity ?? 0;
+  const main = late ? MAIN_LATE : MAIN;
+  const spaces = [
+    ...main.map((t, i) => ({ t, pos: { i }, cell: loopCells[i] })),
+    ...Object.entries(SIDES).flatMap(([side, sb]) => sb.tiles.map((t, i) => ({ t, pos: { side, i }, cell: sb.cells[i] }))),
+  ];
   return (
     <div className="pc__play">
       <h5 className="pc__h5">Limited board</h5>
       <ul className="pc__track small">
         <li>
-          Guaranteed 1 additional <b className="is-a">A-class</b> item within roll ×10 <span>{aLeft}/10</span>
+          Guaranteed 1 additional <b className="is-a">A-class</b> item within roll ×10 <span>{b.state.aPity ?? 0}/10</span>
         </li>
         <li>
           Guaranteed <b className="is-s">S-class</b> Esper {esper.name} within roll ×90 <span>{b.state.pity}/90</span>
@@ -211,50 +257,63 @@ function Board({ esper }) {
         </li>
       </ul>
       <div className={`pc__board${late ? ' is-late' : ''}`} aria-label="Board">
-        {layout.map((t, i) => (
+        {spaces.map(({ t, pos, cell }) => (
           <div
-            key={i}
-            className={`pc__space is-${TILE[t].cls}${b.pos === i ? ' is-here' : ''}`}
-            style={{ gridRow: CELL[i][0], gridColumn: CELL[i][1] }}
-            title={TILE[t].label}
+            key={`${pos.side ?? 'm'}${pos.i}`}
+            className={`pc__space is-${TILE[t].cls}${pos.side ? ' is-side' : ''}${same(b.pos, pos) ? ' is-here' : ''}`}
+            style={{ gridRow: cell[0], gridColumn: cell[1] }}
+            title={t === 'sChar' || t === 'journey' ? `${TILE[t].label}: ${esper.name}` : t === 'aChar' ? `A-class Esper: ${aEsper?.name}` : TILE[t].label}
           >
             <Space t={t} esper={esper} aEsper={aEsper} />
-            {b.pos === i && <i className="pc__token" aria-label="You are here" />}
+            {same(b.pos, pos) && <i className="pc__token" aria-label="You are here" />}
           </div>
         ))}
+        {Object.values(SIDES).flatMap((sb) =>
+          sb.bridges.map(([r, c]) => <div key={`${r}-${c}`} className="pc__bridge" style={{ gridRow: r, gridColumn: c }} aria-hidden="true" />),
+        )}
         <div className="pc__boardmid">
           <div className="pc__die" aria-label={b.die ? `Rolled ${b.die}` : 'Not rolled yet'}>
             {b.die ? DIE[b.die] : '🎲'}
           </div>
-          {g && (
-            <div className={`pc__got is-${g.rank}`}>
-              {g.esper && CHARACTER_BY_ID[g.esper] && <Portrait character={CHARACTER_BY_ID[g.esper]} size="md" />}
-              {g.arc && <ArcArt arc={ARCS.find((a) => a.id === g.arc)} size={44} />}
-              {!g.esper && !g.arc && TILE[g.tile].icon && <MaterialIcon name={TILE[g.tile].icon} size={36} />}
-              <span>
-                {g.text !== TILE[g.tile].label && <small>{TILE[g.tile].label}</small>}
-                {g.text}
-              </span>
-            </div>
-          )}
-          <div className="pc__simrow pc__simrow--c">
-            <button type="button" className="btn btn--small" onClick={() => roll(1)}>
-              Roll ×1
-            </button>
-            <button type="button" className="btn btn--small" onClick={() => roll(10)}>
-              Roll ×10
-            </button>
-            <button type="button" className="btn btn--quiet btn--small" onClick={() => setB(fresh)}>
-              Reset
-            </button>
-          </div>
+          {late && <small className="pc__mod">Board Modification</small>}
         </div>
       </div>
+      <div className="pc__under">
+        {g && (
+          <div className={`pc__got is-${g.rank}`}>
+            {g.esper && CHARACTER_BY_ID[g.esper] && <Portrait character={CHARACTER_BY_ID[g.esper]} size="md" />}
+            {g.arc && <ArcArt arc={ARCS.find((a) => a.id === g.arc)} size={44} />}
+            {!g.esper && !g.arc && TILE[g.tile].icon && <MaterialIcon name={TILE[g.tile].icon} size={36} />}
+            <span>
+              {g.text !== TILE[g.tile].label && <small>{TILE[g.tile].label}</small>}
+              {g.text}
+            </span>
+          </div>
+        )}
+        <div className="pc__simrow">
+          <button type="button" className="btn btn--small" onClick={() => roll(1)}>
+            Roll ×1
+          </button>
+          <button type="button" className="btn btn--small" onClick={() => roll(10)}>
+            Roll ×10
+          </button>
+          <button type="button" className="btn btn--quiet btn--small" onClick={() => setB(fresh)}>
+            Reset
+          </button>
+        </div>
+      </div>
+      <ul className="pc__legend small">
+        {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'warp', 'fair', 'journey'].map((t) => (
+          <li key={t}>
+            <i className={`is-${TILE[t].cls}`} />
+            {t === 'lost30' ? 'Lost Pieces' : t === 'fair' ? 'Secret Fair, over the bridge' : TILE[t].label}
+          </li>
+        ))}
+      </ul>
       <p className="small muted">
-        {b.rolls} rolls · {b.s} × {esper.name}
-        {late ? ' · Board Modification: Journey Together every 5 spaces' : ''}. Apprentice Chests give {esper.name} 0.2% of the
-        time and Hero Chests 3%, otherwise a B-class Arc. Just for fun: the result follows the published odds and the token
-        lands on a space that gives it.
+        {b.rolls} rolls · {b.s} × {esper.name}. Apprentice Chests give {esper.name} 0.2% of the time and Hero Chests 3%,
+        otherwise a B-class Arc. Just for fun: the result follows the published odds and the token lands on a space that
+        gives it.
       </p>
     </div>
   );
