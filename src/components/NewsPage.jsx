@@ -79,6 +79,15 @@ export default function NewsPage() {
                   const c = CHARACTER_BY_ID[b.who];
                   return (
                     <li key={b.who}>
+                      {b.image && (
+                        <img
+                          className="news-img news-img--board"
+                          src={`${BASE}${b.image}`}
+                          alt={b.name}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
                       <a href={`#character-${b.who}`} className="news-board">
                         <Portrait character={c} size="sm" />
                         <span>
@@ -94,6 +103,20 @@ export default function NewsPage() {
                   );
                 })}
               </ul>
+              <div className="news-arcimgs">
+                {ph.arcs
+                  .filter((x) => x.image)
+                  .map((x) => (
+                    <img
+                      key={x.arc}
+                      className="news-img"
+                      src={`${BASE}${x.image}`}
+                      alt={ARC_BY_ID[x.arc]?.name ?? x.arc}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ))}
+              </div>
               <ul className="news-arcs">
                 {ph.arcs.map((x) => (
                   <li key={x.arc}>
@@ -148,6 +171,7 @@ export default function NewsPage() {
         <Carousel steady label="Outfits" perView={1} perViewWide={2}>
           {OUTFITS.map((o) => (
             <article key={o.who} className="news-card">
+              {o.image && <img className="news-img" src={`${BASE}${o.image}`} alt="" loading="lazy" decoding="async" />}
               <p className="news-kicker">{CHARACTER_BY_ID[o.who].name}</p>
               <ul className="news-pairs">
                 {o.items.map(([name, how]) => (
@@ -165,7 +189,9 @@ export default function NewsPage() {
       <Fold id="news-extras" sticker="mascot-beret.svg" title="Vehicles, world and improvements" defaultOpen={false}>
         <Carousel steady label="Vehicles, world and improvements" perView={1} perViewWide={3}>
           {EXTRAS.flatMap((g) =>
-            g.items.map(([name, text]) => <Card key={name} title={name} kicker={g.title} text={text} />),
+            g.items.map(([name, text, image]) => (
+              <Card key={name} image={image} title={name} kicker={g.title} text={text} />
+            )),
           )}
         </Carousel>
       </Fold>
@@ -188,7 +214,7 @@ export default function NewsPage() {
             title={`Free Esper: ${FUTURE.free.name}`}
             text={`${FUTURE.free.full}. ${FUTURE.free.note}`}
           />
-          <Card title="New locations" text={FUTURE.locations.join(' · ')} />
+          <Card image={FUTURE.images.locations} title="New locations" text={FUTURE.locations.join(' · ')} />
         </Carousel>
       </Fold>
     </div>

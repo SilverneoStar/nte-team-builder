@@ -13463,3 +13463,7 @@ th[aria-sort='descending'] .th-btn {
   .news-hero > img { max-height: 240px; }
   .news-hero .news-hero__text { position: static; padding: 12px 14px 14px; background: #121624; }
 }
+.news-img--board { aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 4px; }
+.news-boards > li { display: grid; gap: 4px; }
+.news-arcimgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.news-arcimgs .news-img { aspect-ratio: 463 / 240; object-fit: cover; }
