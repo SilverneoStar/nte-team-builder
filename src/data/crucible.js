@@ -111,11 +111,14 @@ export const CRUCIBLE = {
       name: 'Heart and Feather',
       tallyOnly: true,
       boss: 'The Arbiter',
+      // The Arbiter and the Inquisitor are two forms of the same Witch-Hunt
+      // anomaly (project owner, Dec 2026); the Inquisitor is the 1.6 Pilgrimage boss.
+      aka: 'the Inquisitor',
       baseLevel: 47,
       weakness: null,
       resists: ['incantation', 'chaos', 'psyche'],
       about:
-        'A Bio Anomaly from the anomaly known as “the witch-hunt”: once a human named Cotton, now host of the Oddity the Arbiter. Draws power from accusations, commands flames and burns any it deems a “witch”.',
+        'A Bio Anomaly from the anomaly known as “the witch-hunt”: once a human named Cotton, now host of the Oddity the Arbiter. Draws power from accusations, commands flames and burns any it deems a “witch”. Its other form, the Inquisitor, becomes a weekly Anomaly Pilgrimage boss in 1.6.',
       bonusObjectives: [
         { text: 'Increases each enemy’s ATK by 50% while its HP is above 50%, and its DEF by 150% while its HP is below 50%.', points: 700 },
         {

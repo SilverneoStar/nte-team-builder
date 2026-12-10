@@ -122,7 +122,10 @@ export default function EndgamePage({ stageId, activeTeam }) {
               {stage.name}
               {stage.tallyOnly && <span className="crux-tag">Tally only</span>}
             </p>
-            <h3 className="crux__boss">{stage.boss}</h3>
+            <h3 className="crux__boss">
+              {stage.boss}
+              {stage.aka && <small className="muted"> · also {stage.aka}</small>}
+            </h3>
             <p className="muted crux__levels">
               {CRUCIBLE.difficulties.map((d, k) => (
                 <span key={d.id} className={picks.difficulty === d.id ? 'is-on' : undefined}>

@@ -56,7 +56,7 @@ export const EVENTS = [
   { name: 'Dvořák Super Cup', when: 'Jan 13 (after update) – Feb 3, 05:59', text: 'Cycling courses sponsored by the Dvořák Family; collect Dvořák Super Cup Coins along the way.' },
   { name: 'Pixel Surge', when: 'Jan 18, 05:00 – Jan 25, 04:59 (server time)', text: 'Character Pixels spent in Houdinii’s Magic Stage, Houdinii’s Schemes, Bubble Can Factory and Rabbit Hole give double rewards.' },
   { name: 'Teatime Treasure Hunt', when: 'Jan 21, 05:00 – Feb 3, 05:59', text: 'What’s hiding beneath the pastries?' },
-  { name: 'Anomaly Pilgrimage: Inquisitor', when: 'From 1.6', image: 'news/inquisitor.webp', text: 'The Inquisitor, main boss of the 1.4 story and already in Hunter’s Crucible, becomes a weekly Anomaly Pilgrimage boss. A Tier IV Organism Anomaly born from the Witch-Hunt anomaly: it controls fire and grows stronger from people’s accusations. It drops Ellie’s Smoldering Branches.' },
+  { name: 'Anomaly Pilgrimage: Inquisitor', when: 'From 1.6', image: 'news/inquisitor.webp', text: 'The Inquisitor, main boss of the 1.4 story, becomes a weekly Anomaly Pilgrimage boss. Its other form, the Arbiter, is the Heart and Feather stage of Hunter’s Crucible. A Tier IV Organism Anomaly born from the Witch-Hunt anomaly: it controls fire and grows stronger from people’s accusations. It drops Ellie’s Smoldering Branches.' },
   { name: 'Circle Gifts', when: '1.6', text: 'Seven-day sign-in with dice each day (3 on day 7).' },
 ];
 
