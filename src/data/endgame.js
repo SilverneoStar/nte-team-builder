@@ -96,6 +96,25 @@ export const ENDGAME = {
     subs: 'Crit Rate > Crit DMG > ATK % > DMG % > ATK',
     cartridges: ['Diabolos', 'Shadow Creed'],
   },
+  // Version 1.6 beta builds (this site, Dec 10, 2026), from the kits shown in
+  // the 1.6 stream. Swap for guide data after release.
+  nitsa: {
+    slug: 'nitsa',
+    // Psyche and Mental DMG Main DPS; Devil's Blood rewards Nova, which her
+    // stream team (Lacrimosa, Blackbird) keeps up. Quiet Manor for Mental DMG.
+    main: 'Crit Rate > Psyche DMG > Crit DMG',
+    subs: 'Crit Rate > Crit DMG > ATK % > DMG % > ATK',
+    cartridges: ["Devil's Blood: Curse", 'Quiet Manor', 'Shadow Creed'],
+  },
+  ellie: {
+    slug: 'ellie',
+    // A support like Sakiri, Iroi and Blackbird (project owner): built the way
+    // their guides build them, on her own damage, not HP. Speedy Hedgehog for
+    // team ATK after her Ultimate; Crimson: Twin Butterflies like Sakiri.
+    main: 'Crit Rate = Crit DMG > ATK % > Incantation DMG %',
+    subs: 'Crit Rate = Crit DMG > ATK % > ATK > DMG %',
+    cartridges: ['Speedy Hedgehog', 'Crimson: Twin Butterflies'],
+  },
   fadia: {
     slug: 'fadia',
     endgame: { hp: '60,000+', atk: '1200+', def: '1200+', critRate: '5%+', critDmg: '50%+', universal: '20%+' },

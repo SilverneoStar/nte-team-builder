@@ -53,6 +53,14 @@ export const BUILD_PROFILES = {
     // her CRIT Rate gets near 90% without a CRIT Rate main stat.
     altMain: ['CRIT DMG', 'With her signature Arc (or another CRIT Rate Arc) her CRIT Rate can reach about 90% without a CRIT Rate main stat, so a CRIT DMG main stat works well too.'],
   },
+  // Beta (Dec 10, 2026), from the 1.6 stream kits.
+  nitsa: {
+    note: 'Beta: her Ultimate is the big hit, growing with Reforged Self (Mental Penetration and Mental DMG) and Renewed Resolve (Psyche Penetration and Psyche DMG), so build CRIT and Psyche DMG. Devil’s Blood: Curse doubles its 4-piece DMG against Nova targets, which her stream team with Lacrimosa and Blackbird keeps up. Quiet Manor is the Mental DMG option. Rotation idea: Basic Attacks and Sow Fear for Scattered Thoughts, Dread Manifest in Hyperempathy for 3 Condensed Emotion, then either Checkmate (hold Basic Attack) for Renewed Resolve or swap out so teammates’ Redirect and Support Skills spend them for Reforged Self, and finish with her Ultimate.',
+  },
+  ellie: {
+    instantCycle: true,
+    note: 'Beta: a support in the mould of Sakiri, Iroi and Blackbird: she buffs (Showstopper), heals (Intermezzo) and gives a free Esper Cycle (Scene Change), so Cycle Intensity matters little. Build her like them, on CRIT and ATK rather than HP, with Speedy Hedgehog for team ATK after each Ultimate and Charge Efficiency for more of them (Crimson: Twin Butterflies is the Sakiri-style option). Build Applause first (Intermezzo, Esper Cycles, hits on Spotlight Targets) before casting her Ultimate.',
+  },
   // Exe: from his confirmed kit (Nov 2026).
   exe: {
     note: 'Diabolos ×4 is his best set: his Passive 1 triggers Nova, so its 4-piece ignores 24% Chaos RES for most of the fight on top of the 2-piece Chaos DMG. His damage scales with ATK (A2 gives up to +30% at SSS Rating, Dotted Horizon +28%) and with summon DMG, so his CRIT Rate matters more than extra DMG: Dotted Horizon already gives plenty of CRIT DMG. ATK% and DMG% come after CRIT. Shadow Creed ×4 is the backup: Burst Overclock keeps his Redirect Skill coming back fast, which keeps its ATK +25% up. Rotation (NTEBuild): open with a Psyche teammate so Nova lifts his Rating to SS, swap to Exe and use his Redirect Skill on a full Frame bar, then his Ultimate for Shader Compile; keep attacking, recast the Redirect Skill whenever Echo hits bring it back, and hold Basic Attack to execute weakened non-Boss enemies.',

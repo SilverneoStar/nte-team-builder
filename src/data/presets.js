@@ -46,6 +46,13 @@ export const ALL_PRESETS = [
   { name: 'Exe Hootie', members: ['exe', 'haniel', 'sakiri', 'iroi'], why: 'Haniel buffs ATK and summons Hootie; Iroi heals.' },
   { name: 'Exe Break', members: ['exe', 'daffodill', 'sakiri', 'adler'], why: 'Daffodill breaks and Adler shields.' },
   { name: 'Exe Nova', members: ['exe', 'blackbird', 'fadia', 'sakiri'], why: 'Fadia protects while Blackbird and Sakiri support.' },
+  // Version 1.6 beta teams (this site, Dec 10, 2026), from the 1.6 preview
+  // stream: Nitsa was shown with Iroi, Blackbird and Lacrimosa; Ellie's kit
+  // points to Scorch and Hexed and was shown with Exe. Revisit after release.
+  { name: 'Nitsa Nova (stream)', members: ['nitsa', 'lacrimosa', 'blackbird', 'iroi'], why: 'Beta, the team the 1.6 stream showed her with: Lacrimosa’s Chaos with Nitsa or Blackbird gives Nova for Mental DMG, which fits her Checkmate and Reforged Self. Blackbird’s Redirect Skills feed Nitsa’s off-field Fractured Psyche, and Iroi heals and buffs.' },
+  { name: 'Nitsa Discord', members: ['nitsa', 'exe', 'ellie', 'blackbird'], why: 'Beta: Exe’s Chaos gives Nova with Nitsa or Blackbird and Scorch with Ellie, so Discord also cuts Break. Ellie heals and her free Esper Cycle keeps reactions coming; every teammate Redirect Skill triggers Nitsa’s Fractured Psyche.' },
+  { name: 'Ellie Exe Scorch', members: ['exe', 'ellie', 'blackbird', 'iroi'], why: 'Beta, built on the stream showing Ellie with Exe: Ellie and Exe give Scorch, Exe and Blackbird Nova, all three Discord, and Ellie with Iroi Hexed. Her Ultimate’s free Esper Cycle and String Stage add to Exe’s Redirect Skill and Ultimate damage. She fills the support slot Sakiri, Iroi or Blackbird would, so she can take any of their places in Exe’s other teams.' },
+  { name: 'Ellie Hexed', members: ['zankou', 'ellie', 'linko', 'iroi'], why: 'Beta: Ellie’s Incantation with Linko or Iroi’s Anima gives Hexed for Zankou; Linko adds Synced Strikes, and Ellie’s String Stage turns the team’s Redirect Skill and Ultimate damage into extra hits. She can also stand in for Sakiri in Zankou’s Hexed teams.' },
   { name: 'Esper Zero F2P', members: ['zero', 'mint', 'haniel', 'sakiri'], why: 'Beginner Blossom and Hexed team around Zero’s fast Cycles.' },
   // Version 1.5 teams (Mobalytics team guide, Nov 2026; Game Rant's Elyms
   // teams, Nov 11, 2026).

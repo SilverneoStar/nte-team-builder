@@ -202,6 +202,9 @@ export const RECOMMENDED = {
   // Fluff of Fortitude for universal DMG, Oraora! free.
   // Exe: NTEBuild's build page (Nov 30, 2026): Dotted Horizon (signature), then these.
   exe: ['ready-ready', 'voice-of-the-voyager', 'fluff-of-fortitude', 'song-of-the-whale'],
+  // Nitsa and Ellie: beta picks (this site, Dec 10, 2026) after their signatures.
+  nitsa: ['fluff-of-fearlessness', 'marching-beyond-time', 'blow-up-the-crowd'],
+  ellie: ['fluff-of-ferocity', 'a-time-will-come', 'eternal-waltz'],
   fadia: ['eternal-waltz', 'the-good-the-bad-the-bitter', 'a-time-will-come'],
   haniel: ['blow-up-the-crowd', 'time-bandit', 'day-off'],
   hathor: ['raging-flames', 'fluff-of-fortitude', 'song-of-the-whale'],
@@ -236,6 +239,8 @@ export const FREE_ARCS = {
   edgar: ['youthful-fantasy', 'call-of-the-twisted-city'],
   elyms: ['blow-up-the-crowd', 'the-forgotten'],
   exe: ['raging-flames', 'oraora'],
+  nitsa: ['day-off', 'the-forgotten'],
+  ellie: ['eternal-waltz', 'a-time-will-come'],
   fadia: ['eternal-waltz', 'the-good-the-bad-the-bitter'],
   haniel: ['blow-up-the-crowd', 'time-bandit'],
   hathor: ['raging-flames', 'oraora'],
