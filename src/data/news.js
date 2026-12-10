@@ -3,6 +3,14 @@
 // Dates are as the official posts give them; UTC+8 unless marked server time.
 // Things the stream marked "for illustration purposes only" may still change.
 
+// For the countdown on What's New. Update times aren't given, so these use
+// 11:00 (UTC+8), when the update usually opens. `expected`: not announced yet.
+export const MILESTONES = [
+  { label: 'Version 1.6 and Phase 1', detail: 'Nitsa and Iroi’s boards', at: '2026-12-23T11:00:00+08:00' },
+  { label: '1.6 Phase 2', detail: 'Ellie and Zankou’s boards', at: '2027-01-13T11:00:00+08:00' },
+  { label: 'Version 2.0', detail: 'When 1.6’s boards end', at: '2027-02-03T06:00:00+08:00', expected: true },
+];
+
 export const VERSION = {
   id: '1.6',
   title: 'Crimson Vows and Final Bows',

@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ARC_BY_ID } from '../data/arcs.js';
-import { BOARDS, BOARD_NOTES, CODES, EVENTS, EXTRAS, FUTURE, OUTFITS, VERSION } from '../data/news.js';
+import { BOARDS, BOARD_NOTES, CODES, EVENTS, EXTRAS, FUTURE, MILESTONES, OUTFITS, VERSION } from '../data/news.js';
+import Countdown from './Countdown.jsx';
 import Portrait from './Portrait.jsx';
 
 const BASE = import.meta.env.BASE_URL;
@@ -36,6 +37,8 @@ export default function NewsPage() {
           change at release.
         </p>
       </header>
+
+      <Countdown milestones={MILESTONES} />
 
       <section className="news-hero">
         <img src={`${BASE}${VERSION.image}`} alt="" loading="lazy" decoding="async" />

@@ -13408,3 +13408,20 @@ th[aria-sort='descending'] .th-btn {
 .collection__awaken > div { display: grid; gap: 6px; min-width: 0; flex: 1; }
 .myespers__aw { left: auto; right: -4px; bottom: auto; top: -4px; }
 .pullpanel__aw { display: grid; gap: 4px; margin-top: 6px; }
+
+/* What's New countdown to the next phase or version. */
+.countdown { display: grid; gap: 10px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
+.countdown__main, .countdown__then { display: grid; gap: 4px; align-content: start; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.countdown__main { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, var(--surface)), var(--surface)); }
+.countdown__kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.countdown__label { font-size: 1.15rem; line-height: 1.2; }
+.countdown__detail, .countdown__when, .countdown__then span { font-size: 0.86rem; color: var(--muted); }
+.countdown__clock { display: flex; gap: 8px; margin: 6px 0 2px; flex-wrap: wrap; }
+.countdown__unit { display: grid; justify-items: center; min-width: 58px; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.countdown__unit b { font: 800 1.7rem/1 var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+.countdown__unit small { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+@media (max-width: 640px) {
+  .countdown { grid-template-columns: minmax(0, 1fr); }
+  .countdown__unit { min-width: 0; flex: 1; padding: 6px 4px; }
+  .countdown__unit b { font-size: 1.4rem; }
+}
