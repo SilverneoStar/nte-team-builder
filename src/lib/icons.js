@@ -51,6 +51,7 @@ const MATERIAL_ICONS = new Set([
   'a-handwritten-letter',
   'character-pixels',
   'tri-key',
+  'new-1-6-boss-drop-mask-name-tba',
   'lost-piece',
   'warp-piece',
   'puka-membership-program-s-class-arc-selection-box',

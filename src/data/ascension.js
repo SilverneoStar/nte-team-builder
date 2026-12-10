@@ -2,7 +2,7 @@
 // Sources (Oct 2026): Oslink max-level material guides (per-phase amounts,
 // identical for Chaos and Blackbird), neverness.gg materials page and Icy Veins
 // (material families and boss drops per character). Elyms and Exe: the
-// official 1.5 preview stream (Oct 28, 2026).
+// official 1.5 preview stream (Oct 28, 2026). Nitsa: the 1.6 stream (Dec 9).
 
 export const MAX_LEVEL = 80;
 
@@ -34,6 +34,8 @@ export const BOSS_DROPS = {
   'nest-guard-fragment': { name: 'Nest Guard Fragment', source: 'Nestbound Bird' },
   'colorful-ticket-stub': { name: 'Colorful Ticket Stub', source: 'Swallowtail' },
   'tear-of-the-sea': { name: 'Tear of the Sea', source: 'Sea Prisoner' },
+  // Shown in the 1.6 preview stream (Dec 9, 2026) for Nitsa; name and boss not given yet.
+  'new-1-6-boss-mask': { name: 'New 1.6 boss drop (mask, name TBA)', source: 'a boss new in 1.6' },
 };
 
 // [family, boss drop] per character.
@@ -58,6 +60,8 @@ export const CHARACTER_MATERIALS = {
   lacrimosa: ['whispers', 'confessional-flower-seed'],
   linko: ['whispers', 'water-moon-pick'],
   mint: ['silhouette', 'page-from-delusions-shore'],
+  // Nitsa: the 1.6 preview stream's materials card (Dec 9, 2026).
+  nitsa: ['delusions', 'new-1-6-boss-mask'],
   nanally: ['silhouette', 'page-from-delusions-shore'],
   sakiri: ['numeral', 'charging-knight-spark-plug'],
   shinku: ['whispers', 'charging-knight-spark-plug'],

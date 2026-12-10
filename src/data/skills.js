@@ -78,6 +78,7 @@ export const SKILL_MATS = {
   lacrimosa: ['waves', 'dress-hem'],
   linko: ['fng', 'dress-hem'],
   mint: ['fng', 'good-boy-stamp'],
+  nitsa: ['synchronicity', 'hollow-flowerseed'],
   nanally: ['fng', 'good-boy-stamp'],
   sakiri: ['expectations', 'good-boy-stamp'],
   shinku: ['pigeon', 'dress-hem'],
@@ -311,8 +312,8 @@ export const SKILLS = {
   // 2026), marked there as subject to change. Support Skills not shown yet.
   nitsa: {
     combat: [
-      s(B, 'Lockdown', 'Martial arts and her Alterplasm hair in multi-hit Psyche combos; hits give Scattered Thoughts, her own combat resource.'),
-      s(R, 'Sow Fear', 'Rapid strikes from several angles for Psyche DMG; hits give Scattered Thoughts.'),
+      s(B, 'Lockdown', 'Martial arts and her Alterplasm hair in multi-hit Psyche combos. Its hits give stacks of Scattered Thoughts: her own combat resource, stacking to a set limit and gained by dealing DMG with certain skills.'),
+      s(R, 'Sow Fear', 'Rapid strikes on the target from several angles for Psyche DMG; its hits give Scattered Thoughts.'),
       s(`${R} (Hyperempathy)`, 'Dread Manifest', 'In Hyperempathy her hair turns into Dreadforms: up to 3 strikes of Psyche DMG (the 2nd and 3rd add Mental DMG), each giving Condensed Emotion (up to 3).'),
       s(`${R} (hold Basic Attack)`, 'Checkmate', 'Hold Basic Attack with Condensed Emotion to spend it all on a stomp and flurry of Mental DMG; she gains as many Renewed Resolve stacks, with bonus effects by the count.'),
       s(`${R} (off-field)`, 'Fractured Psyche', 'Off-field: when a teammate uses a Redirect or Support Skill she spends 1 Condensed Emotion for area Psyche DMG and gains 1 Reforged Self.'),
