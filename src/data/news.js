@@ -61,10 +61,10 @@ export const EVENTS = [
   { name: 'Stamina Recharge', when: 'Dec 21, 05:00 – Jan 4, 04:59 (server time)', text: 'Spend double City Stamina in some Hethereau Hobbies for double rewards.' },
   { name: 'Zero’s Companion – Pukaland Edition', when: 'Dec 31, 05:00 – Feb 3, 05:59', text: 'Companion Quests raise your Companion Level for Annulith, Fons, Senior Hunter Guides, Colorless Dye and Beetle Coins.' },
   { name: 'Beyond the Rails: Muted Circle', when: 'Dec 31, 05:00 – Jan 14, 04:59 (server time)', text: 'The next Beyond the Rails route.' },
-  { name: 'Dvořák Super Cup', when: 'Jan 13 (after update) – Feb 3, 05:59', text: 'Cycling courses sponsored by the Dvořák Family; collect Dvořák Super Cup Coins along the way.' },
+  { name: 'Dvořák Super Cup', when: 'Jan 13 (after update) – Feb 3, 05:59', text: 'Cycling courses sponsored by the Dvořák Family. Collect Dvořák Super Cup Coins along the way.' },
   { name: 'Pixel Surge', when: 'Jan 18, 05:00 – Jan 25, 04:59 (server time)', text: 'Character Pixels spent in Houdinii’s Magic Stage, Houdinii’s Schemes, Bubble Can Factory and Rabbit Hole give double rewards.' },
   { name: 'Teatime Treasure Hunt', when: 'Jan 21, 05:00 – Feb 3, 05:59', text: 'What’s hiding beneath the pastries?' },
-  { name: 'Anomaly Pilgrimage: Inquisitor', when: 'From 1.6', image: 'news/inquisitor.webp', text: 'The Inquisitor, main boss of the 1.4 story, becomes a weekly Anomaly Pilgrimage boss. Its other form, the Arbiter, is the Heart and Feather stage of Hunter’s Crucible. A Tier IV Organism Anomaly born from the Witch-Hunt anomaly: it controls fire and grows stronger from people’s accusations. It drops Ellie’s Smoldering Branches.' },
+  { name: 'Anomaly Pilgrimage: Inquisitor', when: 'From 1.6', image: 'news/inquisitor.webp', text: 'The 1.4 story boss becomes a weekly boss, and its Arbiter form is the Heart and Feather stage of Hunter’s Crucible. It drops Ellie’s Smoldering Branches.' },
   { name: 'Circle Gifts', when: '1.6', text: 'Seven-day sign-in with dice each day (3 on day 7).' },
 ];
 
@@ -100,7 +100,7 @@ export const EXTRAS = [
   ] },
   { title: 'Open world', items: [
     ['Starborn Tree', 'A festive tree that zaps nearby enemies. From Mystery Boxes.'],
-    ['Character interactions', 'Nitsa plays chess at the table; Ellie takes the swing.'],
+    ['Character interactions', 'Nitsa plays chess at the table and Ellie takes the swing.'],
     ['Ellie’s open-world ability', 'Weaker open-world monsters go down in one hit, and when they drop upgrade materials they also drop bonus skill upgrade materials (Heterogeneous Units), up to a daily cap.'],
     ['Nitsa’s open-world ability', 'She swings between buildings using her twin tails.'],
   ] },

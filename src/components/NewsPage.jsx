@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ARC_BY_ID } from '../data/arcs.js';
 import { BOARDS, BOARD_NOTES, CODES, EVENTS, EXTRAS, FUTURE, MILESTONES, OUTFITS, VERSION } from '../data/news.js';
+import Carousel from './Carousel.jsx';
 import Countdown from './Countdown.jsx';
+import Fold from './Fold.jsx';
 import Portrait from './Portrait.jsx';
 
 const BASE = import.meta.env.BASE_URL;
@@ -27,14 +29,25 @@ function CopyCode({ code }) {
   );
 }
 
+function Card({ image, title, kicker, text }) {
+  return (
+    <article className="news-card">
+      {image && <img className="news-img" src={`${BASE}${image}`} alt="" loading="lazy" decoding="async" />}
+      <strong>{title}</strong>
+      {kicker && <span className="news-kicker">{kicker}</span>}
+      <span className="news-small">{text}</span>
+    </article>
+  );
+}
+
 export default function NewsPage() {
   return (
     <div className="page news">
       <header className="page__head">
         <h2 className="page__title">What’s New</h2>
         <p className="muted">
-          Version {VERSION.id} “{VERSION.title}” arrives {VERSION.release}. From the official preview stream; details may
-          change at release.
+          Version {VERSION.id} “{VERSION.title}” arrives {VERSION.release}. From the official preview stream; details
+          may change at release.
         </p>
       </header>
 
@@ -49,9 +62,13 @@ export default function NewsPage() {
         </div>
       </section>
 
-      <section>
-        <h3 className="section-title">Limited boards & Arcs</h3>
-        <div className="news-phases">
+      <Fold
+        id="news-boards"
+        sticker="matcha/starry.webp"
+        title="Limited boards & Arcs"
+        sub="this version’s Espers and Arcs"
+      >
+        <Carousel steady label="Limited boards by phase" perView={1} perViewWide={2}>
           {BOARDS.map((ph) => (
             <article key={ph.phase} className="news-card">
               <p className="news-kicker">
@@ -87,17 +104,21 @@ export default function NewsPage() {
               </ul>
             </article>
           ))}
-        </div>
+        </Carousel>
         <ul className="news-notes muted">
           {BOARD_NOTES.map((n) => (
             <li key={n}>{n}</li>
           ))}
         </ul>
-      </section>
+      </Fold>
 
-      <section>
-        <h3 className="section-title">Redeem codes</h3>
-        <p className="muted news-sub">Valid until {CODES.until}.</p>
+      <Fold
+        id="news-codes"
+        sticker="mascot.svg"
+        title="Redeem codes"
+        sub={`valid until ${CODES.until}`}
+        count={CODES.list.length}
+      >
         <ul className="news-codes">
           {CODES.list.map((c) => (
             <li key={c.code} className="news-card news-code">
@@ -107,26 +128,24 @@ export default function NewsPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Fold>
 
-      <section>
-        <h3 className="section-title">Events</h3>
-        <ul className="news-list">
+      <Fold
+        id="news-events"
+        sticker="matcha/happy.webp"
+        title="Events"
+        sub="times are UTC+8 unless marked server time"
+        count={EVENTS.length}
+      >
+        <Carousel steady label="Events" perView={1} perViewWide={3}>
           {EVENTS.map((e) => (
-            <li key={e.name} className="news-card">
-              {e.image && <img className="news-img" src={`${BASE}${e.image}`} alt="" loading="lazy" decoding="async" />}
-              <strong>{e.name}</strong>
-              <span className="news-kicker">{e.when}</span>
-              <span className="news-small">{e.text}</span>
-            </li>
+            <Card key={e.name} image={e.image} title={e.name} kicker={e.when} text={e.text} />
           ))}
-        </ul>
-        <p className="muted news-sub">Times are UTC+8 unless marked server time.</p>
-      </section>
+        </Carousel>
+      </Fold>
 
-      <section>
-        <h3 className="section-title">Outfits</h3>
-        <div className="news-phases">
+      <Fold id="news-outfits" sticker="matcha/heart.webp" title="Outfits" sub="and where they come from">
+        <Carousel steady label="Outfits" perView={1} perViewWide={2}>
           {OUTFITS.map((o) => (
             <article key={o.who} className="news-card">
               <p className="news-kicker">{CHARACTER_BY_ID[o.who].name}</p>
@@ -140,48 +159,38 @@ export default function NewsPage() {
               </ul>
             </article>
           ))}
-        </div>
-      </section>
+        </Carousel>
+      </Fold>
 
-      {EXTRAS.map((g) => (
-        <section key={g.title}>
-          <h3 className="section-title">{g.title}</h3>
-          <ul className="news-list">
-            {g.items.map(([name, text]) => (
-              <li key={name} className="news-card">
-                <strong>{name}</strong>
-                <span className="news-small">{text}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <Fold id="news-extras" sticker="mascot-beret.svg" title="Vehicles, world and improvements" defaultOpen={false}>
+        <Carousel steady label="Vehicles, world and improvements" perView={1} perViewWide={3}>
+          {EXTRAS.flatMap((g) =>
+            g.items.map(([name, text]) => <Card key={name} title={name} kicker={g.title} text={text} />),
+          )}
+        </Carousel>
+      </Fold>
 
-      <section>
-        <h3 className="section-title">{FUTURE.title}</h3>
-        <p className="muted news-sub">Shown in the 1.6 stream as coming in future updates.</p>
-        <div className="news-phases">
-          <article className="news-card">
-            <p className="news-kicker">Upcoming Espers</p>
-            <img className="news-img" src={`${BASE}${FUTURE.images.characters}`} alt={FUTURE.characters.join(', ')} loading="lazy" decoding="async" />
-            <p className="news-small">
-              {FUTURE.characters.join(' · ')}
-              {FUTURE.unnamed ? `, plus ${FUTURE.unnamed} unnamed Espers seen in the trailer` : ''}
-            </p>
-          </article>
-          <article className="news-card">
-            <p className="news-kicker">Free Esper</p>
-            <img className="news-img" src={`${BASE}${FUTURE.images.sinclair}`} alt={FUTURE.free.full} loading="lazy" decoding="async" />
-            <p className="news-small">
-              <strong>{FUTURE.free.name}</strong> ({FUTURE.free.full}). {FUTURE.free.note}
-            </p>
-          </article>
-        </div>
-        <article className="news-card news-locations">
-          <p className="news-kicker">New locations</p>
-          <p className="news-small">{FUTURE.locations.join(' · ')}</p>
-        </article>
-      </section>
+      <Fold
+        id="news-future"
+        sticker="mascot-beanie.svg"
+        title={FUTURE.title}
+        sub="shown in the 1.6 stream"
+        defaultOpen={false}
+      >
+        <Carousel steady label={FUTURE.title} perView={1} perViewWide={3}>
+          <Card
+            image={FUTURE.images.characters}
+            title="Upcoming Espers"
+            text={`${FUTURE.characters.join(' · ')}${FUTURE.unnamed ? `, plus ${FUTURE.unnamed} unnamed Espers seen in the trailer` : ''}`}
+          />
+          <Card
+            image={FUTURE.images.sinclair}
+            title={`Free Esper: ${FUTURE.free.name}`}
+            text={`${FUTURE.free.full}. ${FUTURE.free.note}`}
+          />
+          <Card title="New locations" text={FUTURE.locations.join(' · ')} />
+        </Carousel>
+      </Fold>
     </div>
   );
 }
