@@ -171,7 +171,7 @@ export default function NewsPage() {
         <Carousel steady label="Outfits" perView={1} perViewWide={2}>
           {OUTFITS.map((o) => (
             <article key={o.who} className="news-card">
-              {o.image && <img className="news-img" src={`${BASE}${o.image}`} alt="" loading="lazy" decoding="async" />}
+              {o.image && <img className="news-img news-img--full" src={`${BASE}${o.image}`} alt="" loading="lazy" decoding="async" />}
               <p className="news-kicker">{CHARACTER_BY_ID[o.who].name}</p>
               <ul className="news-pairs">
                 {o.items.map(([name, how]) => (

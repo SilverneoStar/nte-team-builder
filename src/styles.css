@@ -13474,3 +13474,5 @@ th[aria-sort='descending'] .th-btn {
 .news-hero > img { max-height: 280px; }
 @media (max-width: 640px) { .news-hero > img { max-height: 190px; } }
 @media (max-width: 640px) { .news-img--board { aspect-ratio: 2.6 / 1; } .news-arcimgs .news-img { aspect-ratio: 2.6 / 1; } }
+/* Arc banners and outfit lineups show whole, not cropped. */
+.news .carousel .news-arcimgs .news-img, .news .carousel .news-img--full { aspect-ratio: auto; object-fit: contain; }
