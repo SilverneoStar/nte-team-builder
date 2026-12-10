@@ -118,6 +118,9 @@ export const FUTURE = {
 // "New characters will be introduced in future updates"; Version 2.x and
 // later). Shown on the Espers page under "Unknown & upcoming", not in the
 // roster, so they can't be picked for teams until they're out.
+// Bump when the portraits change, so browsers don't keep the old images.
+export const ANNOUNCED_ART_VERSION = 2;
+
 export const ANNOUNCED = [
   ...['Yao', 'Ailin', 'Maliya', 'Lisieux', 'Nemi', 'Nemo', 'Ria', 'Carmen'].map((name) => ({ id: name.toLowerCase(), name })),
   { id: 'sinclair', name: 'Sinclair', full: 'Sinclair Dvořák', note: 'Free' },

@@ -13,7 +13,7 @@ import RoleList from './RoleList.jsx';
 import ArcTypeIcon from './ArcTypeIcon.jsx';
 import CharacterFilters, { matchesCharacterFilters, useCharacterFilters } from './CharacterFilters.jsx';
 import { ENDGAME, endgameNumber } from '../data/endgame.js';
-import { ANNOUNCED } from '../data/news.js';
+import { ANNOUNCED, ANNOUNCED_ART_VERSION } from '../data/news.js';
 
 const BASE = import.meta.env.BASE_URL;
 const VIEW_KEY = 'nte-team-builder:charView';
@@ -323,7 +323,7 @@ export default function CharactersPage({ characterId, tab, activeTeam, onAdd, on
             <li key={a.id}>
               <span className="char-tile char-tile--announced" title={a.full ?? a.name}>
                 <span className="char-tile__art">
-                  <img src={`${BASE}characters/announced/${a.id}.webp`} alt="" loading="lazy" decoding="async" />
+                  <img src={`${BASE}characters/announced/${a.id}.webp?v=${ANNOUNCED_ART_VERSION}`} alt="" loading="lazy" decoding="async" />
                   <span className="char-tile__tag">{a.note === 'Unnamed' ? 'Unnamed' : a.note ? `Upcoming · ${a.note}` : 'Upcoming'}</span>
                 </span>
                 <span className="char-tile__info">
