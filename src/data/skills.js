@@ -28,6 +28,8 @@ export const WEEKLY_ITEMS = {
   'dress-hem': { name: 'Dress Hem of Vanity', source: 'Pilgrimage: The Never-ending Arachne' },
   // New in 1.5 (official preview stream, Oct 28, 2026).
   'hollow-flowerseed': { name: 'Hollowflower Seed', source: 'Pilgrimage: Amber Broodmother' },
+  // Shown for Ellie in the 1.6 stream (Dec 9, 2026); likely the new Inquisitor Pilgrimage's drop. Name TBA.
+  'inquisitor-branch': { name: 'Inquisitor drop (branch, name TBA)', source: 'Pilgrimage: Inquisitor (new in 1.6)' },
 };
 
 // Cost to raise ONE active skill to each level (the same for every character).
@@ -67,6 +69,7 @@ export const SKILL_MATS = {
   chiz: ['pigeon', 'good-boy-stamp'],
   daffodill: ['waves', 'dress-hem'],
   edgar: ['pigeon', 'good-boy-stamp'],
+  ellie: ['expectations', 'inquisitor-branch'],
   elyms: ['pigeon', 'hollow-flowerseed'],
   exe: ['waves', 'hollow-flowerseed'],
   fadia: ['synchronicity', 'dress-hem'],
@@ -322,12 +325,12 @@ export const SKILLS = {
   },
   ellie: {
     combat: [
-      s(B, 'Monologue', 'She pulls her strings or directs the Crimson Knight for up to 5 Basic Attacks of Incantation DMG.'),
-      s(R, 'Intermezzo', 'The Crimson Knight hits an area, grants 40 Applause and heals the whole team.'),
-      s(U, 'Stringed Waltz Denouement', 'Area Incantation DMG that pulls enemies together; Ellie gets String Stage, the active Esper gets Showstopper for 20s, and up to 5 enemies get Spotlight. Resets Scene Change to 1: switching to a compatible teammate spends it to trigger an Esper Cycle at once, without using Cycle Energy.'),
-      s(`${U} (mark)`, 'Spotlight', 'A mark on enemies (Spotlight Targets): Movement Speed −20% for a set time.'),
-      s(`${U} (state)`, 'String Stage', 'Until Showstopper ends, Ellie deals String DMG to each Spotlight Target, converted from the team’s Redirect Skill and Ultimate DMG to them; the rate rises with Applause spent on her Ultimate.'),
-      s(`${U} (resource)`, 'Applause', 'Gained by dealing or taking DMG from Spotlight Targets (with cooldowns; not from String DMG), from Intermezzo and from any Esper Cycle. Her Ultimate spends all of it to boost Showstopper and String Stage.'),
+      s(B, 'Monologue', 'Two silhouettes, one solo act: she pulls her strings or directs the Crimson Knight for up to 5 consecutive Basic Attacks of Incantation DMG.'),
+      s(R, 'Intermezzo', 'A short break before the next act: the Crimson Knight attacks an area, Ellie gains 40 Applause, and the whole team is healed.'),
+      s(U, 'Stringed Waltz Denouement', 'Dances with the Crimson Knight for several hits of Incantation DMG over a large area, pulling enemies to centre stage. Ellie gains String Stage, the active Esper gains Showstopper for 20s, and up to 5 enemies get Spotlight. Scene Changes reset to 1: while one is available, switching to a compatible teammate spends it to trigger an Esper Cycle at once, whatever the Cycle Energy and without spending any (Scene Change is used first even at full Cycle Energy).'),
+      s(`${U} (mark)`, 'Spotlight', 'A mark on up to 5 enemies from her Ultimate; Spotlight Targets have −20% Movement Speed for a set time.'),
+      s(`${U} (state)`, 'String Stage', 'Lasts until Showstopper ends. Ellie periodically deals 1 hit of String DMG to each Spotlight Target, converted from the whole team’s Redirect Skill and Ultimate DMG to Spotlight Targets in that interval (factoring in last round’s target count). The conversion rate rises with the Applause spent on her Ultimate.'),
+      s(`${U} (resource)`, 'Applause', 'Gained by dealing or taking DMG from Spotlight Targets (each trigger has its own cooldown; String DMG doesn’t count), and separately from Intermezzo or any teammate’s Esper Cycle. Her Ultimate spends all of it to strengthen Showstopper and String Stage.'),
     ],
   },
   exe: {

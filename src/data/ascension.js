@@ -50,6 +50,8 @@ export const CHARACTER_MATERIALS = {
   daffodill: ['delusions', 'charging-knight-spark-plug'],
   edgar: ['whispers', 'colorful-ticket-stub'],
   elyms: ['silhouette', 'tear-of-the-sea'],
+  // Ellie: the 1.6 preview stream's materials card (Dec 9, 2026).
+  ellie: ['numeral', 'colorful-ticket-stub'],
   exe: ['numeral', 'confessional-flower-seed'],
   fadia: ['silhouette', 'water-moon-pick'],
   haniel: ['numeral', 'nest-guard-fragment'],

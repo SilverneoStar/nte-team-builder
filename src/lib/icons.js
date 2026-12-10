@@ -52,6 +52,7 @@ const MATERIAL_ICONS = new Set([
   'character-pixels',
   'tri-key',
   'new-1-6-boss-drop-mask-name-tba',
+  'inquisitor-drop-branch-name-tba',
   'lost-piece',
   'warp-piece',
   'puka-membership-program-s-class-arc-selection-box',

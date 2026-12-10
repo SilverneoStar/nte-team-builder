@@ -28,6 +28,8 @@ export const SKILL_PRIORITY = {
   daffodill: p('S > U > B > P', 'Her Skill does most of her Break.'),
   // Nitsa: beta pick from the kit shown in the 1.6 stream (Dec 9, 2026); swap for a guide's order after release.
   nitsa: p('U > S > B > P', 'Beta: her Ultimate is her biggest hit and grows with every Reforged Self and Renewed Resolve stack. Her Redirect Skills (Dread Manifest, Checkmate) build and spend those stacks; Basic Attack mainly feeds Scattered Thoughts.'),
+  // Ellie: beta pick from the kit shown in the 1.6 stream (Dec 9, 2026).
+  ellie: p('U > S > B > P', 'Beta: her Ultimate sets up Spotlight, String Stage and the free Esper Cycle, and its String DMG grows with Applause. Intermezzo is her heal and Applause source; Basic Attack matters least.'),
   edgar: p('S = U > P > B', 'He heals almost only with his Skill and Ultimate.'),
   // Exe: @Nteupdates' guide (Nov 2026), ahead of his release.
   // Exe: NTEBuild's build page (Nov 30, 2026).
