@@ -346,7 +346,19 @@ export function pullValue(e, owned = null) {
 export function copyValue(e) {
   const build = loadMyBuilds()[e.character.id];
   const d = Math.min(6, build?.dupes ?? build?.awakenings?.length ?? 0);
-  if (d >= 6) return { value: null, verdict: 'owned', label: 'A6 already', why: ['Every Awakening is on: nothing more to pull for.'] };
+  // Seven copies is A6, the most there is: nothing more to pull for.
+  if (d >= 6)
+    return {
+      value: null,
+      verdict: 'owned',
+      tier: null,
+      label: 'Maxed out (A6)',
+      classicLabel: 'Maxed out (A6)',
+      summary: 'You have A6: every Awakening is on, so there’s nothing more to pull for here.',
+      why: ['Every Awakening is on. Seven copies is the most an Esper can have.'],
+      parts: [],
+      copy: true,
+    };
   const meta = e.strength.meta ?? 0.5;
   const vers = e.strength.versatility;
   const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
