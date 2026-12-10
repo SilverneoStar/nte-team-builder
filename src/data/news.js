@@ -101,7 +101,8 @@ export const EXTRAS = [
   { title: 'Open world', items: [
     ['Starborn Tree', 'A festive tree that zaps nearby enemies. From Mystery Boxes.'],
     ['Character interactions', 'Nitsa plays chess at the table; Ellie takes the swing.'],
-    ['Weaker monsters', 'Shown in the stream: weaker open-world monsters go down in one hit, and their upgrade-material drops come with bonus skill upgrade materials (called Heterogeneous Units there), up to a daily cap.'],
+    ['Ellie’s open-world ability', 'Weaker open-world monsters go down in one hit, and when they drop upgrade materials they also drop bonus skill upgrade materials (Heterogeneous Units), up to a daily cap.'],
+    ['Nitsa’s open-world ability', 'She swings between buildings using her twin tails.'],
   ] },
   { title: 'Improvements', items: [
     ['AMD FSR 4', 'Support for AMD FidelityFX Super Resolution 4.'],
