@@ -29,8 +29,9 @@ export const WEEKLY_ITEMS = {
   // New in 1.5 (official preview stream, Oct 28, 2026).
   'hollow-flowerseed': { name: 'Hollowflower Seed', source: 'Pilgrimage: Amber Broodmother' },
   // Ellie's, named in the 1.6 stream (Dec 9, 2026). Its boss isn't confirmed;
-  // likely the new Inquisitor Pilgrimage.
-  'smoldering-branches': { name: 'Smoldering Branches', source: 'Pilgrimage: Inquisitor (new in 1.6, likely)' },
+  // likely the Inquisitor (the 1.4 story boss, in Hunter's Crucible), whose
+  // Anomaly Pilgrimage opens in 1.6.
+  'smoldering-branches': { name: 'Smoldering Branches', source: 'Pilgrimage: Inquisitor (opens in 1.6, likely)' },
 };
 
 // Cost to raise ONE active skill to each level (the same for every character).
