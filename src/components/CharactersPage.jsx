@@ -315,7 +315,7 @@ export default function CharactersPage({ characterId, tab, activeTeam, onAdd, on
       <section className="announced">
         <h3 className="section-title">Unknown &amp; upcoming</h3>
         <p className="muted small">
-          Shown in the 1.6 preview for Version 2.0 and later (two aren’t named yet). Element, role and kit aren’t known yet.{' '}
+          Shown in the 1.6 preview for Version 2.0 and later. Element, role and kit aren’t known yet.{' '}
           <a href="#news">What’s New</a>
         </p>
         <ul className="char-grid">

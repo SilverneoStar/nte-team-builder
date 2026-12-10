@@ -109,8 +109,7 @@ export const EXTRAS = [
 export const FUTURE = {
   title: 'Version 2.0 and beyond',
   locations: ['Halfport District', 'Harborfront Industrial Park', 'Deepbay Harbor', 'Wavecho District'],
-  characters: ['Yao', 'Ailin', 'Maliya', 'Lisieux', 'Nemi', 'Nemo', 'Ria', 'Carmen'],
-  unnamed: 2, // two more Espers seen in the 1.6 trailer, not named yet
+  characters: ['Yao', 'Ailin', 'Maliya', 'Lisieux', 'Nemi', 'Nemo', 'Ria', 'Carmen', 'Nocti', 'Hevross'],
   free: { name: 'Sinclair', full: 'Sinclair Dvořák', note: 'A free playable Esper.' },
   images: { characters: 'news/upcoming-characters.webp', sinclair: 'news/sinclair.webp' },
 };
@@ -123,6 +122,7 @@ export const ANNOUNCED = [
   ...['Yao', 'Ailin', 'Maliya', 'Lisieux', 'Nemi', 'Nemo', 'Ria', 'Carmen'].map((name) => ({ id: name.toLowerCase(), name })),
   { id: 'sinclair', name: 'Sinclair', full: 'Sinclair Dvořák', note: 'Free' },
   // Two more Espers seen in the 1.6 trailer, not named yet.
-  { id: 'unknown1', name: '???', full: 'Unnamed Esper (horns, black and pink hair)', note: 'Unnamed' },
-  { id: 'unknown2', name: '???', full: 'Unnamed Esper (silver hair)', note: 'Unnamed' },
+  // Seen in the 1.6 trailer; names from the project owner (Dec 10, 2026).
+  { id: 'nocti', name: 'Nocti', full: 'Nocti (bat ears, black and pink hair)' },
+  { id: 'hevross', name: 'Hevross', full: 'Hevross (silver hair)' },
 ];
