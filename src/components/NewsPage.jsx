@@ -111,6 +111,7 @@ export default function NewsPage() {
         <ul className="news-list">
           {EVENTS.map((e) => (
             <li key={e.name} className="news-card">
+              {e.image && <img className="news-img" src={`${BASE}${e.image}`} alt="" loading="lazy" decoding="async" />}
               <strong>{e.name}</strong>
               <span className="news-kicker">{e.when}</span>
               <span className="news-small">{e.text}</span>
