@@ -28,8 +28,9 @@ export const WEEKLY_ITEMS = {
   'dress-hem': { name: 'Dress Hem of Vanity', source: 'Pilgrimage: The Never-ending Arachne' },
   // New in 1.5 (official preview stream, Oct 28, 2026).
   'hollow-flowerseed': { name: 'Hollowflower Seed', source: 'Pilgrimage: Amber Broodmother' },
-  // Shown for Ellie in the 1.6 stream (Dec 9, 2026); likely the new Inquisitor Pilgrimage's drop. Name TBA.
-  'inquisitor-branch': { name: 'Inquisitor drop (branch, name TBA)', source: 'Pilgrimage: Inquisitor (new in 1.6)' },
+  // Ellie's, named in the 1.6 stream (Dec 9, 2026). Its boss isn't confirmed;
+  // likely the new Inquisitor Pilgrimage.
+  'smoldering-branches': { name: 'Smoldering Branches', source: 'Pilgrimage: Inquisitor (new in 1.6, likely)' },
 };
 
 // Cost to raise ONE active skill to each level (the same for every character).
@@ -69,7 +70,7 @@ export const SKILL_MATS = {
   chiz: ['pigeon', 'good-boy-stamp'],
   daffodill: ['waves', 'dress-hem'],
   edgar: ['pigeon', 'good-boy-stamp'],
-  ellie: ['expectations', 'inquisitor-branch'],
+  ellie: ['expectations', 'smoldering-branches'],
   elyms: ['pigeon', 'hollow-flowerseed'],
   exe: ['waves', 'hollow-flowerseed'],
   fadia: ['synchronicity', 'dress-hem'],
