@@ -13467,3 +13467,10 @@ th[aria-sort='descending'] .th-btn {
 .news-boards > li { display: grid; gap: 4px; }
 .news-arcimgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .news-arcimgs .news-img { aspect-ratio: 463 / 240; object-fit: cover; }
+/* Shorter images so cards take less room. */
+.news .carousel .news-img { aspect-ratio: 2 / 1; }
+.news-img--board { aspect-ratio: 2.3 / 1; object-position: 50% 30%; }
+.news-arcimgs .news-img { aspect-ratio: 3 / 1; object-position: 50% 45%; }
+.news-hero > img { max-height: 280px; }
+@media (max-width: 640px) { .news-hero > img { max-height: 190px; } }
+@media (max-width: 640px) { .news-img--board { aspect-ratio: 2.6 / 1; } .news-arcimgs .news-img { aspect-ratio: 2.6 / 1; } }
