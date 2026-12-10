@@ -3,6 +3,7 @@
 // Tapping one opens that Esper's My build tab. Also the one place to bring
 // builds in: paste a team or console code, scan an image's QR code with the
 // camera, or upload a team or build image. Ported from the ZZZ site's My Agents.
+import { awakenLevel } from '../lib/awakenLevels.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CHARACTERS, CHARACTER_BY_ID } from '../data/characters.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
@@ -353,6 +354,7 @@ export default function MyEspersPage({ onLoadTeam }) {
                       <span className={`myespers__rank myespers__check${b.issues ? ' is-todo' : ''}`} aria-hidden="true">
                         {b.issues ? '!' : '✓'}
                       </span>
+                      <span className="awaken-badge myespers__aw">A{awakenLevel(b.characterId)}</span>
                       <span className="myespers__el" aria-hidden="true">
                         <ElementGlyph element={c.element} size={18} />
                       </span>

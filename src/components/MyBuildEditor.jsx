@@ -20,6 +20,7 @@ import GearStats from './GearStats.jsx';
 import BuildReview from './BuildReview.jsx';
 import StatProgress from './StatProgress.jsx';
 import AwakenChip from './AwakenChip.jsx';
+import AwakenLevel, { useAwakenLevel } from './AwakenLevel.jsx';
 
 const ALL_AWAKENINGS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'];
 
@@ -46,6 +47,7 @@ export const myBuildFor = (id) => loadMyBuilds()[id] ?? null;
 export default function MyBuildEditor({ character: c, activeTeam, onShare }) {
   const [build, setBuild] = useState(() => myBuildFor(c.id) ?? startingBuild(c));
   const [saved, setSaved] = useState(() => Boolean(myBuildFor(c.id)));
+  const [level] = useAwakenLevel(c.id);
   useEffect(() => {
     setBuild(myBuildFor(c.id) ?? startingBuild(c));
     setSaved(Boolean(myBuildFor(c.id)));
@@ -278,11 +280,15 @@ export default function MyBuildEditor({ character: c, activeTeam, onShare }) {
       <BuildReview characterId={c.id} build={build} />
 
       <p className="mini-title mybuild__sub">
-        Awakening order <span>one per duplicate · use the arrows to reorder</span>
+        Awakenings unlocked <span>A{level} · {level === 0 ? 'one copy' : `${level} duplicate${level > 1 ? 's' : ''}`}</span>
+      </p>
+      <AwakenLevel id={c.id} name={c.name} />
+      <p className="mini-title mybuild__sub">
+        Awakening order <span>the first {level || 'none'} {level === 1 ? 'is' : 'are'} unlocked · use the arrows to reorder</span>
       </p>
       <ol className="awaken-chain awaken-chain--edit" aria-label="Your Awakening order">
         {build.awakeningOrder.map((id, i) => (
-          <li key={id}>
+          <li key={id} className={i < level ? 'is-on' : 'is-locked'}>
             {i > 0 && (
               <span className="awaken-chain__arrow" aria-hidden="true">
                 →

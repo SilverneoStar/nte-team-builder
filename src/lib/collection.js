@@ -9,6 +9,8 @@ import { ELEMENT_BY_ID } from '../data/elements.js';
 import { ARCS, ARC_BY_ID, FREE_ARCS, RECOMMENDED, arcAccess } from '../data/arcs.js';
 import { loadMyBuilds } from './myBuilds.js';
 
+import { awakenLevel } from './awakenLevels.js';
+
 const KEY = 'nte-team-builder:owned';
 const WANT_KEY = 'nte-team-builder:wanted';
 
@@ -345,7 +347,7 @@ export function pullValue(e, owned = null) {
  */
 export function copyValue(e) {
   const build = loadMyBuilds()[e.character.id];
-  const d = Math.min(6, build?.dupes ?? build?.awakenings?.length ?? 0);
+  const d = awakenLevel(e.character.id);
   // Signature Arc tier (T1 to T5 by copies), T0 with another Arc.
   const sig = ARCS.find((a) => a.signature === e.character.id);
   const t = sig && build?.arc === sig.id ? Math.max(1, Math.min(5, (build.arcDupes ?? 0) + 1)) : 0;

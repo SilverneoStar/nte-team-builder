@@ -1,3 +1,4 @@
+import { awakenLevel } from '../lib/awakenLevels.js';
 import { useMemo, useState } from 'react';
 import { ARCS, ARC_BY_ID } from '../data/arcs.js';
 import { AWAKENINGS } from '../data/awakenings.js';
@@ -94,7 +95,7 @@ export default function GearCompare({ character: c }) {
     return { A, B };
   });
   const list = AWAKENINGS[c.id] ?? [];
-  const [awakened, setAwakened] = useState(() => mine?.awakeningOrder ?? []);
+  const [awakened, setAwakened] = useState(() => (mine?.awakeningOrder ?? []).slice(0, awakenLevel(c.id)));
   const canUseMine = !!(mine?.pieces?.length || mine?.cartStats?.main?.stat);
   const [useMine, setUseMine] = useState(canUseMine);
   const res = useMemo(() => compareGear(c, A, B, awakened, useMine && canUseMine ? mine : null), [c, A, B, awakened, useMine, canUseMine, mine]);

@@ -1,6 +1,9 @@
 import PullTag, { TagStyleSwitch } from './PullTag.jsx';
 import { useTagStyle } from '../lib/tagStyle.js';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import AwakenLevel from './AwakenLevel.jsx';
+import { awakenLevel, onAwakenLevels } from '../lib/awakenLevels.js';
+import { CHARACTER_BY_ID } from '../data/characters.js';
 import { COLLECTION, bannerVerdicts, loadOwned, loadWanted, saveOwned, saveWanted, shortName, worthPulling } from '../lib/collection.js';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
@@ -119,7 +122,17 @@ export default function EsperCollection({ mode = 'collection' }) {
     setWanted(next);
     if (!saveWanted(next)) setNote('Couldn’t save in this browser.');
   };
-  const toggle = (id) => (mark === 'wanted' ? toggleWanted(id) : toggleOwned(id));
+  // Awakening levels: re-read when they change anywhere on the page.
+  const [lv, setLv] = useState(0);
+  useEffect(() => onAwakenLevels(() => setLv((x) => x + 1)), []);
+  const [awakenFor, setAwakenFor] = useState(null);
+  const toggle = (id) => {
+    if (mark === 'awaken') {
+      if (!owned.has(id)) toggleOwned(id);
+      setAwakenFor(id);
+    } else if (mark === 'wanted') toggleWanted(id);
+    else toggleOwned(id);
+  };
 
   // Upcoming Espers show only with beta info on, as on the other Tools pages.
   const beta = useShowBeta();
@@ -127,7 +140,8 @@ export default function EsperCollection({ mode = 'collection' }) {
   const list = beta ? COLLECTION : released;
   const got = released.filter((c) => owned.has(c.id)).length;
   const picks = useMemo(() => worthPulling(owned).filter((x) => beta || !x.character.upcoming).slice(0, 10), [owned, beta]);
-  const banners = useMemo(() => bannerVerdicts(owned, { beta }), [owned, beta]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const banners = useMemo(() => bannerVerdicts(owned, { beta }), [owned, beta, lv]);
   const shown =
     view === 'got'
       ? list.filter((c) => owned.has(c.id))
@@ -180,7 +194,22 @@ export default function EsperCollection({ mode = 'collection' }) {
         <button type="button" className="chip" aria-pressed={mark === 'wanted'} onClick={() => setMark('wanted')}>
           ♥ Wanted
         </button>
+        <button type="button" className="chip" aria-pressed={mark === 'awaken'} onClick={() => setMark('awaken')}>
+          A0–A6 Awakenings
+        </button>
       </div>
+      {mark === 'awaken' &&
+        (awakenFor && CHARACTER_BY_ID[awakenFor] ? (
+          <div className="collection__awaken">
+            <Portrait character={CHARACTER_BY_ID[awakenFor]} size="sm" />
+            <div>
+              <b>{CHARACTER_BY_ID[awakenFor].name}</b>
+              <AwakenLevel id={awakenFor} name={CHARACTER_BY_ID[awakenFor].name} compact />
+            </div>
+          </div>
+        ) : (
+          <p className="small muted">Tap an Esper to set how many Awakenings they have.</p>
+        ))}
       <div className="chips" role="group" aria-label="Show">
         {[
           ['all', 'All'],
@@ -216,6 +245,12 @@ export default function EsperCollection({ mode = 'collection' }) {
                     {pull?.summary ? ` · ${pull.summary}` : pull?.why?.length ? ` · ${pull.why[0]}` : ''}
                   </p>
                   <PullDetails pull={pull} wait={wait} />
+                  {owned.has(e.character.id) && (
+                    <div className="pullpanel__aw">
+                      <span className="small muted">Your Awakenings</span>
+                      <AwakenLevel id={e.character.id} name={e.character.name} compact />
+                    </div>
+                  )}
                 </div>
               </li>
             ))}
@@ -270,12 +305,14 @@ export default function EsperCollection({ mode = 'collection' }) {
                 <button
                   type="button"
                   className={`collection__tile${has ? ' is-got' : ' is-missing'}${want ? ' is-wanted' : ''}${c.upcoming ? ' is-soon' : ''}`}
-                  aria-pressed={mark === 'wanted' ? want : has}
+                  aria-pressed={mark === 'wanted' ? want : mark === 'awaken' ? awakenFor === c.id : has}
                   onClick={() => toggle(c.id)}
                   title={
                     mark === 'wanted'
                       ? `${c.name}: ${want ? 'wanted (tap to undo)' : 'tap to mark as wanted'}`
-                      : has
+                      : mark === 'awaken'
+                        ? `${c.name}: set Awakenings`
+                        : has
                         ? `${c.name}: recruited (tap to undo)`
                         : `${c.name}: tap once recruited`
                   }
@@ -286,6 +323,7 @@ export default function EsperCollection({ mode = 'collection' }) {
                       ✓
                     </span>
                   )}
+                  {has && <span className="awaken-badge">A{awakenLevel(c.id)}</span>}
                   {want && (
                     <span className="collection__want" aria-label="Wanted">
                       ♥
