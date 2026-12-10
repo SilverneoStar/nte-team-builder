@@ -52,8 +52,8 @@ const UPDATED = {
   'zero-female': 2,
   elyms: 2,
   exe: 2,
-  nitsa: 4, // official portrait art (Dec 10, 2026)
-  ellie: 3, // official portrait art (Dec 10, 2026)
+  nitsa: 5, // official portrait art (Dec 10, 2026)
+  ellie: 4, // official portrait art (Dec 10, 2026)
 };
 /** File name and version of a character's portrait, e.g. "shinku.webp?v=2". */
 export const portraitPath = (id) => {
@@ -66,9 +66,9 @@ export const portraitPath = (id) => {
 // square portrait (the Tall team image) centre on this, so faces aren't cut.
 const FACE_Y = {
   adler: 0.47, akane: 0.42, aurelia: 0.47, baicang: 0.43, blackbird: 0.5, chaos: 0.47, chiz: 0.47,
-  daffodill: 0.43, edgar: 0.52, ellie: 0.36, elyms: 0.64, exe: 0.6, fadia: 0.55, haniel: 0.5,
+  daffodill: 0.43, edgar: 0.52, ellie: 0.38, elyms: 0.64, exe: 0.6, fadia: 0.55, haniel: 0.5,
   hathor: 0.47, hotori: 0.46, iroi: 0.52, jiuyuan: 0.46, lacrimosa: 0.46, linko: 0.5, mint: 0.54,
-  nanally: 0.56, nitsa: 0.42, sakiri: 0.55, shinku: 0.5, skia: 0.55, zankou: 0.45,
+  nanally: 0.56, nitsa: 0.44, sakiri: 0.55, shinku: 0.5, skia: 0.55, zankou: 0.45,
   'zero-female': 0.52, 'zero-male': 0.5, zero: 0.52,
 };
 /** Face centre (0–1 of the image height) of a character's current portrait. */
