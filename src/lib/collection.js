@@ -346,26 +346,33 @@ export function pullValue(e, owned = null) {
 export function copyValue(e) {
   const build = loadMyBuilds()[e.character.id];
   const d = Math.min(6, build?.dupes ?? build?.awakenings?.length ?? 0);
-  // Seven copies is A6, the most there is: nothing more to pull for.
-  if (d >= 6)
+  // Signature Arc tier (T1 to T5 by copies), T0 with another Arc.
+  const sig = ARCS.find((a) => a.signature === e.character.id);
+  const t = sig && build?.arc === sig.id ? Math.max(1, Math.min(5, (build.arcDupes ?? 0) + 1)) : 0;
+  const tag = `A${d}T${t}`;
+  // A6T5 is the most there is: every Awakening and the signature Arc at T5.
+  if (d >= 6 && (!sig || t >= 5))
     return {
       value: null,
       verdict: 'owned',
       tier: null,
-      label: 'Maxed out (A6)',
-      classicLabel: 'Maxed out (A6)',
-      summary: 'You have A6: every Awakening is on, so there’s nothing more to pull for here.',
-      why: ['Every Awakening is on. Seven copies is the most an Esper can have.'],
+      label: `Maxed out (${sig ? 'A6T5' : 'A6'})`,
+      classicLabel: `Maxed out (${sig ? 'A6T5' : 'A6'})`,
+      summary: `You have ${sig ? 'A6T5' : 'A6'}: every Awakening${sig ? ' and Arc copy' : ''} is on, so there’s nothing more to pull for here.`,
+      why: [`Every Awakening${sig ? ' and Arc copy' : ''} is on. That’s the most an Esper can have.`],
       parts: [],
       copy: true,
     };
+  // Every Awakening is on: only their Arc's tiers are left, on the Arc banner.
+  const arcNext = d >= 6;
+  const target = arcNext ? `T${t + 1}` : `A${d + 1}`;
   const meta = e.strength.meta ?? 0.5;
   const vers = e.strength.versatility;
   const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
   const lead = e.character.tags?.includes('Main DPS');
   const factor = (label, max, n) => ({ label, max, points: Math.round(max * n) });
   const parts = [
-    factor(`What copy ${d + 2} adds (typical)`, 40, NEXT_COPY[d + 1]),
+    arcNext ? factor(`What ${target} adds (typical)`, 40, 0.15) : factor(`What copy ${d + 2} adds (typical)`, 40, NEXT_COPY[d + 1]),
     factor('Guides’ team rankings (meta)', 20, meta),
     factor('Versatility', 15, vers),
     factor(lead ? 'Role: leads a team' : 'Role: supports a team', 15, lead ? 0.8 : 0.5),
@@ -377,17 +384,22 @@ export function copyValue(e) {
     value,
     verdict,
     tier: tierOf(value),
-    label: tierOf(value).id === 'save' ? 'Save for another' : `${tierOf(value).label} for A${d + 1}`,
-    classicLabel: verdict === 'pull' ? `Pull for A${d + 1}` : verdict === 'maybe' ? `A${d + 1}: your call` : 'Save for another',
+    target,
+    label: tierOf(value).id === 'save' ? 'Save for another' : `${tierOf(value).label} for ${target}`,
+    classicLabel: verdict === 'pull' ? `Pull for ${target}` : verdict === 'maybe' ? `${target}: your call` : 'Save for another',
     summary:
       verdict === 'skip'
-        ? `You have ${d ? `A${d}` : 'one copy'}: better to save for another Esper.`
-        : `You have ${d ? `A${d}` : 'one copy'}: A${d + 1} is the next step.`,
+        ? `You have ${tag}: better to save for another Esper.`
+        : `You have ${tag}: ${target} is the next step.`,
     why: [
       `You have ${d ? `${d} Awakening${d > 1 ? 's' : ''}` : 'one copy'}${build ? '' : ' (set your Awakenings in My build for a better read)'}.`,
-      d + 1 === 6
-        ? 'A sixth copy completes them (R6), often a big step.'
-        : 'Each copy unlocks an Awakening of your choice; the first ones usually add the most.',
+      arcNext
+        ? t
+          ? `Every Awakening is on. More copies of ${sig.name} raise its tier, up to T5, from the Arc banner.`
+          : `Every Awakening is on. Their Arc (${sig.name}) is the one thing left, from the Arc banner.`
+        : d + 1 === 6
+          ? 'A sixth Awakening completes them (A6), often a big step.'
+          : 'Each copy unlocks an Awakening of your choice. The first ones usually add the most.',
     ],
     parts,
     copy: true,

@@ -626,9 +626,9 @@ export const GLOSSARY = [
   },
   {
     term: 'Arc copies',
-    also: 'M1 to M5',
+    also: 'T1 to T5',
     category: 'Gear',
-    text: 'Extra copies of the same Arc strengthen its passive. M1 is a single copy; M5 is the maximum, with four duplicates.',
+    text: 'Extra copies of the same Arc strengthen its passive. T1 is a single copy and T5 the maximum, with four duplicates. A maxed Esper with their signature Arc is A6T5.',
   },
   {
     term: 'Set bonus',

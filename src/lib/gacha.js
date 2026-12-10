@@ -101,7 +101,7 @@ const at = (cdf, n) => (n < 0 ? 0 : n >= cdf.length - 1 ? 1 : cdf[Math.floor(n)]
 
 /**
  * A goal of `espers` copies (A0 = 1) and `arcs` copies of the signature Arc
- * (M1 = 1), from the given pity. Dice only go on the board and Tri-Keys only
+ * (T1 = 1), from the given pity. Dice only go on the board and Tri-Keys only
  * on Arcs; Annulith fills either, the board first. { chance({annulith, dice,
  * keys}), cdf, worst, at(q), mean } — cdf and at() count searches of either kind.
  */
@@ -139,7 +139,7 @@ export function plan({ espers = 0, arcs = 0, pity = 0, arcPityS = 0, arcPityF = 
 export const searchesFrom = ({ annulith = 0, dice = 0, keys = 0 }) =>
   Math.floor((Number(annulith) || 0) / ANNULITH_PER) + (Number(dice) || 0) + (Number(keys) || 0);
 
-export const goalName = (e, a) => `${e ? `A${e - 1}` : ''}${a ? `M${a}` : ''}` || 'nothing';
+export const goalName = (e, a) => `${e ? `A${e - 1}` : ''}${a ? `T${a}` : ''}` || 'nothing';
 
 /** One roll on a limited board. state { pity, aPity } → { rank: 'S' | 'A' | 'B', state }. */
 export function rollOnce(state, rng = Math.random) {

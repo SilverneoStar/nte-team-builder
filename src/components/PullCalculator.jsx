@@ -477,7 +477,7 @@ function ArcPulls({ arc }) {
   );
 }
 
-// Pull calculator (Tools): the chance of a goal like A0M1 with the Annulith,
+// Pull calculator (Tools): the chance of a goal like A0T1 with the Annulith,
 // dice and Tri-Keys you have, from your pity, plus a board and Arc simulator.
 export default function PullCalculator() {
   const [s, setS] = useState(load);
@@ -513,7 +513,7 @@ export default function PullCalculator() {
     <section className="tool pc">
       <h3 className="pc__h">Pull calculator</h3>
       <p className="muted small">
-        Your chance of a goal like A0M1 with what you have, from your pity. Esper boards and Arc banners are separate, each
+        Your chance of a goal like A0T1 with what you have, from your pity. Esper boards and Arc banners are separate, each
         with its own pity. Kept in this browser.
       </p>
 
@@ -585,7 +585,7 @@ export default function PullCalculator() {
               <option value={0}>No Arc</option>
               {[1, 2, 3, 4, 5].map((n) => (
                 <option key={n} value={n}>
-                  M{n}
+                  T{n}
                 </option>
               ))}
             </select>
