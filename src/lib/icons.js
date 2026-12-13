@@ -51,7 +51,6 @@ const MATERIAL_ICONS = new Set([
   'a-handwritten-letter',
   'character-pixels',
   'tri-key',
-  'new-1-6-boss-drop-mask-name-tba',
   'smoldering-branches',
   'lost-piece',
   'warp-piece',

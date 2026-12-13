@@ -34,8 +34,6 @@ export const BOSS_DROPS = {
   'nest-guard-fragment': { name: 'Nest Guard Fragment', source: 'Nestbound Bird' },
   'colorful-ticket-stub': { name: 'Colorful Ticket Stub', source: 'Swallowtail' },
   'tear-of-the-sea': { name: 'Tear of the Sea', source: 'Sea Prisoner' },
-  // Shown in the 1.6 preview stream (Dec 9, 2026) for Nitsa; name and boss not given yet.
-  'new-1-6-boss-mask': { name: 'New 1.6 boss drop (mask, name TBA)', source: 'a boss new in 1.6' },
 };
 
 // [family, boss drop] per character.
@@ -63,7 +61,7 @@ export const CHARACTER_MATERIALS = {
   linko: ['whispers', 'water-moon-pick'],
   mint: ['silhouette', 'page-from-delusions-shore'],
   // Nitsa: the 1.6 preview stream's materials card (Dec 9, 2026).
-  nitsa: ['delusions', 'new-1-6-boss-mask'],
+  nitsa: ['delusions', 'nest-guard-fragment'],
   nanally: ['silhouette', 'page-from-delusions-shore'],
   sakiri: ['numeral', 'charging-knight-spark-plug'],
   shinku: ['whispers', 'charging-knight-spark-plug'],
