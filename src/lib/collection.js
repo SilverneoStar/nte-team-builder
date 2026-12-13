@@ -174,6 +174,33 @@ export function bestSynergyWith(id, owned) {
   return best;
 }
 
+// ---- Coverage: what backs up your Main DPS Espers ----
+// Squads are four: usually a Main DPS, a sub-DPS (Burst DPS), a Buff Esper and
+// a Survival Esper. Every one but the Main DPS is there to back them up.
+const isStrongEsper = (m) => {
+  const st = strengthOf(m);
+  return (st.meta ?? 0) >= 0.5 || (st.versatility ?? 0) >= 0.6;
+};
+const backupKind = (c) =>
+  c.tags?.includes('Main DPS') ? null : c.roles?.[0] === 'Survival' ? 'Survival' : c.roles?.[0] === 'Buff' ? 'Buff' : 'sub-DPS';
+
+/**
+ * For a sub-DPS, Buff or Survival Esper: which of your S-rank Main DPS Espers
+ * they share a recommended team with, and how well that job is covered already.
+ */
+export function backupCoverage(id, owned) {
+  const c = CHARACTER_BY_ID[id];
+  const kind = c && backupKind(c);
+  if (!kind || !owned?.size) return null;
+  const mine = [...owned].map((x) => CHARACTER_BY_ID[x]).filter(Boolean);
+  const carries = mine
+    .filter((m) => m.rarity === 'S' && m.tags?.includes('Main DPS'))
+    .sort((x, y) => isStrongEsper(y) - isStrongEsper(x));
+  const joins = carries.filter((m) => PRESETS.some((p) => p.members.includes(id) && p.members.includes(m.id)));
+  const same = mine.filter((m) => m.id !== id && backupKind(m) === kind);
+  return { kind, carries, joins, same, strongSame: same.filter((m) => m.rarity === 'S' && isStrongEsper(m)) };
+}
+
 // How a pull value reads (Worth pulling): five steps, each with its own colour.
 export const TIERS = [
   { id: 'top', min: 85, label: 'Highly recommended' },
@@ -188,7 +215,8 @@ export const tierOf = (value) => TIERS.find((t) => value >= t.min);
  * How much a banner is worth pulling on for you (as on the ZZZ builder):
  * { value 0–100, verdict, why } for an Esper on a banner now or announced,
  * else null. Weighs how well they fit your Espers, their Synergy with them, how high the guides rank
- * their teams (meta), how many teams they fit (versatility) and how rare their
+ * their teams (meta), how many teams they fit (versatility), how well a
+ * sub-DPS, Buff or Survival Esper backs up your Main DPS Espers, and how rare their
  * banners are. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
  */
 export function pullValue(e, owned = null) {
@@ -302,6 +330,28 @@ export function pullValue(e, owned = null) {
     parts.push({ label: `Fills a role you lack (${role})`, bonus: 8 });
     why.push(`Fills a role you don’t have yet (${role}).`);
   }
+  // Sub-DPS, Buff and Survival: worth more when they back up the Main DPS Espers you have.
+  const cov = blank ? null : backupCoverage(e.character.id, owned);
+  let lacking = null;
+  if (cov?.carries.length) {
+    if (cov.joins.length) {
+      const b = Math.min(8, cov.joins.length * 4);
+      value += b;
+      parts.push({ label: `Backs up ${cov.joins.length} of your Main DPS Espers`, bonus: b });
+      why.push(`In recommended teams with your ${cov.joins.slice(0, 3).map(shortName).join(', ')}.`);
+    } else {
+      value -= 6;
+      parts.push({ label: 'Not in your Main DPS Espers’ teams', bonus: -6 });
+      why.push(`Not in a recommended team with any of your S-rank Main DPS Espers (${cov.carries.slice(0, 3).map(shortName).join(', ')}).`);
+    }
+    // Your Espers for that job are A-rank or rate lower (say Edgar as your only healer).
+    if (!roleGap && cov.same.length && !cov.strongSame.length && cov.joins.length) {
+      lacking = `a strong ${cov.kind} Esper you lack`;
+      value += 6;
+      parts.push({ label: `Strong ${cov.kind} Esper you lack`, bonus: 6 });
+      why.push(`Your ${cov.kind} Espers (${cov.same.slice(0, 3).map(shortName).join(', ')}) are A-rank or rate lower in the guides.`);
+    }
+  }
   if (sameRole.length <= 4) {
     value += 4;
     parts.push({ label: `Rare role (${sameRole.length} ${role} Espers)`, bonus: 4 });
@@ -327,6 +377,8 @@ export function pullValue(e, owned = null) {
   const highlights = [
     roleGap && `your first ${role}`,
     why.some((w) => w.startsWith('Gives you a')) && `${/^[AEIOU]/i.test(elName(e.character.element)) ? 'an' : 'a'} ${elName(e.character.element)} damage dealer you lack`,
+    lacking,
+    cov?.carries.length && !cov.joins.length && 'not in your Main DPS Espers’ teams',
     an?.needsLimited && 'needs their limited Arc',
   ].filter(Boolean);
   const teamBit = e.teams.length
