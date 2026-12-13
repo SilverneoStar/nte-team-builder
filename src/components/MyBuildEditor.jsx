@@ -315,9 +315,9 @@ export default function MyBuildEditor({ character: c, activeTeam, onShare }) {
       </ol>
 
       <div className="mybuild__actions">
-        <button type="button" className="btn btn--primary" onClick={() => onShare(build)}>
+        <button type="button" className="btn" onClick={() => onShare(build)}>
           <ExportIcon />
-          Share my build image
+          Export my build
         </button>
       </div>
     </section>

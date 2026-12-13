@@ -22,6 +22,8 @@ export const CHARACTER_CARDS = {
   farming: { id: 'farming', label: 'Farming', title: 'Farming list image', suffix: 'nte-farming-list', formats: true },
   guide: { id: 'guide', label: 'Guide', title: 'Build guide image', suffix: 'nte-build-guide', post: true },
   teams: { id: 'teams', label: 'Teams', title: 'Character teams image', suffix: 'nte-teams', post: true },
+  // Offered once the reader has saved their own build.
+  mine: { id: 'mine', label: 'My build', title: 'My build image', suffix: 'my-nte-build', formats: true },
 };
 
 /** Shapes for cards that come wide by default: as is, or an Instagram portrait post. */

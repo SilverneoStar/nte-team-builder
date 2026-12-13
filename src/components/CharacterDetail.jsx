@@ -29,7 +29,7 @@ import ExportDialog from './ExportDialog.jsx';
 import { CHARACTER_CARDS } from '../lib/exportSettings.js';
 import { CHARACTER_CONSOLE } from '../data/console.js';
 import { bestBuild } from '../data/bestBuild.js';
-import MyBuildEditor, { myBuildCurrent } from './MyBuildEditor.jsx';
+import MyBuildEditor, { myBuildCurrent, myBuildFor } from './MyBuildEditor.jsx';
 import { farmList } from '../data/farmList.js';
 import StatText from './StatText.jsx';
 import SwipeTabs from './SwipeTabs.jsx';
@@ -68,6 +68,8 @@ export default function CharacterDetail({
     farmList(c.id) && CHARACTER_CARDS.farming,
     CHARACTER_CONSOLE[c.id] && CHARACTER_CARDS.guide,
     presets.length > 0 && CHARACTER_CARDS.teams,
+    // Only once the reader has saved a build of their own, as on the ZZZ builder.
+    (sharing?.mine || myBuildFor(c.id)) && CHARACTER_CARDS.mine,
   ].filter(Boolean);
 
   // Page sections, one per tab.
@@ -187,7 +189,9 @@ export default function CharacterDetail({
       ) : AWAKENINGS[c.id] ? (
         <>
           {isBeta(c.id, 'awakenings') && (
-            <p className="muted small">From closed-beta text; values shown as X aren’t out yet and may change at release.</p>
+            <p className="muted small">
+              From closed-beta text; values shown as X aren’t out yet and may change at release.
+            </p>
           )}
           {AWAKENING_ORDER[c.id] && (
             <div className="awaken-order" data-el={c.element}>
@@ -287,7 +291,11 @@ export default function CharacterDetail({
     </>
   );
   const myBuild = CHARACTER_CONSOLE[c.id] ? (
-    <MyBuildEditor character={c} activeTeam={activeTeam} onShare={(b) => setSharing({ mine: b })} />
+    <MyBuildEditor
+      character={c}
+      activeTeam={activeTeam}
+      onShare={(b) => setSharing({ card: true, type: 'mine', mine: b })}
+    />
   ) : null;
 
   return (
@@ -328,16 +336,16 @@ export default function CharacterDetail({
             ×
           </button>
         </div>
-      {c.tags?.length > 0 && (
-        <ul className="tags detail__tags">
-          {c.tags.map((t) => (
-            <li key={t} data-kind={tagKind(t)}>
-              <TagIcon tag={t} size={16} />
-              {t}
-            </li>
-          ))}
-        </ul>
-      )}
+        {c.tags?.length > 0 && (
+          <ul className="tags detail__tags">
+            {c.tags.map((t) => (
+              <li key={t} data-kind={tagKind(t)}>
+                <TagIcon tag={t} size={16} />
+                {t}
+              </li>
+            ))}
+          </ul>
+        )}
       </header>
 
       {upcomingNote}
@@ -353,7 +361,12 @@ export default function CharacterDetail({
                 ? 'Datamined kit crumbs for this Esper are hidden. Official info from streams and PVs still shows.'
                 : 'Beta information for this Esper (closed-beta kit details) is hidden. Official info from streams and PVs still shows.'}
           </p>
-          <button type="button" className="btn btn--quiet btn--small" onClick={() => setShowBeta(!showBeta)} aria-pressed={showBeta}>
+          <button
+            type="button"
+            className="btn btn--quiet btn--small"
+            onClick={() => setShowBeta(!showBeta)}
+            aria-pressed={showBeta}
+          >
             {showBeta ? 'Hide beta info' : 'Show beta info'}
           </button>
         </div>
@@ -390,8 +403,17 @@ export default function CharacterDetail({
           name={c.name}
           types={cardTypes}
           typeKey="nte-character-card-type"
+          initialType={sharing.type ?? null}
           onClose={() => setSharing(false)}
           render={async (opts) => {
+            if (opts.type === 'mine') {
+              const mine = myBuildCurrent(sharing.mine ?? myBuildFor(c.id));
+              const { characterBuild, renderBuildCard } = await import('../lib/buildCard.js');
+              return renderBuildCard(
+                characterBuild(c, { current: mine, source: 'My build', recStats: mine.cartStats }),
+                opts,
+              );
+            }
             // Card drawing code loads only when a card is exported.
             if (opts.type === 'guide') return (await import('../lib/guideCard.js')).renderGuideCard(c, opts);
             if (opts.type === 'teams') return (await import('../lib/characterCard.js')).renderCharacterCard(c, opts);
@@ -404,23 +426,6 @@ export default function CharacterDetail({
                 source: c.upcoming ? 'Early build · pre-release' : 'Recommended build',
                 recStats: best?.cartStats,
               }),
-              opts,
-            );
-          }}
-        />
-      )}
-      {sharing?.mine && (
-        <ExportDialog
-          title="My build image"
-          name={c.name}
-          suffix="my-nte-build"
-          formats
-          onClose={() => setSharing(false)}
-          render={async (opts) => {
-            const mine = myBuildCurrent(sharing.mine);
-            const { characterBuild, renderBuildCard } = await import('../lib/buildCard.js');
-            return renderBuildCard(
-              characterBuild(c, { current: mine, source: 'My build', recStats: mine.cartStats }),
               opts,
             );
           }}
