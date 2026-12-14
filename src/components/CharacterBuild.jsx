@@ -192,7 +192,11 @@ export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
         <>
           <h4 className="micro-title">Console</h4>
           <p className="small">
-            <StatText>{`${info.spec.stat} +${info.spec.value}% per Type ${ROMAN[info.spec.type]} module.`}</StatText>{' '}
+            {info.spec ? (
+              <StatText>{`${info.spec.stat} +${info.spec.value}% per Type ${ROMAN[info.spec.type]} module.`}</StatText>
+            ) : (
+              'Module bonus not published yet.'
+            )}{' '}
             <span className="muted">
               Suggested layout: {CARTRIDGE_BY_ID[best.cartridge]?.name} ×4 with{' '}
               {[...shapes]

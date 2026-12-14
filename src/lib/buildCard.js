@@ -863,11 +863,13 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   ctx.font = `600 ${specPx}px ${BODY}`;
   const specRoom = RW - 98 - (ig ? 24 : 380);
   // The short form when the full sentence won't fit beside the QR code.
-  const spec = info
+  const spec = info?.spec
     ? ig || ctx.measureText(specText(info.spec)).width > specRoom
       ? specShort(info.spec)
       : specText(info.spec)
-    : 'Console data not published yet.';
+    : info
+      ? 'Module bonus not published yet.'
+      : 'Console data not published yet.';
   fillStatText(ctx, spec, RX + 98, HY + 67, {
     font: `600 ${specPx}px ${BODY}`,
     numFont: `700 ${specPx}px ${BODY}`,

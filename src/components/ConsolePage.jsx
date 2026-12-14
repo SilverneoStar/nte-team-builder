@@ -468,6 +468,9 @@ export default function ConsolePage({ characterId, activeTeam, onEquip }) {
             </p>
           </section>
 
+          {!spec && (
+            <p className="muted small">{character.name}’s module bonus isn’t published yet.</p>
+          )}
           {spec && (
             <section aria-labelledby="console-spec">
               <h3 id="console-spec" className="mini-title">

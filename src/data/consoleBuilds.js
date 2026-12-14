@@ -105,7 +105,7 @@ const decodeLayout = (str) =>
 export function suggestedBuild(characterId, cartridgeId) {
   const c = CHARACTER_BY_ID[characterId];
   const info = CHARACTER_CONSOLE[characterId];
-  if (!c || !info) return null;
+  if (!c || !info?.spec) return null;
   const cartridge = cartridgeId || cartridgesFor(c)[0];
   const layout = CHARACTER_LAYOUTS[`${characterId}:${cartridge}`] ?? LAYOUTS[`${info.layout}:${info.spec.type}:${cartridge}`];
   if (!layout) return null;

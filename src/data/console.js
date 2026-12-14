@@ -66,7 +66,7 @@ export const SET_SHAPES = {
 };
 
 // [layout, module Type that triggers the bonus, stat, % per module]
-const c = (layout, type, stat, value) => ({ layout, spec: { type, stat, value } });
+const c = (layout, type, stat, value) => ({ layout, spec: type ? { type, stat, value } : null });
 export const CHARACTER_CONSOLE = {
   adler: c('B', 3, 'DEF', 12),
   akane: c('A', 3, 'ATK', 10),
@@ -94,6 +94,9 @@ export const CHARACTER_CONSOLE = {
   lacrimosa: c('A', 3, 'Chaos DMG', 10),
   linko: c('D', 3, 'CRIT Rate', 8),
   mint: c('D', 3, 'CRIT Rate', 7.5),
+  // Nitsa: grid from a closed-beta Console screen (project owner, Dec 14, 2026);
+  // her module bonus isn't out yet, so `spec` is null until it is.
+  nitsa: c('D'),
   nanally: c('A', 2, 'CRIT Rate', 6),
   sakiri: c('B', 3, 'Incantation DMG', 9),
   shinku: c('A', 3, 'CRIT DMG', 16),
@@ -138,7 +141,7 @@ export function setProgress(cartridgeId, pieces) {
 /** The character's per-module bonus for this console. */
 export function specBonus(characterId, pieces) {
   const info = CHARACTER_CONSOLE[characterId];
-  if (!info) return null;
+  if (!info?.spec) return null;
   const n = pieces.filter((p) => SHAPES[p.shape].type === info.spec.type).length;
   return { ...info.spec, count: n, total: Math.round(n * info.spec.value * 100) / 100 };
 }
