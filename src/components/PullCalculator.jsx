@@ -16,13 +16,14 @@ const of = (b) => [...(b.characters ?? []), ...(b.reruns ?? [])];
 const NOW = BANNERS.filter((b) => b.start <= today && today <= b.end).flatMap(of).filter((id) => CHARACTER_BY_ID[id]);
 const LIMITED = [...new Set(BANNERS.slice().reverse().flatMap(of))].filter((id) => CHARACTER_BY_ID[id]);
 const signatureArc = (id) => ARCS.find((a) => a.signature === id) ?? null;
-const A_ARCS = ARCS.filter((a) => a.rarity === 'A' && !a.upcoming);
-const B_ARCS = ARCS.filter((a) => a.rarity === 'B' && !a.upcoming);
 // The off-featured S-rank Arcs on a limited Arc banner: the standard ones the
 // Arc Research Program lists. Battle Pass (Fluff), paid and other limited
 // Arcs never come from it.
 const ON_ARC_BANNERS = (a) => (ARC_SOURCES[a.id] ?? []).some((x) => x.startsWith('Arc banners'));
 const S_ARCS = ARCS.filter((a) => a.rarity === 'S' && !a.upcoming && ON_ARC_BANNERS(a));
+// A and B-class Arcs from a banner pull; event, commission and shop Arcs never drop.
+const A_ARCS = ARCS.filter((a) => a.rarity === 'A' && !a.upcoming && ON_ARC_BANNERS(a));
+const B_ARCS = ARCS.filter((a) => a.rarity === 'B' && !a.upcoming && ON_ARC_BANNERS(a));
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 const DEFAULTS = { esper: NOW[0] ?? LIMITED[0], annulith: 0, dice: 0, keys: 0, espers: 1, arcs: 1, pity: 0, arcPityS: 0, arcPityF: 0 };
@@ -276,6 +277,40 @@ function PullResults({ items, onClose }) {
   );
 }
 
+// Every S-rank so far, folded away until you open it.
+function SRankLog({ log, unit }) {
+  if (!log.length) return null;
+  return (
+    <details className="pc-slog">
+      <summary>
+        S-rank pulls <span className="pc-slog__n">{log.length}</span>
+      </summary>
+      <ol>
+        {log.map((x, k) => (
+          <li key={k} className={x.lost ? 'is-lose' : 'is-win'}>
+            <span className="pc-slog__art">
+              {x.esper ? (
+                <img src={`${BASE}characters/${portraitPath(x.esper.id)}`} alt="" />
+              ) : x.arc ? (
+                <ArcPlayer arc={x.arc} />
+              ) : (
+                <span className="pc-slog__glyph">{x.glyph}</span>
+              )}
+            </span>
+            <span>
+              <b>{x.name}</b>
+              <small className="muted">
+                {unit} {x.at}
+                {x.note ? ` · ${x.note}` : ''}
+              </small>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
 function Board({ esper }) {
   // Each A-class Esper space shows one of the board's Journey Together Espers.
   const aAt = (pos) => {
@@ -283,7 +318,7 @@ function Board({ esper }) {
     const n = keys.indexOf(`${pos.side ?? 'm'}${pos.i}`);
     return CHARACTER_BY_ID[JOURNEY_A[(n < 0 ? 0 : n) % JOURNEY_A.length]];
   };
-  const fresh = { pos: { i: 0 }, state: { pity: 0, gift: 0 }, die: 0, got: null, rolls: 0, s: 0, warp: 0, lost: 0, dice: 0 };
+  const fresh = { pos: { i: 0 }, state: { pity: 0, gift: 0 }, die: 0, got: null, rolls: 0, s: 0, warp: 0, lost: 0, dice: 0, log: [] };
   const [b, setB] = useState(fresh);
   const late = b.state.pity >= BOARD.softFrom;
   const [ten, setTen] = useState(null);
@@ -344,9 +379,11 @@ function Board({ esper }) {
               })();
         batch.push({ ...gift, tile: 'gift' });
       }
+      // S-rank prizes for the folded list: the Esper and the cosmetics (not dice).
+      const log = got.rank === 'S' && !got.item ? [...cur.log, { ...boardCard(got, esper), name: got.esper ? esper.name : got.text, at: cur.rolls + 1, note: got.esper ? `pity ${cur.state.pity + 1}` : 'cosmetic' }] : cur.log;
       cur = {
         pos, state: r.state, die, got: { ...got, tile }, rolls: cur.rolls + 1, s: cur.s + (r.s ? 1 : 0),
-        warp: cur.warp + warp, lost: cur.lost + lost, dice: cur.dice + dice,
+        warp: cur.warp + warp, lost: cur.lost + lost, dice: cur.dice + dice, log,
       };
     }
     setB(cur);
@@ -419,6 +456,7 @@ function Board({ esper }) {
         </div>
       </div>
       {ten && <PullResults items={ten.map((g) => boardCard(g, esper))} onClose={() => setTen(null)} />}
+      <SRankLog log={b.log} unit="Roll" />
       <ul className="pc__legend small">
         {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'dice1', 'glider', 'fair', 'journey'].map((t) => (
           <li key={t}>
@@ -439,20 +477,23 @@ function Board({ esper }) {
 }
 
 function ArcPulls({ arc }) {
-  const fresh = { state: { s: 0, f: 0, aPity: 0 }, tiles: [], total: 0, got: 0 };
+  const fresh = { state: { s: 0, f: 0, aPity: 0 }, tiles: [], total: 0, got: 0, log: [] };
   const [p, setP] = useState(fresh);
   const ten = () => {
     let st = p.state;
     const tiles = [];
     let got = 0;
+    const log = [];
     for (let i = 0; i < 10; i++) {
+      const since = st.s + 1;
       const r = arcOnce(st);
       st = r.state;
       const a = r.rank === 'S' ? (r.featured && arc ? arc : pick(S_ARCS.filter((x) => x.id !== arc?.id))) : r.rank === 'A' ? pick(A_ARCS) : pick(B_ARCS);
       if (r.rank === 'S' && r.featured) got += 1;
+      if (r.rank === 'S') log.push({ arc: a, name: a?.name, at: p.total + i + 1, lost: !r.featured, note: `${since} since the last S-rank · ${r.featured ? 'featured' : 'lost the 75/25'}` });
       tiles.push({ ...r, arc: a });
     }
-    setP({ state: st, tiles, total: p.total + 10, got: p.got + got });
+    setP({ state: st, tiles, total: p.total + 10, got: p.got + got, log: [...p.log, ...log] });
   };
   return (
     <div className="pc__play">
@@ -470,6 +511,7 @@ function ArcPulls({ arc }) {
           items={p.tiles.map((t) => ({ rank: t.rank, arc: t.arc, name: t.arc?.name, tag: t.rank === 'S' ? (t.featured ? 'Featured' : 'Lost 75/25') : null }))}
         />
       )}
+      <SRankLog log={p.log} unit="Pull" />
       <p className="small muted">
         {p.total} pulls · {p.got} × {arc?.name ?? 'featured Arc'} · {p.state.s} since an S-rank Arc, {p.state.f} since the featured one. Other S-rank Arcs come from the standard Arc banner pool (no Battle Pass, paid or other limited Arcs).
       </p>
