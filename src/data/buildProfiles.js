@@ -59,7 +59,7 @@ export const BUILD_PROFILES = {
   },
   ellie: {
     instantCycle: true,
-    note: 'Beta: a support in the mould of Sakiri, Iroi and Blackbird: she buffs (Showstopper), heals (Intermezzo) and gives a free Esper Cycle (Scene Change), so Cycle Intensity matters little. Build her like them, on CRIT and ATK rather than HP, with Speedy Hedgehog for team ATK after each Ultimate and Charge Efficiency for more of them (Crimson: Twin Butterflies is the Sakiri-style option). Build Applause first (Intermezzo, Esper Cycles, hits on Spotlight Targets) before casting her Ultimate.',
+    note: 'Beta: a support in the mould of Sakiri, Iroi and Blackbird: she buffs (Showstopper), heals (Intermezzo) and gives a free Esper Cycle (Scene Change), so Cycle Intensity matters little. Build her like them, on CRIT and ATK rather than HP, with Speedy Hedgehog for team ATK after each Ultimate and Charge Efficiency for more of them (Crimson: Twin Butterflies is the Sakiri-style option). She opens each battle with full Applause (120), so her first Ultimate is ready at top tier; after that, rebuild it with Intermezzo, Esper Cycles and hits on Spotlight Targets. Her Scene Change gives the team Summon DMG +25%, which suits Exe’s Digital Echoes.',
   },
   // Exe: from his confirmed kit (Nov 2026).
   exe: {

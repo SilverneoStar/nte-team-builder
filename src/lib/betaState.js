@@ -37,7 +37,7 @@ export const subscribeBeta = (fn) => {
 export const BETA = {
   // Datamined kit crumbs (src/data/leaks.js).
   nitsa: { leaks: true },
-  ellie: { leaks: true },
+  ellie: { leaks: true, passives: true, awakenings: true },
 };
 export const BETA_ARCS = new Set([]);
 export const isBeta = (id, part) => !!BETA[id]?.[part];
