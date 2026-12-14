@@ -7,6 +7,7 @@ export default function ToolSwitch({ current }) {
     { id: 'collection', label: 'Esper collection' },
     { id: 'worth-pulling', label: 'Worth pulling' },
     { id: 'pull-calculator', label: 'Pull calculator' },
+    { id: 'pull-simulator', label: 'Pull simulator' },
   ];
   return (
     <nav className="toolswitch" aria-label="Tools">

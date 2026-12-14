@@ -556,7 +556,7 @@ export default function PullCalculator() {
       <h3 className="pc__h">Pull calculator</h3>
       <p className="muted small">
         Your chance of a goal like A0T1 with what you have, from your pity. Esper boards and Arc banners are separate, each
-        with its own pity. Kept in this browser.
+        with its own pity. Kept in this browser. To roll for fun, try the <a href="#pull-simulator">Pull simulator</a>.
       </p>
 
       <div className="pc__grid">
@@ -728,9 +728,66 @@ export default function PullCalculator() {
             ))}
           </ol>
         )}
-        <Board esper={esper} />
-        <ArcPulls arc={arc} />
       </div>
+    </section>
+  );
+}
+
+// Pull simulator (Tools): roll the limited board and pull on the Arc banner for
+// fun, with every S-rank kept in a list.
+const SIM_KEY = 'nte-team-builder:pullSimEsper';
+export function PullSimulator() {
+  const [esperId, setEsperId] = useState(() => {
+    try {
+      return localStorage.getItem(SIM_KEY) || load().esper;
+    } catch {
+      return load().esper;
+    }
+  });
+  const esper = CHARACTER_BY_ID[esperId] ?? CHARACTER_BY_ID[NOW[0] ?? LIMITED[0]];
+  const arc = signatureArc(esper.id);
+  const pickEsper = (id) => {
+    setEsperId(id);
+    try {
+      localStorage.setItem(SIM_KEY, id);
+    } catch {
+      /* not remembered */
+    }
+  };
+  return (
+    <section className="tool pc">
+      <h3 className="pc__h">Pull simulator</h3>
+      <p className="muted small">
+        Roll the limited board and pull on the Arc banner for fun, with the real odds and pity. Your chance of a goal is in
+        the <a href="#pull-calculator">Pull calculator</a>.
+      </p>
+      <div className="pc__who">
+        <Portrait character={esper} size="md" />
+        <label className="pc__field pc__field--wide">
+          <span className="sr-only">Esper</span>
+          <select value={esper.id} onChange={(e) => pickEsper(e.target.value)}>
+            {NOW.length > 0 && (
+              <optgroup label="On a board now">
+                {NOW.map((id) => (
+                  <option key={id} value={id}>
+                    {CHARACTER_BY_ID[id].name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="Other limited Espers">
+              {LIMITED.filter((id) => !NOW.includes(id)).map((id) => (
+                <option key={id} value={id}>
+                  {CHARACTER_BY_ID[id].name}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+        {arc && <span className="pc__wname">{arc.name}</span>}
+      </div>
+      <Board key={`b-${esper.id}`} esper={esper} />
+      <ArcPulls key={`a-${esper.id}`} arc={arc} />
     </section>
   );
 }
