@@ -214,13 +214,15 @@ export const AWAKENINGS = {
     ['304: Nothing Has Changed', 'Counting Electric Sheep multiplier +100%; starts battle with 100 Cycle value (once per battle, 30s cooldown).'],
     ['301: Moved Permanently', 'Remembrance DMG +25% per Optical Illusion stack spent before casting Do You Get Deja Vu.'],
   ),
-  // Ellie: closed-beta text (Dec 2026), names mapped to the stream's.
+  // Ellie: closed-beta text (Dec 2026). Beta terms mapped to the stream's:
+  // Spotlight (state) = Showstopper, Marionette Theater = String Stage,
+  // Dance of the Puppeteer = Stringed Waltz Denouement, Pulling Strings = Monologue.
   ellie: a(
     ['Prologue: Once Upon a Time', 'While Showstopper is active, its holder deals 20% more DMG.'],
     ['Act I: The Lonely Kingdom', 'Healing Bonus +36%. While Showstopper is active, the whole team heals 2% / 2.5% / 3% / 3.5% of Max HP every 2s (by the Applause tier spent), and the holder heals 1% / 1.25% / 1.5% / 1.75% more.'],
     ['Interlude: The Forgotten Tale', 'Gains 5 Applause per second while off-field.'],
     ['Act II: The Storyteller', 'String Stage’s conversion rate rises from 2/4/6/8% to 3/6/9/12%.'],
-    ['Act III: The Chorus of Blossoms', 'Stringed Waltz Denouement DMG +30%. After Intermezzo she can cast Stringed Waltz Denouement at once (once every 16s; this cast gives teammates no Ultimate charge).'],
+    ['Act III: Chorus of Blossoms', 'Stringed Waltz Denouement DMG +30%. After Intermezzo she can cast Stringed Waltz Denouement at once (once every 16s; this cast gives teammates no Ultimate charge).'],
     ['Epilogue: Happily Ever After', 'While Showstopper is active, when a Spotlight target is defeated the mark jumps to a nearby unmarked enemy and resets to 20s. A mark that jumped can’t jump again.'],
   ),
   // Exe: kit posted by CN-server players (Nov 2026), so confirmed; X = not published yet.
@@ -269,7 +271,7 @@ export const RESONANCES = {
   zankou: r(['Scarlet Feast', 'Six skills +1 level; Bloodfeast Reverie and Inferno Flamenco DMG +20%.'], ['Venom Flame', 'ATK +40% for 20s after dealing DMG; enhanced for 60s after defeating a Scorched target.']),
   akane: r(['Diatonic', 'Basic Attack, Redirect Skill and Ultimate +1 skill level; full String Energy on entering battle; Synced Resonance and Sonic Boom hit harder.'], ['Counterpoint', 'Refunds 10 String Energy after each Synced Resonance; Crit DMG +64% for 25s after it.']),
   elyms: r(['For Auld Lang Syne, My Dear', 'Basic Attack, Redirect Skill and Ultimate +1 skill level. At Weak Connection, I’m Here or Intermittent Existence raises Connection straight to Strong, triggering both the Weak → Medium and Medium → Strong effects; Goodbye to You can be cast immediately when Connection reaches Strong.'], ['Until Next Time, New Friend', 'All team members’ DMG ignores 12% of the target’s All RES while Elyms is alive and on the team. When the final hit of Goodbye to You lands after consuming Optical Illusion, it deals 1 extra hit of Cosmos DMG: 228.6% per Optical Illusion stack consumed (at the current Counting Electric Sheep level).']),
-  ellie: r(['We Are the Stuff Dreams Are Made Of', 'Monologue, Intermezzo and Stringed Waltz Denouement +1 skill level. String Stage’s DMG cap rises to 10,000% of Base ATK, and it records every DMG type except settlement DMG (its own String DMG still doesn’t count). Healing Bonus +300% for 20s on entering battle (10-minute cooldown).'], ['The Whole World Is a Stage', 'The final hits of Intermezzo and Stringed Waltz Denouement get Crit DMG +100%. The Showstopper holder can trigger Scene Change too, and Showstopper passes to whoever you switch in, any number of times.']),
+  ellie: r(['We Are Such Stuff as Dreams Are Made On', 'Monologue, Intermezzo and Stringed Waltz Denouement +1 skill level. String Stage’s DMG cap rises to 10,000% of Base ATK, and it records every DMG type except settlement DMG (its own String DMG still doesn’t count). Healing Bonus +300% for 20s on entering battle (10-minute cooldown).'], ['All the World’s a Stage', 'The final hits of Intermezzo and Stringed Waltz Denouement get Crit DMG +100%. The Showstopper holder can trigger Scene Change too, and Showstopper passes to whoever you switch in, any number of times.']),
   // Exe: closed-beta text, values not out yet.
   exe: r(['Save an Unimaginable Future', 'Basic Attack, Redirect Skill and Ultimate +1 skill level; Charge Efficiency +X%; his Rating no longer drops until he leaves battle.'], ['Load Unprovable Treasure', 'Rating builds X% faster and unlocks Ω Rating, where define X/Y gives +50% ATK instead; in Shader Compile his Basic Attack can finish off bosses under 10% HP.']),
   zero: r(['Discern', 'Appraisal, Appraise and Engrave and Divide by Zero +1 skill level.'], ['Zero Display', 'Team ATK +10% for 20s when Zero triggers a Cosmos Esper Cycle.']),
