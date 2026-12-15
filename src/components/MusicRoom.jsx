@@ -40,12 +40,12 @@ function Cover({ id, className = '' }) {
 }
 
 /** An Arc player (the Arcs page's art) with the track's cover in its window. */
-function Disc({ id, playing, index }) {
+function Disc({ id, playing, index, type }) {
   const P = `${BASE}arc-player`;
   return (
     <div className="music-arc" aria-hidden="true">
       <span className={`arc-player${playing ? ' is-spinning' : ''}`}>
-        <img className="arc-player__disc" src={`${P}/disc-${TYPES[Math.max(0, index) % TYPES.length]}.svg`} alt="" />
+        <img className="arc-player__disc" src={`${P}/disc-${TYPES.includes(type) ? type : TYPES[Math.max(0, index) % TYPES.length]}.svg`} alt="" />
         <img className="arc-player__layer" src={`${P}/hub.svg`} alt="" />
         <img className="arc-player__layer" src={`${P}/case.svg`} alt="" />
         <span className="arc-player__art">
@@ -65,6 +65,9 @@ const PLAY = 'M8 5v14l11-7z';
 const PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
 const NEXT = 'M6 6l8.5 6L6 18zM16 6h2v12h-2z';
 const PREV = 'M18 6l-8.5 6L18 18zM6 6h2v12H6z';
+// Skip a whole album: double arrows.
+const PREV_ALBUM = 'M12 6l-8 6 8 6zM21 6l-8 6 8 6z';
+const NEXT_ALBUM = 'M12 6l8 6-8 6zM3 6l8 6-8 6z';
 const VOL_HIGH = 'M4 9v6h4l5 4V5L8 9zM16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z';
 const VOL_LOW = 'M4 9v6h4l5 4V5L8 9zM16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z';
 const MUTED = 'M4 9v6h4l5 4V5L8 9zM16 9.4 17.4 8l2.1 2.1L21.6 8 23 9.4l-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z';
@@ -108,7 +111,7 @@ function useKeepAwake(on) {
   return supported;
 }
 
-const ROOM_DEFAULTS = { order: 'new', awake: false, hide: [], hidden: [], showHidden: false, wide: false, source: 'all', kind: 'all', albums: [], moving: true, viz: 'bars', bars: 'classic', mine: [], tempo: {}, moods: {}, volume: 80, muted: false };
+const ROOM_DEFAULTS = { order: 'new', awake: false, hide: [], hidden: [], showHidden: false, wide: false, source: 'all', kind: 'all', albums: [], moving: true, viz: 'bars', bars: 'classic', disc: 'auto', mine: [], tempo: {}, moods: {}, volume: 80, muted: false };
 // Look-and-feel settings both Tea Rooms share. The two sites are on the same
 // GitHub Pages address, so they can read the same browser storage; songs,
 // hidden songs and tempos stay per site.
@@ -744,6 +747,19 @@ export default function MusicRoom() {
   const tapped = song ? room.tempo[song.id] : null;
   const bpm = tapped || song?.bpm || 100;
   const taps = useRef([]);
+  // Where each album starts in the list, for skipping a whole album.
+  const albumStarts = useMemo(
+    () => playable.reduce((out, x, i) => (i === 0 || x.list || playable[i - 1].list || playable[i - 1].album !== x.album ? [...out, i] : out), []),
+    [playable],
+  );
+  // Back: the start of the album before this one; on: the next album's first song (both wrap round).
+  const skipAlbum = (dir) => {
+    if (albumStarts.length < 2) return;
+    let k = albumStarts.length - 1;
+    while (k > 0 && albumStarts[k] > Math.max(0, yt.index)) k -= 1;
+    const n = (k + dir + albumStarts.length) % albumStarts.length;
+    yt.playAt(albumStarts[n]);
+  };
   // The reader's volume, handed to YouTube's player once it's ready and on every change.
   useEffect(() => {
     if (!yt.ready) return;
@@ -834,7 +850,7 @@ export default function MusicRoom() {
           <span>{room.wide ? 'Shrink' : 'Expand'}</span>
         </button>
         <Cortado chill={yt.playing} />
-        <Disc id={coverOf(song, yt.videoId)} playing={yt.playing} index={yt.index} />
+        <Disc id={coverOf(song, yt.videoId)} playing={yt.playing} index={yt.index} type={room.disc} />
         {/* Matcha with her two tails as their own layers, so they can sway. */}
         <span className="music__pal music__pal--matcha music-matcha">
           <img className="music-matcha__tail music-matcha__tail--up" src={`${BASE}matcha/tail-upper.webp`} alt="" />
@@ -917,6 +933,30 @@ export default function MusicRoom() {
             )}
           </p>
         )}
+        {/* The Arc's disc and the beat strip's look, right by the beat. */}
+        <p className="music__looks small">
+          <label className="music__pick" title="The disc in the Arc player">
+            <span>Disc</span>
+            <select value={TYPES.includes(room.disc) ? room.disc : 'auto'} onChange={(e) => setRoom({ disc: e.target.value })}>
+              <option value="auto">Changes each song</option>
+              {TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t[0].toUpperCase() + t.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="music__pick" title="The beat strip's look">
+            <span>Style</span>
+            <select value={room.bars} onChange={(e) => setRoom({ bars: e.target.value })}>
+              {BAR_STYLES.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </p>
         <div className="music__controls">
           <button
             type="button"
@@ -928,6 +968,16 @@ export default function MusicRoom() {
             disabled={!yt.ready}
           >
             <Icon d={SHUFFLE} />
+          </button>
+          <button
+            type="button"
+            className="music__btn music__btn--album"
+            onClick={() => skipAlbum(-1)}
+            aria-label="Previous album"
+            title="Previous album"
+            disabled={!yt.ready || albumStarts.length < 2}
+          >
+            <Icon d={PREV_ALBUM} />
           </button>
           <button type="button" className="music__btn" onClick={yt.prev} aria-label="Previous track" disabled={!yt.ready}>
             <Icon d={PREV} />
@@ -943,6 +993,16 @@ export default function MusicRoom() {
           </button>
           <button type="button" className="music__btn" onClick={yt.next} aria-label="Next track" disabled={!yt.ready}>
             <Icon d={NEXT} />
+          </button>
+          <button
+            type="button"
+            className="music__btn music__btn--album"
+            onClick={() => skipAlbum(1)}
+            aria-label="Next album"
+            title="Next album"
+            disabled={!yt.ready || albumStarts.length < 2}
+          >
+            <Icon d={NEXT_ALBUM} />
           </button>
         </div>
         <div className="music__volume">
@@ -1003,7 +1063,6 @@ export default function MusicRoom() {
                 // { id: 'wings', label: 'Wings' }, hidden for now while it's being refined.
               ]}
             />
-            <Choice label="Style" value={room.bars} onChange={(v) => setRoom({ bars: v })} options={BAR_STYLES} />
             <div className="music__choice">
               <span className="music__choice-label">Listen</span>
               <label className="music__tick">
