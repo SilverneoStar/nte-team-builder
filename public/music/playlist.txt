@@ -27,10 +27,21 @@
 [Blue Light | 2026-12-03]
 Blue Light | https://www.youtube.com/playlist?list=OLAK5uy_ncyFyvHL--3qD3cQSKtTsLVv8LU9MV-x4
 
+[Here we are again | 2026-11-11]
+Here we are again (feat. CielA) | https://youtu.be/fHhCFHeU71o
+Here we are again (Instrumental) | https://youtu.be/Myxs4F1X9gQ
+
+[Letters to me | 2026-10-21]
+Letters to me (feat. 长谷川育美) | https://youtu.be/l_ZvYmY9Ybo
+Letters to me (Instrumental) | https://youtu.be/S5cbM9UarBw
+
+[Morning Star and the Sea | 2026-10-21]
+Morning Star and the Sea (feat. 长谷川育美) | https://youtu.be/zzmrOcERn-g
+Morning Star and the Sea (Instrumental) | https://youtu.be/AfPHu-tPyW4
+
 [Covers & specials | 2026-10-14]
 God Knows... (NTE Cover Ver.) | https://youtu.be/2UqN7dDMCok
 Mayoiuta (covered by NTE) | https://youtu.be/tVOjvngUElM
-City No Pop (Closed Beta trailer) | https://youtu.be/zIHH5oVg5TM
 
 [Timetrial | 2026-09-30]
 Timetrial (feat. DUJU) | https://youtu.be/BYqZZx0lN3U
@@ -60,6 +71,12 @@ BEAST! (Instrumental) | https://youtu.be/5jO4v5nQQaM
 Chains of the Dark (feat. Josh Paulino) | https://youtu.be/0on4bsSoQu0
 Chains of the Dark (Instrumental) | https://youtu.be/j0y69Mo1Rtg
 
+[100% Crimson Solver | 2026-06-03]
+100% Crimson Solver (feat. Mood & Feel) | https://youtu.be/K8OOJ8gpXTA
+100% Crimson Solver (Instrumental) | https://youtu.be/RDXH8kusoKc
+Crimson Lullaby (feat. Azuki Shu) | https://youtu.be/hlUSjxVcRfE
+Crimson Lullaby (Instrumental) | https://youtu.be/Lla7fLRnA24
+
 [Out Of Sync | 2026-05-26]
 Out Of Sync (feat. 李天姿) | https://youtu.be/7r7B_29TGHM
 Out Of Sync (Chinese Ver.) (feat. 李天姿) | https://youtu.be/aeW0j2hjTyg
@@ -68,22 +85,6 @@ Out Of Sync (Instrumental) | https://youtu.be/5UPsTsVNJNY
 [Afterglow | 2026-04-30]
 Afterglow (feat. saewool) | https://youtu.be/ez9Pyv4Zxj0
 Afterglow (Instrumental) | https://youtu.be/D3a_bgOsVoE
-
-[Magical Lights | 2026-04-24]
-Magical Lights (feat. ELLY.K) | https://youtu.be/hcH_-DxnAaA
-Magical Lights (Instrumental) | https://youtu.be/3FcJCWlAf5M
-
-[Champion! | 2026-04-18]
-Champion! (feat. Shabel Tonya) | https://youtu.be/oBQ9TTiPflQ
-Champion! (Instrumental) | https://youtu.be/XAyWSk8D3O8
-
-[Round and Round | 2026-04-15]
-Round and Round (feat. Shabel Tonya) | https://youtu.be/y_dvRXn3Cv0
-Round and Round (Instrumental) | https://youtu.be/pBV05qeo--c
-
-[Here we are again | 2026-11-11]
-Here we are again (feat. CielA) | https://youtu.be/fHhCFHeU71o
-Here we are again (Instrumental) | https://youtu.be/Myxs4F1X9gQ
 
 [Tonight's Special FM88.6 | 2026-04-30]
 Tide Gravity | https://youtu.be/N2GerygrjQs
@@ -98,12 +99,6 @@ The Song Of Nightingale (feat. Kiva) | https://youtu.be/rUD2nIvq1pM
 Elysium | https://youtu.be/oEERAB_pvr0
 Chandelier | https://youtu.be/6HwJ08bHcJE
 
-[100% Crimson Solver | 2026-06-03]
-100% Crimson Solver (feat. Mood & Feel) | https://youtu.be/K8OOJ8gpXTA
-100% Crimson Solver (Instrumental) | https://youtu.be/RDXH8kusoKc
-Crimson Lullaby (feat. Azuki Shu) | https://youtu.be/hlUSjxVcRfE
-Crimson Lullaby (Instrumental) | https://youtu.be/Lla7fLRnA24
-
 [Play On! | 2026-04-25]
 Play on! (English Ver.) (feat. mill) | https://youtu.be/O9w-xR3Dp58
 Play on! (Chinese Ver.) (feat. R.E.D) | https://youtu.be/JVmnbFGSWM8
@@ -112,13 +107,21 @@ Play on! (Korean Ver.) (feat. Raon) | https://youtu.be/gzxCPSePO2E
 Play on! (AmaLee Ver.) | https://youtu.be/DgtuTSAkadA
 Play on! (Instrumental) | https://youtu.be/EykWRfj1pyM
 
-[Letters to me | 2026-10-21]
-Letters to me (feat. 长谷川育美) | https://youtu.be/l_ZvYmY9Ybo
-Letters to me (Instrumental) | https://youtu.be/S5cbM9UarBw
+[Magical Lights | 2026-04-24]
+Magical Lights (feat. ELLY.K) | https://youtu.be/hcH_-DxnAaA
+Magical Lights (Instrumental) | https://youtu.be/3FcJCWlAf5M
 
-[Morning Star and the Sea | 2026-10-21]
-Morning Star and the Sea (feat. 长谷川育美) | https://youtu.be/zzmrOcERn-g
-Morning Star and the Sea (Instrumental) | https://youtu.be/AfPHu-tPyW4
+[Champion! | 2026-04-18]
+Champion! (feat. Shabel Tonya) | https://youtu.be/oBQ9TTiPflQ
+Champion! (Instrumental) | https://youtu.be/XAyWSk8D3O8
+
+[Round and Round | 2026-04-15]
+Round and Round (feat. Shabel Tonya) | https://youtu.be/y_dvRXn3Cv0
+Round and Round (Instrumental) | https://youtu.be/pBV05qeo--c
+
+# An early song from before launch, while the game was still in development.
+[Early days]
+City No Pop (Closed Beta trailer) | https://youtu.be/zIHH5oVg5TM
 
 # In-game music from the "Neverness to Everness OST" playlist by Finding Purposes
 # (fan uploads of the game's own tracks), newest version first.
