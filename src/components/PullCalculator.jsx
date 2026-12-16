@@ -457,6 +457,15 @@ function Board({ esper }) {
       </div>
       {ten && <PullResults items={ten.map((g) => boardCard(g, esper))} onClose={() => setTen(null)} />}
       <SRankLog log={b.log} unit="Roll" />
+      <ul className="pc-stats">
+        <li><b>{b.rolls}</b> rolls</li>
+        <li><b>{b.s}</b> × {esper.name}</li>
+        <li><b>+{b.warp}</b> Warp</li>
+        <li><b>+{b.lost}</b> Lost</li>
+        <li><b>+{b.dice}</b> Solid Dice</li>
+      </ul>
+      <details className="pc-how">
+        <summary>Board key and rates</summary>
       <ul className="pc__legend small">
         {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'dice1', 'glider', 'fair', 'journey'].map((t) => (
           <li key={t}>
@@ -465,13 +474,21 @@ function Board({ esper }) {
           </li>
         ))}
       </ul>
+      <ul className="pc-rates small muted">
+        <li>Apprentice Chest 45.93% ({esper.name} 0.2%)</li>
+        <li>Hero Chest 20.07% ({esper.name} 3%, +2 Warp)</li>
+        <li>Lost Piece Box 15.47%</li>
+        <li>Journey Together 10.86%</li>
+        <li>Mystery Box 3.31%</li>
+        <li>Cosmetics 2.37%</li>
+        <li>Solid Dice 1.95%</li>
+      </ul>
       <p className="small muted">
-        {b.rolls} rolls · {b.s} × {esper.name} · +{b.warp} Warp Pieces · +{b.lost} Lost Pieces · +{b.dice} Solid Dice. Rates
-        from the board’s Rules page: Apprentice Chest 45.93% (0.2% {esper.name}), Hero Chest 20.07% (3% {esper.name}, +2
-        Warp), Journey Together 10.86%, Lost Piece Box 15.47%, Mystery Box 3.31%, dice 1.95%, cosmetics 2.37%. Every 10 rolls
-        a Points Gift adds an A-class Esper (20%) or Arc (80%). A-class Arcs give +4 Warp Pieces and B-class Arcs +20 Lost
-        Pieces. Just for fun: the token lands on a space that gives each result.
+        Rates from the board’s Rules page. Every 10 rolls a Points Gift adds an A-class Esper (20%) or Arc (80%). A-class
+        Arcs give +4 Warp Pieces, B-class Arcs +20 Lost Pieces. Just for fun: the token lands on a space that gives each
+        result.
       </p>
+      </details>
     </div>
   );
 }
@@ -508,13 +525,23 @@ function ArcPulls({ arc }) {
       </div>
       {p.tiles.length > 0 && (
         <PullResults
-          items={p.tiles.map((t) => ({ rank: t.rank, arc: t.arc, name: t.arc?.name, tag: t.rank === 'S' ? (t.featured ? 'Featured' : 'Lost 75/25') : null }))}
+          items={p.tiles.map((t) => ({ rank: t.rank, arc: t.arc, name: t.arc?.name, tag: t.rank === 'S' ? (t.featured ? 'Featured' : 'Lost') : null }))}
         />
       )}
       <SRankLog log={p.log} unit="Pull" />
-      <p className="small muted">
-        {p.total} pulls · {p.got} × {arc?.name ?? 'featured Arc'} · {p.state.s} since an S-rank Arc, {p.state.f} since the featured one. Other S-rank Arcs come from the standard Arc banner pool (no Battle Pass, paid or other limited Arcs).
-      </p>
+      <ul className="pc-stats">
+        <li><b>{p.total}</b> pulls</li>
+        <li><b>{p.got}</b> × {arc?.name ?? 'featured Arc'}</li>
+        <li><b>{p.state.s}</b> since an S-rank</li>
+        <li><b>{p.state.f}</b> since the featured one</li>
+      </ul>
+      <details className="pc-how">
+        <summary>How it works</summary>
+        <p className="small muted">
+          An S-rank Arc is 75% the featured one; “Lost” marks the other 25%. Those come from the standard Arc banner pool
+          (no Battle Pass, paid or other limited Arcs).
+        </p>
+      </details>
     </div>
   );
 }

@@ -13514,3 +13514,16 @@ th[aria-sort='descending'] .th-btn {
 .music__pick { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .music__pick > span { color: var(--muted); }
 .music__pick select { border: 0; background: transparent; color: var(--fg); font: inherit; padding: 2px 4px; cursor: pointer; }
+
+/* Pull simulator: tags as a strip on the card's top edge, stats as chips, notes folded away */
+.pc-card__tag { left: 0; right: 0; top: 0; border-radius: 0; padding: 2px 4px; text-align: center; font-size: 0.56rem; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: skewX(4deg); }
+.pc-reveal__s { white-space: nowrap; }
+.pc-reveal__head b { min-width: 0; }
+.pc-stats { list-style: none; margin: 8px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pc-stats li { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 0.82rem; white-space: nowrap; }
+.pc-stats b { font-family: var(--font-mono); }
+.pc-how { margin: 6px 0; font-size: 0.9rem; }
+.pc-how > summary { cursor: pointer; font-weight: 700; color: var(--muted, inherit); }
+.pc-how[open] > summary { margin-bottom: 6px; }
+.pc-rates { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 12px; }
+.pc-card:has(.pc-card__tag) .pc-card__art { top: 14px; }
