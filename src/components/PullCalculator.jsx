@@ -525,7 +525,7 @@ function ArcPulls({ arc }) {
       </div>
       {p.tiles.length > 0 && (
         <PullResults
-          items={p.tiles.map((t) => ({ rank: t.rank, arc: t.arc, name: t.arc?.name, tag: t.rank === 'S' ? (t.featured ? 'Featured' : 'Lost') : null }))}
+          items={p.tiles.map((t) => ({ rank: t.rank, arc: t.arc, name: t.arc?.name, tag: t.rank === 'S' ? (t.featured ? 'Won' : 'Lost') : null }))}
         />
       )}
       <SRankLog log={p.log} unit="Pull" />
@@ -538,7 +538,7 @@ function ArcPulls({ arc }) {
       <details className="pc-how">
         <summary>How it works</summary>
         <p className="small muted">
-          An S-rank Arc is 75% the featured one; “Lost” marks the other 25%. Those come from the standard Arc banner pool
+          An S-rank Arc is the featured one 75% of the time (“Won”); “Lost” marks the other 25%. Those come from the standard Arc banner pool
           (no Battle Pass, paid or other limited Arcs).
         </p>
       </details>
