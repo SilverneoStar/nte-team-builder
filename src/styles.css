@@ -13527,3 +13527,9 @@ th[aria-sort='descending'] .th-btn {
 .pc-how[open] > summary { margin-bottom: 6px; }
 .pc-rates { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 12px; }
 .pc-card:has(.pc-card__tag) .pc-card__art { top: 14px; }
+/* Esper cards: the portrait fills the whole card so the face sits above the rank letter */
+.pc-card.has-esper .pc-card__art, .pc-card.has-esper:has(.pc-card__tag) .pc-card__art { inset: 0; }
+.pc-card.has-esper .pc-card__art > img { object-position: center; }
+.pc-reveal__head b { white-space: nowrap; }
+.pc-card.has-esper .pc-card__art > img { transform: scale(1.45); }
+.pc-card__rank { font-size: clamp(0.9rem, 2.6vw, 1.35rem); }

@@ -6,7 +6,7 @@ import { BANNERS } from '../data/banners.js';
 import Portrait from './Portrait.jsx';
 import MaterialIcon from './MaterialIcon.jsx';
 import ArcPlayer from './ArcPlayer.jsx';
-import { portraitPath } from '../lib/portraits.js';
+import { portraitPath, faceY } from '../lib/portraits.js';
 
 const BASE = import.meta.env.BASE_URL;
 const KEY = 'nte-team-builder:pullCalc';
@@ -242,7 +242,7 @@ function PullResults({ items, onClose }) {
   return (
     <div className="pc-reveal" role="status">
       <div className="pc-reveal__head">
-        <b>Results ×{items.filter((x) => x.tag !== 'Gift').length}{items.some((x) => x.tag === 'Gift') ? ' + Points Gift' : ''}</b>
+        <b>Results ×{items.filter((x) => x.tag !== 'Gift').length}{items.some((x) => x.tag === 'Gift') ? ' + Gift' : ''}</b>
         {sCount > 0 && <span className="pc-reveal__s">{sCount} S-rank</span>}
         {onClose && (
           <button type="button" className="btn btn--quiet btn--small" onClick={onClose}>
@@ -252,10 +252,10 @@ function PullResults({ items, onClose }) {
       </div>
       <ul className="pc-reveal__grid" style={{ '--cols': Math.min(6, Math.ceil(items.length / 2)) }}>
         {sorted.map((x) => (
-          <li key={x.i} className={`pc-card is-${x.rank}`} title={x.name}>
+          <li key={x.i} className={`pc-card is-${x.rank}${x.esper ? ' has-esper' : ''}`} title={x.name}>
             <span className="pc-card__art">
               {x.esper ? (
-                <img src={`${BASE}characters/hd/${portraitPath(x.esper.id)}`} alt="" />
+                <img src={`${BASE}characters/hd/${portraitPath(x.esper.id)}`} alt="" style={{ transformOrigin: `50% ${faceY(x.esper.id) * 100}%` }} />
               ) : x.arc ? (
                 <span className="pc-card__player"><ArcPlayer arc={x.arc} /></span>
               ) : x.icon ? (
