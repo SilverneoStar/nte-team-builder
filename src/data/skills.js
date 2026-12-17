@@ -321,7 +321,7 @@ export const SKILLS = {
       s(`${R} (Hyperempathy)`, 'Dread Manifest', 'In Hyperempathy her hair turns into Dreadforms: up to 3 strikes of Psyche DMG (the 2nd and 3rd add Mental DMG), each giving Condensed Emotion (up to 3).'),
       s(`${R} (hold Basic Attack)`, 'Checkmate', 'Hold Basic Attack with Condensed Emotion to spend it all on a stomp and flurry of Mental DMG; she gains as many Renewed Resolve stacks, with bonus effects by the count.'),
       s(`${R} (off-field)`, 'Fractured Psyche', 'Off-field: when a teammate uses a Redirect or Support Skill she spends 1 Condensed Emotion for area Psyche DMG and gains 1 Reforged Self.'),
-      s(U, 'Unraveled Alter Ego', 'Dreadforms charge the target for several heavy Psyche hits. Each Reforged Self adds Mental Penetration and Mental DMG, each Renewed Resolve adds Psyche Penetration and Psyche DMG; both reset after.'),
+      s(U, 'Unraveled Alter Ego', 'Dreadforms charge the target for several heavy Psyche hits. Each Renewed Resolve (from Checkmate) adds Mental Penetration and Mental DMG, each Reforged Self (from Fractured Psyche) adds Psyche Penetration and Psyche DMG; both reset after.'),
     ],
   },
   ellie: {
