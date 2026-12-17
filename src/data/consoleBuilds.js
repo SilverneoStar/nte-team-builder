@@ -74,6 +74,9 @@ const LAYOUTS = {
   'C:3:street-boxer': '000602210620323324731',
   'C:3:theas-night-tavern': '000502510313321324432',
   'C:3:tiny-big-adventure': '000002010012620323324731',
+  // Nitsa's grid with Type II bonus: the layout from 轩儿Zero’s CN 1.6 build
+  // guide (Dec 17, 2026). Devil's Blood shapes plus five Type II modules.
+  'D:2:devils-blood-curse': '001b02104510321124130042',
   'D:3:crimson-twin-butterflies': '201703210220124530241',
   'D:3:devils-blood-curse': '001503210314320521241',
   'D:3:diabolos': '001503510711314530241',

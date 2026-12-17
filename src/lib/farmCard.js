@@ -10,7 +10,7 @@ import { CARTRIDGE_BY_ID } from '../data/gear.js';
 import { SET_SHAPES, SHAPES } from '../data/console.js';
 import { materialIconUrl } from './icons.js';
 import { ARC_DYES, ARC_MATERIAL_SOURCE, ARC_MAX_LEVEL, arcAscensionCost } from '../data/arcMaterials.js';
-import { ARC_BY_ID, ARC_SOURCES, RECOMMENDED } from '../data/arcs.js';
+import { ARCS, ARC_BY_ID, ARC_SOURCES, RECOMMENDED } from '../data/arcs.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { drawPortraitBackdrop, setPortraitShadow } from './arcPattern.js';
 import {
@@ -328,12 +328,18 @@ export async function renderFarmCard(character, { base = '/', scale = 2, format 
 
   const roleIcons = await loadRoleIcons(base, c.roles);
   const tagMarks = await loadTagMarks(base, c.tags);
-  // The best Arc (signature, else top recommended): Lv 20 → 80 ascension.
-  const bestArc = build?.arc && ARC_BY_ID[build.arc];
+  // The signature Arc (else the build's or top recommended Arc): Lv 20 → 80
+  // ascension. Looked up on its own so a character without a suggested
+  // Console build still gets it.
+  const bestArc =
+    ARCS.find((a) => a.signature === c.id) ??
+    (build?.arc && ARC_BY_ID[build.arc]) ??
+    ARC_BY_ID[(RECOMMENDED[c.id] ?? [])[0]] ??
+    null;
   const arcCost = bestArc && arcAscensionCost(bestArc);
   const arcGroup = arcCost && {
     id: 'arc',
-    title: `Arc · ${bestArc.name}`,
+    title: `${bestArc.signature === c.id ? 'Signature Arc' : 'Arc'} · ${bestArc.name}`,
     where: `Lv 20 → ${ARC_MAX_LEVEL} · ${ARC_MATERIAL_SOURCE} and anomalies`,
     items: arcCost.filter((m) => m.kind !== 'coins'),
   };
@@ -421,7 +427,7 @@ export async function renderFarmCard(character, { base = '/', scale = 2, format 
     'Both passives',
     'Life skill → Lv 5',
     // (Instagram: the Arc row's own title says it.)
-    ...(arcGroup && !ig ? [`Best Arc → Lv ${ARC_MAX_LEVEL}`] : []),
+    ...(arcGroup && !ig ? [`${bestArc.signature === c.id ? 'Signature' : 'Best'} Arc → Lv ${ARC_MAX_LEVEL}`] : []),
   ];
   const boxH = 50 + Math.ceil(lines.length / 2) * 26;
   ly += 44;
