@@ -313,6 +313,16 @@ export const BOND = {
     cosmetics: { sticker: 'Growth Milestones', avatar: 'irikaS', frame: 'Hide and Seek', namecard: 'Family Member' },
     extras: { 5: 'Kiroumaru’s Chew Toy' },
   },
+  // Nitsa: 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026).
+  nitsa: {
+    best: 'Nyanko Enemy Iced Lemon Tea',
+    gifts: [
+      g('School Uniform Bag', 400, `${OOPS} (Bridge Crossings), 12,000 Fons`),
+      g('Knowledge Stream', 200, `${MOBY} (Miguel District), 5,000 Fons`),
+      g('Nyanko Enemy Iced Lemon Tea', 100, 'Crazy Cat Milk Tea Shop, 450 Fons'),
+    ],
+    extras: { 8: 'Heartbond: Malleable Self', 10: 'Loungewear outfit' },
+  },
   shinku: {
     best: 'Puka Chocoa Ellie Tour Special',
     gifts: [

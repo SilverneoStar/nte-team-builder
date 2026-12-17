@@ -62,7 +62,7 @@ export function arcShortcuts(arc) {
   const fam = ARC_MATERIALS[arc.id];
   if (!fam) return [];
   return [
-    { ...BOXES.arc, pick: ARC_FAMILIES[fam[0]][0] },
+    ...(fam[0] ? [{ ...BOXES.arc, pick: ARC_FAMILIES[fam[0]][0] }] : []),
     { ...BOXES.anomaly, pick: FAMILIES[fam[1]][0] },
     EXPANSION_CORE,
   ];

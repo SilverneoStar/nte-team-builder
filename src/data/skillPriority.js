@@ -26,8 +26,8 @@ export const SKILL_PRIORITY = {
   blackbird: p('U = B > S > P', 'As an attacker; as a support, level her Skill first.', ['As support', 'S > U > B > P']),
   chaos: p('B > U > S > P', 'His Final Verdict Basic Attack does a big chunk of his damage.'),
   daffodill: p('S > U > B > P', 'Her Skill does most of her Break.'),
-  // Nitsa: beta pick from the kit shown in the 1.6 stream (Dec 9, 2026); swap for a guide's order after release.
-  nitsa: p('U > S > B > P', 'Beta: her Ultimate is her biggest hit and grows with every Reforged Self and Renewed Resolve stack. Her Redirect Skills (Dread Manifest, Checkmate) build and spend those stacks; Basic Attack mainly feeds Scattered Thoughts.'),
+  // Nitsa: 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026).
+  nitsa: p('S > U > B > P', 'Her Redirect Skills (Sow Fear, Dread Manifest, Checkmate) drive her whole rotation, then her Ultimate nuke.'),
   // Ellie: beta pick from the kit shown in the 1.6 stream (Dec 9, 2026).
   ellie: p('U > S > B > P', 'Beta: her Ultimate sets up Spotlight, String Stage and the free Esper Cycle, and its String DMG grows with Applause. Intermezzo is her heal and Applause source; Basic Attack matters least.'),
   edgar: p('S = U > P > B', 'He heals almost only with his Skill and Ultimate.'),

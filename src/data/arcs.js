@@ -203,7 +203,8 @@ export const RECOMMENDED = {
   // Exe: NTEBuild's build page (Nov 30, 2026): Dotted Horizon (signature), then these.
   exe: ['ready-ready', 'voice-of-the-voyager', 'fluff-of-fortitude', 'song-of-the-whale'],
   // Nitsa and Ellie: beta picks (this site, Dec 10, 2026) after their signatures.
-  nitsa: ['fluff-of-fearlessness', 'marching-beyond-time', 'blow-up-the-crowd'],
+  // Nitsa: 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026), in its order.
+  nitsa: ['e8-q', 'marching-beyond-time', 'hethereaus-keeper', 'fluff-of-fearlessness'],
   ellie: ['fluff-of-ferocity', 'a-time-will-come', 'eternal-waltz'],
   fadia: ['eternal-waltz', 'the-good-the-bad-the-bitter', 'a-time-will-come'],
   haniel: ['blow-up-the-crowd', 'time-bandit', 'day-off'],

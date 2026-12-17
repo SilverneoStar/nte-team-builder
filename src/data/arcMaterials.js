@@ -90,16 +90,21 @@ export const ARC_MATERIALS = {
   'dangerous-game': ['appleseed', 'whispers'],
   'first-step-to-success': ['beaty', 'silhouette'],
   us: ['dessert', 'delusions'],
+  // e8=Q#: Delusions per CN 1.6 material lists (wusuhao, Dec 2026); its Bubble
+  // Can Factory family isn't published yet (null = not out yet).
+  'e8-q': [null, 'delusions'],
 };
 
 export const ARC_MATERIAL_SOURCE = 'Bubble Can Factory';
+// Stand-in names while an Arc's Bubble Can family isn't published.
+const TBA_FAMILY = ['Arc material I (not out yet)', 'Arc material II (not out yet)', 'Arc material III (not out yet)'];
 export const ANOMALY_SOURCE = 'Open-world anomalies';
 
 /** Ascension materials for an Arc between two level caps (20..80). */
 export function arcAscensionCost(arc, fromCap = 20, toCap = ARC_MAX_LEVEL) {
   const fam = ARC_MATERIALS[arc.id];
   if (!fam || !BY_RANK[arc.rarity]) return null;
-  const a = ARC_FAMILIES[fam[0]];
+  const a = fam[0] ? ARC_FAMILIES[fam[0]] : TBA_FAMILY;
   const b = FAMILIES[fam[1]];
   const t = { coins: 0, a: [0, 0, 0], b: [0, 0, 0] };
   for (const p of arcPhases(arc.rarity)) {
@@ -121,7 +126,7 @@ export function arcAscensionCost(arc, fromCap = 20, toCap = ARC_MAX_LEVEL) {
 export function arcAscensionTable(arc) {
   const fam = ARC_MATERIALS[arc.id];
   if (!fam || !BY_RANK[arc.rarity]) return null;
-  const a = ARC_FAMILIES[fam[0]];
+  const a = fam[0] ? ARC_FAMILIES[fam[0]] : TBA_FAMILY;
   const b = FAMILIES[fam[1]];
   return arcPhases(arc.rarity).map((p) => ({
     ...p,

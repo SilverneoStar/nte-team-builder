@@ -55,7 +55,7 @@ export const BUILD_PROFILES = {
   },
   // From CN 1.6 players' notes (passed on by the project owner, Dec 17, 2026).
   nitsa: {
-    note: 'CRIT with Psyche DMG if she mostly swaps out (teammates’ skills spend her Condensed Emotion for Psyche stacks), or Quiet Manor’s Mental DMG if she stays on field for Checkmate. Devil’s Blood: Curse doubles its 4-piece DMG against Nova targets. Her page’s Overview has the full rotation.',
+    note: 'CRIT first: aim for 95–100% CRIT Rate with her CRIT Arcs. Devil’s Blood: Curse doubles its 4-piece DMG against Nova targets; Quiet Manor only at low Awakenings or with top substats. Her page’s Overview has the rotation.',
   },
   ellie: {
     instantCycle: true,

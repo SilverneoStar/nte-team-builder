@@ -98,13 +98,18 @@ export const ENDGAME = {
   },
   // Version 1.6 beta builds (this site, Dec 10, 2026), from the kits shown in
   // the 1.6 stream. Swap for guide data after release.
+  // Nitsa: 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026).
   nitsa: {
     slug: 'nitsa',
-    // Psyche and Mental DMG Main DPS; Devil's Blood rewards Nova, which her
-    // stream team (Lacrimosa, Blackbird) keeps up. Quiet Manor for Mental DMG.
-    main: 'Crit Rate > Psyche DMG > Crit DMG',
-    subs: 'Crit Rate > Crit DMG > ATK % > DMG % > ATK',
-    cartridges: ["Devil's Blood: Curse", 'Quiet Manor', 'Shadow Creed'],
+    endgame: { critRate: '95% ~ 100%', critDmg: '106% ~ 120%' },
+    main: 'Crit Rate > Crit DMG',
+    subs: 'Crit Rate = Crit DMG > DMG % > ATK %',
+    cartridges: ["Devil's Blood: Curse", 'Quiet Manor'],
+    notes: [
+      'CRIT Rate 97–100% with e8=Q# or Marching Beyond Time, 95–100% with Fluff of Fearlessness, 67–74% with an Arc without CRIT Rate.',
+      'Use a CRIT DMG main stat instead if you have A2 or e8=Q# at R5.',
+      'Quiet Manor only at low Awakenings or with top substats.',
+    ],
   },
   ellie: {
     slug: 'ellie',

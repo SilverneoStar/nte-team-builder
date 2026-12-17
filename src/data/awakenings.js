@@ -214,6 +214,16 @@ export const AWAKENINGS = {
     ['304: Nothing Has Changed', 'Counting Electric Sheep multiplier +100%; starts battle with 100 Cycle value (once per battle, 30s cooldown).'],
     ['301: Moved Permanently', 'Remembrance DMG +25% per Optical Illusion stack spent before casting Do You Get Deja Vu.'],
   ),
+  // Nitsa: short summaries from 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026);
+  // names not translated yet.
+  nitsa: a(
+    ['Awakening 1', 'Starts with full Scattered Thoughts on entering battle, and lowers enemies’ Mental and Psyche RES.'],
+    ['Awakening 2', 'CRIT Rate +12%, and pulls enemies together.'],
+    ['Awakening 3', 'Condensed Emotion deals more DMG.'],
+    ['Awakening 4', 'Each Renewed Resolve or Reforged Self stack gained gives DMG +4% (up to 5 stacks).'],
+    ['Awakening 5', 'More Interrupt RES, self-healing and DEF.'],
+    ['Awakening 6', 'Hyperempathy also raises ATK and Interrupt RES.'],
+  ),
   // Ellie: closed-beta text (Dec 2026). Beta terms mapped to the stream's:
   // Spotlight (state) = Showstopper, Marionette Theater = String Stage,
   // Dance of the Puppeteer = Stringed Waltz Denouement, Pulling Strings = Monologue.

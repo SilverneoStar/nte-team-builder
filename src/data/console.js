@@ -95,8 +95,8 @@ export const CHARACTER_CONSOLE = {
   linko: c('D', 3, 'CRIT Rate', 8),
   mint: c('D', 3, 'CRIT Rate', 7.5),
   // Nitsa: grid from a closed-beta Console screen (project owner, Dec 14, 2026);
-  // her module bonus isn't out yet, so `spec` is null until it is.
-  nitsa: c('D'),
+  // bonus from 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026).
+  nitsa: c('D', 2, 'ATK', 7.5),
   nanally: c('A', 2, 'CRIT Rate', 6),
   sakiri: c('B', 3, 'Incantation DMG', 9),
   shinku: c('A', 3, 'CRIT DMG', 16),

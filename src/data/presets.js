@@ -49,8 +49,11 @@ export const ALL_PRESETS = [
   // Version 1.6 beta teams (this site, Dec 10, 2026), from the 1.6 preview
   // stream: Nitsa was shown with Iroi, Blackbird and Lacrimosa; Ellie's kit
   // points to Scorch and Hexed and was shown with Exe. Revisit after release.
-  { name: 'Nitsa Nova (stream)', members: ['nitsa', 'lacrimosa', 'blackbird', 'iroi'], why: 'Beta, the team the 1.6 stream showed her with: Lacrimosa’s Chaos with Nitsa or Blackbird gives Nova for Mental DMG, which fits her Checkmate and Renewed Resolve. Blackbird’s Redirect Skills feed Nitsa’s off-field Fractured Psyche, and Iroi heals and buffs.' },
-  { name: 'Nitsa Discord', members: ['nitsa', 'exe', 'ellie', 'blackbird'], why: 'Beta: Exe’s Chaos gives Nova with Nitsa or Blackbird and Scorch with Ellie, so Discord also cuts Break. Ellie heals and her free Esper Cycle keeps reactions coming; every teammate Redirect Skill triggers Nitsa’s Fractured Psyche.' },
+  // Nitsa: the four teams in 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026); swaps in the notes.
+  { name: 'Nitsa Daffodill', members: ['nitsa', 'daffodill', 'sakiri', 'iroi'], why: 'From a CN 1.6 guide: Daffodill’s Chaos gives Nova with Nitsa. Swaps: Zankou for Sakiri, Linko for Iroi.' },
+  { name: 'Nitsa Lacrimosa', members: ['nitsa', 'lacrimosa', 'sakiri', 'iroi'], why: 'From a CN 1.6 guide: Lacrimosa’s Chaos gives Nova with Nitsa. Swaps: Exe for Lacrimosa, Linko for Iroi.' },
+  { name: 'Nitsa Daffodill Blackbird', members: ['nitsa', 'daffodill', 'blackbird', 'iroi'], why: 'From a CN 1.6 guide: Nova from Daffodill with Nitsa or Blackbird. Swap: Sakiri for Iroi.' },
+  { name: 'Nitsa Lacrimosa Blackbird', members: ['nitsa', 'lacrimosa', 'blackbird', 'iroi'], why: 'From a CN 1.6 guide: the team the 1.6 stream showed her with. Swaps: Exe for Lacrimosa, Sakiri for Iroi.' },
   { name: 'Ellie Exe Scorch', members: ['exe', 'ellie', 'blackbird', 'iroi'], why: 'Beta, built on the stream showing Ellie with Exe: Ellie and Exe give Scorch, Exe and Blackbird Nova, all three Discord, and Ellie with Iroi Hexed. Her Ultimate’s free Esper Cycle and String Stage add to Exe’s Redirect Skill and Ultimate damage. She fills the support slot Sakiri, Iroi or Blackbird would, so she can take any of their places in Exe’s other teams.' },
   { name: 'Ellie Hexed', members: ['zankou', 'ellie', 'linko', 'iroi'], why: 'Beta: Ellie’s Incantation with Linko or Iroi’s Anima gives Hexed for Zankou; Linko adds Synced Strikes, and Ellie’s String Stage turns the team’s Redirect Skill and Ultimate damage into extra hits. She can also stand in for Sakiri in Zankou’s Hexed teams.' },
   { name: 'Esper Zero F2P', members: ['zero', 'mint', 'haniel', 'sakiri'], why: 'Beginner Blossom and Hexed team around Zero’s fast Cycles.' },
