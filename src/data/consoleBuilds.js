@@ -77,6 +77,9 @@ const LAYOUTS = {
   // Nitsa's grid with Type II bonus: the layout from 轩儿Zero’s CN 1.6 build
   // guide (Dec 17, 2026). Devil's Blood shapes plus five Type II modules.
   'D:2:devils-blood-curse': '001b02104510321124130042',
+  // Nitsa's all 2-block option (players' notes, Dec 18, 2026): ten Type II
+  // modules (+75% ATK), Shadow Creed 2-piece.
+  'D:2:shadow-creed': '001003110111112013124130131042',
   'D:3:crimson-twin-butterflies': '201703210220124530241',
   'D:3:devils-blood-curse': '001503210314320521241',
   'D:3:diabolos': '001503510711314530241',

@@ -104,11 +104,11 @@ export const ENDGAME = {
     endgame: { critRate: '95% ~ 100%', critDmg: '106% ~ 120%' },
     main: 'Crit Rate > Crit DMG',
     subs: 'Crit Rate = Crit DMG > DMG % > ATK %',
-    cartridges: ["Devil's Blood: Curse", 'Quiet Manor'],
+    cartridges: ["Devil's Blood: Curse", 'Shadow Creed'],
     notes: [
       'CRIT Rate 97–100% with e8=Q# or Marching Beyond Time, 95–100% with Fluff of Fearlessness, 67–74% with an Arc without CRIT Rate.',
       'Use a CRIT DMG main stat instead if you have A2 or e8=Q# at R5.',
-      'Quiet Manor only at low Awakenings or with top substats.',
+      'Shadow Creed 2-piece with all 2-block modules is on par with Devil’s Blood, sometimes stronger depending on how invested she is. Skip Quiet Manor: all 2-block modules beat it even without a set bonus.',
     ],
   },
   ellie: {
