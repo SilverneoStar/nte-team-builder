@@ -11,7 +11,7 @@ export const PLAYSTYLE = {
       ['Mix both', 'You can split the 3 between both routes, but Checkmate always spends whatever is left. On rotations without her Ultimate, build both kinds evenly.'],
       ['Ultimate', 'A light hit, then a nuke: each stored stack hits as Mental or Psyche DMG, up to 5 of each.'],
       ['A3', 'She starts each battle with 3 of each stack, and stacks hit 1.4× harder.'],
-      ['A6', 'Free stacks: 1 Mental per Sow Fear and per her Support Skill, 1 Psyche per teammate Support Skill or Ultimate. Only A6 fills both to 5 every rotation, so she is main and sub-DPS at once.'],
+      ['A6', 'Free stacks: 1 Mental per Sow Fear and per Support Skill (her switch-in attack), 1 Psyche per teammate Support Skill or Ultimate. Only A6 fills both to 5 every rotation, so she is main and sub-DPS at once.'],
       ['Teams', 'At A6, Linko is a strong enabler, since you’ll be triggering Nova constantly anyway. Haniel adds ATK and CRIT DMG, and shreds enemy ATK for survival.'],
     ],
   },
