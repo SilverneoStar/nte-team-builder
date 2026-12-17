@@ -53,9 +53,9 @@ export const BUILD_PROFILES = {
     // her CRIT Rate gets near 90% without a CRIT Rate main stat.
     altMain: ['CRIT DMG', 'With her signature Arc (or another CRIT Rate Arc) her CRIT Rate can reach about 90% without a CRIT Rate main stat, so a CRIT DMG main stat works well too.'],
   },
-  // Beta (Dec 10, 2026), from the 1.6 stream kits.
+  // From CN 1.6 players' notes (passed on by the project owner, Dec 17, 2026).
   nitsa: {
-    note: 'Beta: her Ultimate is the big hit, growing with Reforged Self (Mental Penetration and Mental DMG) and Renewed Resolve (Psyche Penetration and Psyche DMG), so build CRIT and Psyche DMG. Devil’s Blood: Curse doubles its 4-piece DMG against Nova targets, which her stream team with Lacrimosa and Blackbird keeps up. Quiet Manor is the Mental DMG option. Rotation idea: Basic Attacks and Sow Fear for Scattered Thoughts, Dread Manifest in Hyperempathy for 3 Condensed Emotion, then either Checkmate (hold Basic Attack) for Renewed Resolve or swap out so teammates’ Redirect and Support Skills spend them for Reforged Self, and finish with her Ultimate.',
+    note: 'CRIT with Psyche DMG if she mostly swaps out (teammates’ skills spend her Condensed Emotion for Psyche stacks), or Quiet Manor’s Mental DMG if she stays on field for Checkmate. Devil’s Blood: Curse doubles its 4-piece DMG against Nova targets. Her page’s Overview has the full rotation.',
   },
   ellie: {
     instantCycle: true,
@@ -111,7 +111,7 @@ export function recommendStats(characterOrId, cartridgeId = null) {
   if (c.id === 'adler') { add('DEF%', 5); add('HP%', -2); }
 
   // 2. Profile
-  if (profile.note) reasons.push(profile.note);
+  if (profile.note) reasons.push(...[].concat(profile.note));
   if (profile.focus === 'break') {
     add('Break Intensity', 14);
     add('CRIT Rate', -4);

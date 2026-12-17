@@ -13533,3 +13533,10 @@ th[aria-sort='descending'] .th-btn {
 .pc-reveal__head b { white-space: nowrap; }
 .pc-card.has-esper .pc-card__art > img { transform: scale(1.45); }
 .pc-card__rank { font-size: clamp(0.9rem, 2.6vw, 1.35rem); }
+/* Character page: How to play */
+.playstyle { margin: 14px 0; }
+.playstyle__list { margin: 6px 0 0; display: grid; gap: 6px; }
+.playstyle__list > div { display: grid; grid-template-columns: 6.5em 1fr; gap: 10px; align-items: baseline; }
+.playstyle__list dt { font-weight: 700; font-size: 0.85rem; }
+.playstyle__list dd { margin: 0; font-size: 0.9rem; line-height: 1.45; }
+@media (max-width: 420px) { .playstyle__list > div { grid-template-columns: 1fr; gap: 0; } }
