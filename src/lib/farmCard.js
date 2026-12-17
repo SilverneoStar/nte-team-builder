@@ -210,10 +210,13 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
   const counts = new Map();
   for (const p of build.pieces) counts.set(p.shape, (counts.get(p.shape) ?? 0) + 1);
   const setShapes = new Set(SET_SHAPES[build.cartridge] ?? []);
-  const mx = x + 18 + colW + 22;
+  // A tall panel (Instagram) gets roomier spacing around the modules.
+  const roomy = bottom - top >= 300;
+  const mx = x + 18 + colW + (roomy ? 34 : 22);
   const mw = x + w - 20 - mx;
   const n = counts.size;
-  const gapC = 8;
+  const gapC = roomy ? 12 : 8;
+  const rowGap = roomy ? 12 : 8;
   // One row when the chips can stay readable (at least 56px), otherwise wrap.
   let perRow = Math.min(n, Math.max(1, Math.floor((mw + gapC) / (56 + gapC))));
   // A tall panel (Instagram) has room for two rows of bigger chips.
@@ -225,7 +228,9 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
   const chipRows = Math.ceil(n / perRow);
   const chipH = chipRows > 1 ? Math.round(chipW * 0.92) : Math.min(Math.round(chipW * 1.08), 70);
   // In a tall panel, centre the module column vertically.
-  const contentH = 36 + chipRows * (chipH + 8) + 22 + 42;
+  const headGap = roomy ? 42 : 32;
+  const subGap = roomy ? 30 : 22;
+  const contentH = headGap + 4 + chipRows * (chipH + rowGap) + subGap + 42;
   const offset = Math.max(0, Math.floor((bottom - top - contentH) / 2));
   let my = top + 4 + offset;
   ctx.fillStyle = K.fg;
@@ -243,11 +248,11 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
   ctx.stroke();
   ctx.fillStyle = K.muted;
   ctx.fillText(legend, lx, my + 12);
-  my += 32;
+  my += headGap;
 
   [...counts].forEach(([shape, cnt], i) => {
     const sx = mx + (i % perRow) * (chipW + gapC);
-    const sy = my + Math.floor(i / perRow) * (chipH + 8);
+    const sy = my + Math.floor(i / perRow) * (chipH + rowGap);
     const inSet = setShapes.has(shape);
     ctx.fillStyle = K.inset;
     roundRect(ctx, sx, sy, chipW, chipH, 12);
@@ -275,9 +280,9 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
     ctx.fillText(`TYPE ${ROMAN[SHAPES[shape].type]}`, sx + chipW / 2, sy + chipH - 10);
     ctx.textAlign = 'left';
   });
-  my += chipRows * (chipH + 8);
+  my += chipRows * (chipH + rowGap);
   // Roomier gap above the sub stats when the panel has space for it.
-  my += Math.max(6, Math.min(22, bottom - 34 - my));
+  my += Math.max(6, Math.min(subGap, bottom - 34 - my));
 
   // Sub stats to look for, as pills: under the chips, or (when that doesn't
   // fit) in the empty space beside a short last row of chips.
@@ -288,7 +293,7 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
   if (subs.length && my + 42 <= bottom + 8) {
     drawSubs(ctx, subs, mx, my, mw, bottom + 8, 'Module sub stats to look for');
   } else if (subs.length && chipRows > 1 && sideW >= 150) {
-    const rowY = top + 36 + offset + (chipRows - 1) * (chipH + 8);
+    const rowY = top + 4 + headGap + offset + (chipRows - 1) * (chipH + rowGap);
     // Drop the label clear of the row above when two rows of pills still fit.
     const sideY = rowY + Math.max(0, Math.min(10, bottom + 8 - (rowY + 18 + 54)));
     drawSubs(ctx, subs, sideX, sideY, sideW, bottom + 8, 'Sub stats to look for');
