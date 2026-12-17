@@ -8,6 +8,7 @@ import { CHARACTERS, CHARACTER_BY_ID } from '../data/characters.js';
 import {
   ARC_DYES,
   ARC_MATERIAL_SOURCE,
+  ARC_MATERIALS,
   ARC_MAX_LEVEL,
   arcAscensionCost,
   arcAscensionTable,
@@ -255,7 +256,7 @@ export default function ArcDetail({ arc: a, onClose }) {
                       Lv {p.at} → {p.to}
                     </td>
                     <td>
-                      {p.qty} × {p.aName}
+                      {p.aName ? `${p.qty} × ${p.aName}` : '—'}
                     </td>
                     <td>
                       {p.qty} × {p.bName}
@@ -282,8 +283,11 @@ export default function ArcDetail({ arc: a, onClose }) {
             ))}
           </ul>
           <p className="muted small">
-            Dye and Beetle Coin raise the level; Dye comes from Houdinii’s Magic Stage. Arc materials come from the{' '}
-            {ARC_MATERIAL_SOURCE}. Mixing in duplicate copies raises the passive from T1 to T5.
+            Dye and Beetle Coin raise the level; Dye comes from Houdinii’s Magic Stage.{' '}
+            {ARC_MATERIALS[a.id]?.[0]
+              ? `Arc materials come from the ${ARC_MATERIAL_SOURCE}. `
+              : 'Its ascension needs only anomaly materials, nothing from the Bubble Can Factory. '}
+            Mixing in duplicate copies raises the passive from T1 to T5.
           </p>
         </div>
       </section>
