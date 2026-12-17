@@ -164,14 +164,16 @@ function tile(ctx, x, y, size, item, img, room) {
 function group(ctx, x, y, w, h, g, imgs, maxSize = 150) {
   const shift = panel(ctx, x, y, w, h, g.title, g.where);
   const n = g.items.length;
-  // As large as the panel allows: under the title, above a two-line name.
-  const size = Math.floor(Math.min(maxSize, h - 46 - shift - 12 - 44, (w - 36 - (n - 1) * 16) / n));
+  // As large as the panel allows: under the title, above the name (two lines,
+  // or one when each item has a wide slot).
+  const nameH = (w - 36) / n >= 230 ? 26 : 44;
+  const size = Math.floor(Math.min(maxSize, h - 46 - shift - 12 - nameH, (w - 36 - (n - 1) * 16) / n));
   // Wider panels spread the items out (and give their names more room).
-  const gap = Math.min(80, (w - 36 - n * size) / Math.max(1, n - 1));
+  const gap = Math.min(nameH === 26 ? 150 : 80, (w - 36 - n * size) / Math.max(1, n - 1));
   const startX = x + (w - (n * size + (n - 1) * gap)) / 2;
   // Tile plus a two-line name, centred in the space under the title.
   const top = y + 46 + shift;
-  const startY = top + Math.max(6, (y + h - 12 - top - (size + 44)) / 2);
+  const startY = top + Math.max(6, (y + h - 12 - top - (size + nameH)) / 2);
   g.items.forEach((item, i) => tile(ctx, startX + i * (size + gap), startY, size, item, imgs.get(item.name), size + gap - 10));
 }
 
@@ -274,37 +276,51 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
   // Roomier gap above the sub stats when the panel has space for it.
   my += Math.max(6, Math.min(22, bottom - 34 - my));
 
-  // Sub stats to look for, as pills
+  // Sub stats to look for, as pills: under the chips, or (when that doesn't
+  // fit) in the empty space beside a short last row of chips.
   const subs = [...new Set((build.pieces[0]?.stats?.subs ?? []).map((sub) => sub.stat))];
+  const lastCount = n - (chipRows - 1) * perRow;
+  const sideX = mx + lastCount * (chipW + gapC) + 6;
+  const sideW = mx + mw - sideX;
   if (subs.length && my + 42 <= bottom + 8) {
-    ctx.fillStyle = K.muted;
-    ctx.font = `600 13px ${BODY}`;
-    ctx.fillText('Module sub stats to look for', mx, my + 4);
-    my += 18;
-    // One row of pills when a slightly smaller font makes them fit.
-    let f = 13;
-    const rowW = () => subs.reduce((t, st) => t + ctx.measureText(st).width + 18 + 7, -7);
-    for (ctx.font = `700 ${f}px ${BODY}`; f > 11 && rowW() > mw; ) ctx.font = `700 ${--f}px ${BODY}`;
-    let px = mx;
-    for (const st of subs) {
-      const pw = ctx.measureText(st).width + 18;
-      if (px > mx && px + pw > mx + mw) {
-        px = mx;
-        my += 30;
-      }
-      if (my + 24 > bottom + 8) break;
-      ctx.fillStyle = K.inset;
-      roundRect(ctx, px, my, pw, 24, 12);
-      ctx.fill();
-      ctx.strokeStyle = K.line;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.fillStyle = K.fg;
-      ctx.textBaseline = 'middle';
-      ctx.fillText(st, px + 9, my + 13);
-      ctx.textBaseline = 'alphabetic';
-      px += pw + 7;
+    drawSubs(ctx, subs, mx, my, mw, bottom + 8, 'Module sub stats to look for');
+  } else if (subs.length && chipRows > 1 && sideW >= 150) {
+    const rowY = top + 36 + (chipRows - 1) * (chipH + 8);
+    // Drop the label clear of the row above when two rows of pills still fit.
+    const sideY = rowY + Math.max(0, Math.min(10, bottom + 8 - (rowY + 18 + 54)));
+    drawSubs(ctx, subs, sideX, sideY, sideW, bottom + 8, 'Sub stats to look for');
+  }
+}
+
+// A muted label, then the sub stats as pills wrapped to the width given.
+function drawSubs(ctx, subs, x, y, w, limit, label) {
+  ctx.fillStyle = K.muted;
+  ctx.font = `600 13px ${BODY}`;
+  ctx.fillText(label, x, y + 4);
+  y += 18;
+  // One row of pills when a slightly smaller font makes them fit.
+  let f = 13;
+  const rowW = () => subs.reduce((t, st) => t + ctx.measureText(st).width + 18 + 7, -7);
+  for (ctx.font = `700 ${f}px ${BODY}`; f > 11 && rowW() > w; ) ctx.font = `700 ${--f}px ${BODY}`;
+  let px = x;
+  for (const st of subs) {
+    const pw = ctx.measureText(st).width + 18;
+    if (px > x && px + pw > x + w) {
+      px = x;
+      y += 30;
     }
+    if (y + 24 > limit) break;
+    ctx.fillStyle = K.inset;
+    roundRect(ctx, px, y, pw, 24, 12);
+    ctx.fill();
+    ctx.strokeStyle = K.line;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = K.fg;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(st, px + 9, y + 13);
+    ctx.textBaseline = 'alphabetic';
+    px += pw + 7;
   }
 }
 
@@ -498,7 +514,7 @@ export async function renderFarmCard(character, { base = '/', scale = 2, format 
   // Row 3: console gear beside the best Arc (wide: currency moves under the
   // totals in the left column); Instagram: currency + console, then the Arc.
   const r3 = TOP + 2 * (ROW + GAP);
-  const ARC_ROW = arcGroup ? (ig ? 184 : ROW) : 0;
+  const ARC_ROW = arcGroup ? (ig ? 164 : ROW) : 0;
   const ROW3 = ig ? H - 96 - r3 - (arcGroup ? ARC_ROW + GAP : 0) : 250;
   if (!ig && arcGroup) {
     const my = totalsBottom + GAP;
