@@ -3,7 +3,7 @@
 export const PLAYSTYLE = {
   // CN 1.6 players' notes (Dec 17, 2026).
   nitsa: {
-    source: 'From CN 1.6 players',
+    source: 'Early notes from CN 1.6 players, still being tested and translated.',
     points: [
       ['Fill up', 'Basic Attacks and Sow Fear fill Scattered Thoughts to 100. Her new skill then puts her in Hyperempathy for 20s (ATK and DMG up), where Dread Manifest gives 3 Condensed Emotion per rotation.'],
       ['Main DPS', 'Stay on field and hold Basic Attack (Checkmate). It spends all your Condensed Emotion on a burst of Mental DMG and stores Mental stacks for her Ultimate.'],
