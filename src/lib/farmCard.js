@@ -212,7 +212,22 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
   const setShapes = new Set(SET_SHAPES[build.cartridge] ?? []);
   const mx = x + 18 + colW + 22;
   const mw = x + w - 20 - mx;
-  let my = top + 4;
+  const n = counts.size;
+  const gapC = 8;
+  // One row when the chips can stay readable (at least 56px), otherwise wrap.
+  let perRow = Math.min(n, Math.max(1, Math.floor((mw + gapC) / (56 + gapC))));
+  // A tall panel (Instagram) has room for two rows of bigger chips.
+  const oneRowW = (mw - (perRow - 1) * gapC) / perRow;
+  if (oneRowW < 72 && bottom - top - 36 >= 200) perRow = Math.ceil(n / 2);
+  const chipW = Math.min(perRow < n ? 68 : 96, Math.floor((mw - (perRow - 1) * gapC) / perRow));
+  // Taller chips when they fit in one row; two rows keep the compact shape so
+  // the sub stats still fit below.
+  const chipRows = Math.ceil(n / perRow);
+  const chipH = chipRows > 1 ? Math.round(chipW * 0.92) : Math.min(Math.round(chipW * 1.08), 70);
+  // In a tall panel, centre the module column vertically.
+  const contentH = 36 + chipRows * (chipH + 8) + 22 + 42;
+  const offset = Math.max(0, Math.floor((bottom - top - contentH) / 2));
+  let my = top + 4 + offset;
   ctx.fillStyle = K.fg;
   ctx.font = `700 17px ${BODY}`;
   const head = `${build.pieces.length} modules`;
@@ -230,18 +245,6 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
   ctx.fillText(legend, lx, my + 12);
   my += 32;
 
-  const n = counts.size;
-  const gapC = 8;
-  // One row when the chips can stay readable (at least 56px), otherwise wrap.
-  let perRow = Math.min(n, Math.max(1, Math.floor((mw + gapC) / (56 + gapC))));
-  // A tall panel (Instagram) has room for two rows of bigger chips.
-  const oneRowW = (mw - (perRow - 1) * gapC) / perRow;
-  if (oneRowW < 72 && bottom - my >= 200) perRow = Math.ceil(n / 2);
-  const chipW = Math.min(perRow < n ? 68 : 96, Math.floor((mw - (perRow - 1) * gapC) / perRow));
-  // Taller chips when they fit in one row; two rows keep the compact shape so
-  // the sub stats still fit below.
-  const chipRows = Math.ceil(n / perRow);
-  const chipH = chipRows > 1 ? Math.round(chipW * 0.92) : Math.min(Math.round(chipW * 1.08), 70);
   [...counts].forEach(([shape, cnt], i) => {
     const sx = mx + (i % perRow) * (chipW + gapC);
     const sy = my + Math.floor(i / perRow) * (chipH + 8);
@@ -285,7 +288,7 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
   if (subs.length && my + 42 <= bottom + 8) {
     drawSubs(ctx, subs, mx, my, mw, bottom + 8, 'Module sub stats to look for');
   } else if (subs.length && chipRows > 1 && sideW >= 150) {
-    const rowY = top + 36 + (chipRows - 1) * (chipH + 8);
+    const rowY = top + 36 + offset + (chipRows - 1) * (chipH + 8);
     // Drop the label clear of the row above when two rows of pills still fit.
     const sideY = rowY + Math.max(0, Math.min(10, bottom + 8 - (rowY + 18 + 54)));
     drawSubs(ctx, subs, sideX, sideY, sideW, bottom + 8, 'Sub stats to look for');
@@ -525,6 +528,14 @@ export async function renderFarmCard(character, { base = '/', scale = 2, format 
     } else {
       group(ctx, RX, r3, RW, ROW3, arcGroup, imgs);
     }
+  } else if (arcGroup && build?.cartridge) {
+    // Instagram: currency over a half-width Arc panel on the left, the
+    // Console panel taking the full height on the right.
+    const ARC_HALF = 214;
+    const left = H - 96 - r3 - ARC_HALF - GAP;
+    group(ctx, RX, r3, half, left, by.money, imgs);
+    group(ctx, RX, r3 + left + GAP, half, ARC_HALF, { ...arcGroup, where: `Lv 20 → ${ARC_MAX_LEVEL} · ${ARC_MATERIAL_SOURCE}` }, imgs);
+    consolePanel(ctx, RX + half + GAP, r3, half, left + GAP + ARC_HALF, build, cartImg);
   } else {
     if (build?.cartridge) {
       group(ctx, RX, r3, half, ROW3, by.money, imgs);
