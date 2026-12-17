@@ -90,9 +90,9 @@ export const ARC_MATERIALS = {
   'dangerous-game': ['appleseed', 'whispers'],
   'first-step-to-success': ['beaty', 'silhouette'],
   us: ['dessert', 'delusions'],
-  // e8=Q#: in-game material screen (CN 1.6, project owner, Dec 17, 2026): only
-  // Delusions, no Bubble Can Factory material (null = none).
-  'e8-q': [null, 'delusions'],
+  // e8=Q#: Delusions from an in-game material screen (CN 1.6); Cold Dessert per
+  // the project owner (Dec 17, 2026). A null first entry would mean no Bubble Can material.
+  'e8-q': ['dessert', 'delusions'],
 };
 
 export const ARC_MATERIAL_SOURCE = 'Bubble Can Factory';
