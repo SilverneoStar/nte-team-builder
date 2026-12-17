@@ -181,8 +181,8 @@ const ROMAN = { 2: 'II', 3: 'III', 4: 'IV' };
 function consolePanel(ctx, x, y, w, h, build, cartImg) {
   const cart = CARTRIDGE_BY_ID[build.cartridge];
   panel(ctx, x, y, w, h, 'Console gear', 'Rabbit Hole');
-  const top = y + 50;
-  const bottom = y + h - 16;
+  const top = y + 56;
+  const bottom = y + h - 20;
 
   // Left: the Cartridge set, as large as the column allows, name and main stat under it.
   const colW = Math.round(Math.min(170, w * 0.3));
@@ -226,17 +226,20 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
   ctx.stroke();
   ctx.fillStyle = K.muted;
   ctx.fillText(legend, lx, my + 12);
-  my += 26;
+  my += 32;
 
   const n = counts.size;
-  const gapC = 10;
+  const gapC = 8;
   // One row when the chips can stay readable (at least 56px), otherwise wrap.
   let perRow = Math.min(n, Math.max(1, Math.floor((mw + gapC) / (56 + gapC))));
   // A tall panel (Instagram) has room for two rows of bigger chips.
   const oneRowW = (mw - (perRow - 1) * gapC) / perRow;
   if (oneRowW < 72 && bottom - my >= 200) perRow = Math.ceil(n / 2);
   const chipW = Math.min(perRow < n ? 68 : 96, Math.floor((mw - (perRow - 1) * gapC) / perRow));
-  const chipH = Math.round(chipW * 0.92);
+  // Taller chips when they fit in one row; two rows keep the compact shape so
+  // the sub stats still fit below.
+  const chipRows = Math.ceil(n / perRow);
+  const chipH = chipRows > 1 ? Math.round(chipW * 0.92) : Math.min(Math.round(chipW * 1.08), 70);
   [...counts].forEach(([shape, cnt], i) => {
     const sx = mx + (i % perRow) * (chipW + gapC);
     const sy = my + Math.floor(i / perRow) * (chipH + 8);
@@ -250,32 +253,34 @@ function consolePanel(ctx, x, y, w, h, build, cartImg) {
     const cells = SHAPES[shape].cells;
     const rows = Math.max(...cells.map((c) => c[0])) + 1;
     const cols = Math.max(...cells.map((c) => c[1])) + 1;
-    const box = chipW * 0.42;
-    const cs = Math.min(chipW * 0.16, (box - (Math.max(rows, cols) - 1) * 2) / Math.max(rows, cols));
+    const box = chipW * 0.46;
+    const cs = Math.min(chipW * 0.2, (box - (Math.max(rows, cols) - 1) * 2) / Math.max(rows, cols));
     const gw = cols * cs + (cols - 1) * 2;
     const gh = rows * cs + (rows - 1) * 2;
-    const area = chipH - 22;
-    goldCells(ctx, sx + 10 + (box - gw) / 2, sy + 6 + (area - gh) / 2, cells, cs, 2);
+    const area = chipH - 26;
+    goldCells(ctx, sx + 8 + (box - gw) / 2, sy + 6 + (area - gh) / 2, cells, cs, 2);
     ctx.fillStyle = '#ffffff';
-    ctx.font = `800 ${Math.round(chipW * 0.22)}px ${MONO}`;
+    ctx.font = `800 ${Math.round(chipW * 0.19)}px ${MONO}`;
     ctx.textBaseline = 'middle';
-    ctx.fillText(`×${cnt}`, sx + 14 + box, sy + 6 + area / 2);
+    ctx.fillText(`×${cnt}`, sx + 10 + box, sy + 6 + area / 2);
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#c9cbd6';
     ctx.font = `700 11px ${MONO}`;
     ctx.textAlign = 'center';
-    ctx.fillText(`TYPE ${ROMAN[SHAPES[shape].type]}`, sx + chipW / 2, sy + chipH - 9);
+    ctx.fillText(`TYPE ${ROMAN[SHAPES[shape].type]}`, sx + chipW / 2, sy + chipH - 10);
     ctx.textAlign = 'left';
   });
-  my += Math.ceil(n / perRow) * (chipH + 8) + 10;
+  my += chipRows * (chipH + 8);
+  // Roomier gap above the sub stats when the panel has space for it.
+  my += Math.max(6, Math.min(22, bottom - 34 - my));
 
   // Sub stats to look for, as pills
   const subs = [...new Set((build.pieces[0]?.stats?.subs ?? []).map((sub) => sub.stat))];
-  if (subs.length && my + 40 <= bottom + 8) {
+  if (subs.length && my + 42 <= bottom + 8) {
     ctx.fillStyle = K.muted;
     ctx.font = `600 13px ${BODY}`;
     ctx.fillText('Module sub stats to look for', mx, my + 4);
-    my += 14;
+    my += 18;
     // One row of pills when a slightly smaller font makes them fit.
     let f = 13;
     const rowW = () => subs.reduce((t, st) => t + ctx.measureText(st).width + 18 + 7, -7);
