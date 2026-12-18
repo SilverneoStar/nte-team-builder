@@ -6,7 +6,7 @@ import { loadArcArt } from './arcPlayer.js';
 import { portraitPath } from './portraits.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
-import { ARC_BY_ID, arcAccess, arcTag } from '../data/arcs.js';
+import { ARC_BY_ID, arcTag } from '../data/arcs.js';
 import { CARTRIDGE_BY_ID } from '../data/gear.js';
 import { PRESETS } from '../data/presets.js';
 import { AWAKENING_ORDER } from '../data/awakeningOrder.js';
@@ -170,12 +170,11 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
   const sp = skillPriorityFor(c.id);
   const spIcons = sp ? await loadSkillPriorityIcons(c.id) : {};
 
-  const [portrait, elIcon, mascot, arcArt, altArcArt, cartImg, ...rest] = await Promise.all([
+  const [portrait, elIcon, mascot, arcArt, cartImg, ...rest] = await Promise.all([
     loadImage(`${base}characters/hd/${portraitPath(c.id)}`),
     loadImage(`${base}icons/elements/${c.element}.webp`),
     loadImage(`${base}mascot.svg`),
     arc ? loadArcArt(base, arc.id, 256) : null,
-    null,
     best?.cartridge ? loadImage(`${base}icons/cartridges/${best.cartridge}.webp`) : null,
     ...alt.cartridges.map((id) => loadImage(`${base}icons/cartridges/${id}.webp`)),
     ...mates.map((id) => loadImage(`${base}characters/${portraitPath(id)}`)),

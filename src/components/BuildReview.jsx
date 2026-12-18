@@ -1,5 +1,5 @@
 // Cortado's check of a saved build (My build): what's missing, instead of a
-// score (lib/checks.js). The old rating (lib/buildReview.js) is kept but unused.
+// score (lib/checks.js).
 import { useMemo } from 'react';
 import { buildChecks } from '../lib/checks.js';
 import Checks from './Checks.jsx';

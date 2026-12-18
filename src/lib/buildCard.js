@@ -553,14 +553,6 @@ export async function loadAwakeningIcons(characterId) {
  * One step of the awakening order: the orb with the game's awakening icon and a
  * small "A1" tag on its lower edge, or just the "A1" label when there's no icon.
  */
-function luminance(hex) {
-  const m = /^#?([0-9a-f]{6})/i.exec(hex);
-  if (!m) return 0;
-  const n = parseInt(m[1], 16);
-  const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-}
-
 export function drawAwakenStep(ctx, cx, cy, d, color, first, id, icon, tagScale = 0.25) {
   drawOrb(ctx, cx, cy, d / 2, color, first);
   ctx.save();
@@ -791,7 +783,6 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
 
   // Site and socials at the foot of the left column, under the character info.
   // (Instagram: under the Cartridge stats panel, drawn further down.)
-  const linksBottom = H - 74 - 4;
   // Wide: skill priority, then the Awakening order as a 2 × 3 grid, under the
   // character info (the site links move to the footer line).
   if (!ig) {

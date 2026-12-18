@@ -20,7 +20,6 @@
 //
 // Grades use thresholds the player can change (as the Disc checker).
 import { CHARACTERS, CHARACTER_BY_ID } from '../data/characters.js';
-import { ELEMENT_BY_ID } from '../data/elements.js';
 import { CARTRIDGE_BY_ID, MODULE_SUB_STATS, cartridgesFor, unlockedSubs } from '../data/gear.js';
 import { CART_SUB_S, MODULE_SUB_S } from '../data/bestBuild.js';
 import { recommendStats } from '../data/buildProfiles.js';
@@ -212,5 +211,3 @@ export function checkItem(item, { presets = allPresets(), owned = new Set(), wan
   return out.sort(by);
 }
 
-/** An element DMG% main stat's element, for labels. */
-export const elementOfMain = (main) => Object.values(ELEMENT_BY_ID).find((e) => main === `${e.name} DMG%`) ?? null;

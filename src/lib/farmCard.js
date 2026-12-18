@@ -70,17 +70,6 @@ export function footer(ctx, W, H, PAD, ig, bottomGap = 30, note = 'Amounts may c
   });
 }
 
-// Tile accent per material kind (tiers read low → high like the game's rarity colours).
-const KIND = {
-  tier1: '#6fbf73',
-  tier2: '#4f9ee8',
-  tier3: '#a46be8',
-  boss: '#f2c14e',
-  weekly: '#f28b4e',
-  coins: '#c9a46a',
-  life: '#e8488c',
-};
-
 const short = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M` : n >= 1e4 ? `${+(n / 1e3).toFixed(1)}K` : fmt(n));
 
 function panel(ctx, x, y, w, h, title, where) {

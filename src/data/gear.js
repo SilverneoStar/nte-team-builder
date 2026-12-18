@@ -114,16 +114,6 @@ export const MODULE_SLOTS = 4;
 // Stats shown as percentages (everything else is a flat number).
 export const isPercentStat = (stat) => /%$/.test(stat) || stat.startsWith('CRIT');
 
-/**
- * Swaps in a new set of Cartridge stats, keeping any values already entered
- * for the same stat (so loading a suggestion doesn't wipe the player's rolls).
- */
-export function keepCartValues(prev, next) {
-  const old = [prev?.main, ...(prev?.subs ?? [])].filter(Boolean);
-  const keep = (x) => x && { ...x, value: x.value || old.find((o) => o.stat === x.stat)?.value || 0 };
-  return { main: keep(next.main), subs: next.subs.map(keep) };
-}
-
 export const formatStat = (stat, value) => {
   const n = Number(value);
   const text = Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, '');

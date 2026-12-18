@@ -145,8 +145,6 @@ const GAME_MARKS = {
   Shield: 'shield',
 };
 
-export const hasTagIcon = (tag) => tag in ICONS || tag in GAME_MARKS;
-
 export default function TagIcon({ tag, size = 16 }) {
   if (GAME_MARKS[tag]) {
     const url = `url(${import.meta.env.BASE_URL}icons/tags/${GAME_MARKS[tag]}.webp)`;

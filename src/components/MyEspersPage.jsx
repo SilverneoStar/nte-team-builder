@@ -1,5 +1,5 @@
 // "My Espers": every saved My build laid out like shortcuts on a desktop, one
-// icon per Esper, each with Cortado's rating of the build (lib/buildReview.js).
+// icon per Esper, each with Cortado's check of the build (lib/checks.js).
 // Tapping one opens that Esper's My build tab. Also the one place to bring
 // builds in: paste a team or console code, scan an image's QR code with the
 // camera, or upload a team or build image. Ported from the ZZZ site's My Agents.

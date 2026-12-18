@@ -317,8 +317,11 @@ export function groupFamilies(items) {
   return out;
 }
 
-function ItemCard({ item: it }) {
-  if (it.family) return <FamilyCard item={it} />;
+function ItemCard({ item }) {
+  return item.family ? <FamilyCard item={item} /> : <SingleItemCard item={item} />;
+}
+
+function SingleItemCard({ item: it }) {
   const [open, setOpen] = useState(false);
   const used = open ? it.usedBy : it.usedBy.slice(0, USED_SHOWN);
   return (

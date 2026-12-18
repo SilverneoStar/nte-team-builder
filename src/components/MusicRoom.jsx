@@ -740,7 +740,6 @@ export default function MusicRoom() {
   // While music plays and the reader asked for it, the screen stays on.
   const canKeepAwake = useKeepAwake(room.awake && yt.playing);
   const song = playable[yt.index] ?? null;
-  const current = song?.id ?? null;
   // In a whole YouTube playlist, show the song it's on (the playlist's name goes with the album).
   const title = song?.list ? yt.title || song.name : song?.name || yt.title;
   // The beat: what the reader tapped for this song, else the playlist's tempo, else 100.
