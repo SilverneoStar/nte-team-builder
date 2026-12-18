@@ -129,7 +129,8 @@ function tile(ctx, x, y, size, item, img, room) {
     itemName(ctx, item.name, x, y, size, room);
     return;
   }
-  const label = item.label ?? (item.qty == null ? 'as needed' : (item.approx ? `≈${short(item.qty)}` : `×${short(item.qty)}`));
+  const label =
+    item.label ?? (item.qty == null ? 'as needed' : item.approx ? `≈${short(item.qty)}` : `×${short(item.qty)}`);
   ctx.font = `800 ${item.qty == null ? 13 : 18}px ${MONO}`;
   const bw = ctx.measureText(label).width + 16;
   const bh = item.qty == null ? 22 : 26;
@@ -163,7 +164,9 @@ function group(ctx, x, y, w, h, g, imgs, maxSize = 150) {
   // Tile plus a two-line name, centred in the space under the title.
   const top = y + 46 + shift;
   const startY = top + Math.max(6, (y + h - 12 - top - (size + nameH)) / 2);
-  g.items.forEach((item, i) => tile(ctx, startX + i * (size + gap), startY, size, item, imgs.get(item.name), size + gap - 10));
+  g.items.forEach((item, i) =>
+    tile(ctx, startX + i * (size + gap), startY, size, item, imgs.get(item.name), size + gap - 10),
+  );
 }
 
 const ROMAN = { 2: 'II', 3: 'III', 4: 'IV' };
@@ -528,7 +531,15 @@ export async function renderFarmCard(character, { base = '/', scale = 2, format 
     const ARC_HALF = 214;
     const left = H - 96 - r3 - ARC_HALF - GAP;
     group(ctx, RX, r3, half, left, by.money, imgs);
-    group(ctx, RX, r3 + left + GAP, half, ARC_HALF, { ...arcGroup, where: `Lv 20 → ${ARC_MAX_LEVEL} · ${ARC_MATERIAL_SOURCE}` }, imgs);
+    group(
+      ctx,
+      RX,
+      r3 + left + GAP,
+      half,
+      ARC_HALF,
+      { ...arcGroup, where: `Lv 20 → ${ARC_MAX_LEVEL} · ${ARC_MATERIAL_SOURCE}` },
+      imgs,
+    );
     consolePanel(ctx, RX + half + GAP, r3, half, left + GAP + ARC_HALF, build, cartImg);
   } else {
     if (build?.cartridge) {
@@ -756,7 +767,13 @@ export async function renderArcFarmCard(arc, { base = '/', scale = 2, format = '
   ctx.fillStyle = K.muted;
   ctx.font = `600 17px ${BODY}`;
   ctx.fillText(ig ? 'Lv 20 → 80 · 6 ascensions' : 'Level cap 20 → 80 · all 6 ascensions', RX + 24 + hw + 20, HY + 53);
-  drawMascot(ctx, await loadImage(`${base}mascot.svg`), ig ? W - PAD - 96 + 6 : RX + RW - 102, ig ? PAD - 8 : HY - 8, 96);
+  drawMascot(
+    ctx,
+    await loadImage(`${base}mascot.svg`),
+    ig ? W - PAD - 96 + 6 : RX + RW - 102,
+    ig ? PAD - 8 : HY - 8,
+    96,
+  );
 
   // ---- Groups ----
   const GAP = 12;

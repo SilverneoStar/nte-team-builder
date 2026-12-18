@@ -233,6 +233,7 @@ export const CRUCIBLE_STAGE_BY_ID = Object.fromEntries(CRUCIBLE.stages.map((s) =
 export const bossLevel = (stage, difficultyId) =>
   stage.baseLevel + 10 * Math.max(0, CRUCIBLE.difficulties.findIndex((d) => d.id === difficultyId));
 
+// Points for a condition on a stage.
 export const conditionPoints = (stage, points) => points * (stage.tallyOnly ? CRUCIBLE.tallyMultiplier : 1);
 
 /**

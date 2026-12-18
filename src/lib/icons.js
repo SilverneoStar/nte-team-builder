@@ -1,6 +1,7 @@
 // Official element and role icons in public/icons/ (see NOTICE.md).
 const BASE = import.meta.env.BASE_URL;
 
+// Paths to icons.
 export const elementIconUrl = (elementId) => `${BASE}icons/elements/${elementId}.webp`;
 // Just the element symbol, cut out of its round badge (transparent background).
 export const elementSymbolUrl = (elementId) => `${BASE}icons/element-symbols/${elementId}.webp`;
@@ -106,6 +107,7 @@ const MATERIAL_ICONS = new Set([
   'yearning-delusions',
 ]);
 
+// A material name as a file-safe slug.
 export const materialSlug = (name) =>
   name
     .toLowerCase()
@@ -119,6 +121,7 @@ const ICON_VERSION = {
   // (all default to 3; entries here only if bumped again)
   'hollowflower-seed': 4, // new in-game art (CN 1.5), Nov 2026
 };
+// Path to a material's icon, or null.
 export function materialIconUrl(name) {
   const slug = materialSlug(name);
   if (!MATERIAL_ICONS.has(slug)) return null;

@@ -206,6 +206,7 @@ export function recommendStats(characterOrId, cartridgeId = null) {
 // Stats an Esper favours on a Cartridge (from recommendStats), for the editors'
 // "Rec." marks: { main: Map stat → rank, subs: Map stat → rank, text } (rank 0 = best).
 const favCache = new Map();
+// Stats a character favours.
 export function favouredStats(characterOrId, cartridgeId = null) {
   const c = typeof characterOrId === 'string' ? CHARACTER_BY_ID[characterOrId] : characterOrId;
   if (!c) return null;

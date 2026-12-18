@@ -8,6 +8,7 @@ import { decodeTeam } from './share.js';
 
 const KEY = 'nte-team-builder:myBuilds';
 
+// Read all saved builds.
 export function loadMyBuilds() {
   try {
     const map = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -17,6 +18,7 @@ export function loadMyBuilds() {
   }
 }
 
+// Save a build.
 export function saveMyBuild(characterId, build) {
   try {
     const map = loadMyBuilds();

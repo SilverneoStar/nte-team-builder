@@ -49,6 +49,7 @@ const ALL = [...GLOSSARY, ...REACTION_ENTRIES];
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const whoName = (e) => (e.who ? (CHARACTER_BY_ID[e.who[0]]?.name ?? '') : '');
 
+// The Glossary page.
 export default function GlossaryPage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
@@ -174,44 +175,49 @@ export default function GlossaryPage() {
       {groups.map((g) => (
         <section key={g.cat} className="gloss-group" aria-labelledby={`g-${slug(g.cat)}`}>
           <h3 id={`g-${slug(g.cat)}`} className="gloss-group__title">
-            <button type="button" className="gloss-group__toggle" aria-expanded={isOpen(g.cat)} onClick={() => toggle(g.cat)}>
+            <button
+              type="button"
+              className="gloss-group__toggle"
+              aria-expanded={isOpen(g.cat)}
+              onClick={() => toggle(g.cat)}
+            >
               {TOPIC_ICONS[g.cat] && <TermIcon src={TOPIC_ICONS[g.cat]} />}
               {g.cat}
               <span className="chip__n">{g.entries.length}</span>
             </button>
           </h3>
           {isOpen(g.cat) && (
-          <dl className="gloss">
-            {g.entries.map((e) => (
-              <div key={e.term} className="gloss__item">
-                <dt>
-                  {e.elements && (
-                    <span className="gloss__els">
-                      {e.elements.map((el) => (
-                        <ElementGlyph key={el} element={el} size={13} />
-                      ))}
-                    </span>
-                  )}
-                  {!e.elements && GLOSSARY_ICONS[e.term] && <TermIcon src={GLOSSARY_ICONS[e.term]} />}
-                  <span className="gloss__term">{e.term}</span>
-                  {e.also && <span className="gloss__also">{e.also}</span>}
-                  {e.who?.map((id) =>
-                    CHARACTER_BY_ID[id] ? (
-                      <a key={id} href={`#character-${id}`} className="gloss__who" title={CHARACTER_BY_ID[id].name}>
-                        <Portrait character={CHARACTER_BY_ID[id]} size="sm" />
-                        {CHARACTER_BY_ID[id].name}
-                      </a>
-                    ) : null,
-                  )}
-                  {e.kind && <span className="reaction__kind">{e.kind}</span>}
-                </dt>
-                <dd>
-                  {e.text}
-                  {e.related && <span className="gloss__related"> See also: {e.related.join(', ')}.</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
+            <dl className="gloss">
+              {g.entries.map((e) => (
+                <div key={e.term} className="gloss__item">
+                  <dt>
+                    {e.elements && (
+                      <span className="gloss__els">
+                        {e.elements.map((el) => (
+                          <ElementGlyph key={el} element={el} size={13} />
+                        ))}
+                      </span>
+                    )}
+                    {!e.elements && GLOSSARY_ICONS[e.term] && <TermIcon src={GLOSSARY_ICONS[e.term]} />}
+                    <span className="gloss__term">{e.term}</span>
+                    {e.also && <span className="gloss__also">{e.also}</span>}
+                    {e.who?.map((id) =>
+                      CHARACTER_BY_ID[id] ? (
+                        <a key={id} href={`#character-${id}`} className="gloss__who" title={CHARACTER_BY_ID[id].name}>
+                          <Portrait character={CHARACTER_BY_ID[id]} size="sm" />
+                          {CHARACTER_BY_ID[id].name}
+                        </a>
+                      ) : null,
+                    )}
+                    {e.kind && <span className="reaction__kind">{e.kind}</span>}
+                  </dt>
+                  <dd>
+                    {e.text}
+                    {e.related && <span className="gloss__related"> See also: {e.related.join(', ')}.</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           )}
         </section>
       ))}
@@ -242,8 +248,8 @@ export default function GlossaryPage() {
             Glossary handbook
           </h3>
           <p className="muted small">
-            Every term on this page as a phone-sized PDF, mapped by topic, to read offline or translate. The term
-            sheet lists each term with an ID, plus the official Esper, Arc and item names in every game language.
+            Every term on this page as a phone-sized PDF, mapped by topic, to read offline or translate. The term sheet
+            lists each term with an ID, plus the official Esper, Arc and item names in every game language.
           </p>
           <div className="gloss-handbook__actions">
             <a className="btn" href={`${BASE}handbook/NTE-Glossary-Handbook.pdf`} download>
@@ -278,6 +284,7 @@ function familyName(names) {
 }
 const stripTier = (t) => t.replace(/^Tier \d /, '').replace(/^./, (c) => c.toUpperCase());
 
+// Group tiered items (T1, T2, T3) into families.
 export function groupFamilies(items) {
   const out = [];
   for (let i = 0; i < items.length; i++) {
@@ -302,7 +309,9 @@ export function groupFamilies(items) {
       return tiers.length === run.length ? g : `${g} (T${tiers.join(', T')})`;
     });
     const seen = new Set();
-    const usedBy = run.flatMap((m) => m.usedBy).filter((u) => !seen.has(`${u.kind}${u.id}`) && seen.add(`${u.kind}${u.id}`));
+    const usedBy = run
+      .flatMap((m) => m.usedBy)
+      .filter((u) => !seen.has(`${u.kind}${u.id}`) && seen.add(`${u.kind}${u.id}`));
     out.push({
       family: true,
       name: familyName(run.map((m) => m.name)),
@@ -317,10 +326,12 @@ export function groupFamilies(items) {
   return out;
 }
 
+// One glossary item, or a family of tiers.
 function ItemCard({ item }) {
   return item.family ? <FamilyCard item={item} /> : <SingleItemCard item={item} />;
 }
 
+// One item and who uses it.
 function SingleItemCard({ item: it }) {
   const [open, setOpen] = useState(false);
   const used = open ? it.usedBy : it.usedBy.slice(0, USED_SHOWN);
@@ -370,6 +381,7 @@ function SingleItemCard({ item: it }) {
   );
 }
 
+// Espers who use an item.
 function UsedBy({ usedBy }) {
   const [open, setOpen] = useState(false);
   if (!usedBy.length) return null;
@@ -399,6 +411,7 @@ function UsedBy({ usedBy }) {
   );
 }
 
+// A family of tiered items.
 function FamilyCard({ item: it }) {
   return (
     <li className="item item--family" id={`item-${slug(it.name)}`}>

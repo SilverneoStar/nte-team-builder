@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ENDGAME } from '../data/endgame.js';
 import { estimateStats, fmtGoal, goalsOf, loadMyStats, saveMyStats } from '../lib/statGoals.js';
 
+// The reader's stats against the goals.
 export default function StatProgress({ character: c, build }) {
   const goals = goalsOf(c);
   const [mine, setMine] = useState(() => loadMyStats(c.id));
@@ -28,7 +29,9 @@ export default function StatProgress({ character: c, build }) {
   const have = goals.filter((g) => Number.isFinite(eff[g.stat]));
   const met = have.filter((g) => eff[g.stat] >= g.value);
   // Next: the goal furthest behind.
-  const behind = have.filter((g) => eff[g.stat] < g.value).sort((a, b) => eff[a.stat] / a.value - eff[b.stat] / b.value)[0];
+  const behind = have
+    .filter((g) => eff[g.stat] < g.value)
+    .sort((a, b) => eff[a.stat] / a.value - eff[b.stat] / b.value)[0];
   const note = ENDGAME[c.id]?.notes?.find((n) => /before|after|buff/i.test(n));
   return (
     <section className="statprog" aria-labelledby="statprog-title">

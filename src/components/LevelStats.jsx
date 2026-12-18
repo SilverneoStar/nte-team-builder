@@ -3,6 +3,7 @@ import { levelStats } from '../data/levelStats.js';
 import StatIcon from './StatIcon.jsx';
 import { fmt } from '../lib/format.js';
 
+// Stats by level.
 export default function LevelStats({ character: c }) {
   const data = levelStats(c.id);
   if (!data || c.upcoming) return null;

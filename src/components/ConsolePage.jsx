@@ -74,6 +74,7 @@ export function ShapeGlyph({ shape, size = 10, className = '' }) {
   );
 }
 
+// The Console page: fit modules on the grid.
 export default function ConsolePage({ characterId, activeTeam, onEquip }) {
   const charId = CHARACTER_CONSOLE[characterId] ? characterId : PLAYABLE[0].id;
   const character = CHARACTER_BY_ID[charId];
@@ -356,8 +357,8 @@ export default function ConsolePage({ characterId, activeTeam, onEquip }) {
                 Fill all module values
               </button>
               <span className="muted small">
-                Pick each module’s level and sub stats, and this fills the numbers: S-rank sub values, and main ATK
-                and HP for Lv 20 modules. Values you’ve entered stay.
+                Pick each module’s level and sub stats, and this fills the numbers: S-rank sub values, and main ATK and
+                HP for Lv 20 modules. Values you’ve entered stay.
               </span>
             </p>
           )}
@@ -460,7 +461,14 @@ export default function ConsolePage({ characterId, activeTeam, onEquip }) {
               </h3>
               <FillValuesButton value={cartStats} onChange={setCartStats} />
             </div>
-            <CartStatsEditor fillButton={false} value={cartStats} onChange={setCartStats} character={character} cartridge={cartridge} idPrefix="ccs" />
+            <CartStatsEditor
+              fillButton={false}
+              value={cartStats}
+              onChange={setCartStats}
+              character={character}
+              cartridge={cartridge}
+              idPrefix="ccs"
+            />
             <StatAdvice character={character} cartridge={cartridge} />
             <p className="muted small">
               Enter the values shown on your Cartridge. They’re added to the Arc’s stats under Bonus stats on the team
@@ -468,9 +476,7 @@ export default function ConsolePage({ characterId, activeTeam, onEquip }) {
             </p>
           </section>
 
-          {!spec && (
-            <p className="muted small">{character.name}’s module bonus isn’t published yet.</p>
-          )}
+          {!spec && <p className="muted small">{character.name}’s module bonus isn’t published yet.</p>}
           {spec && (
             <section aria-labelledby="console-spec">
               <h3 id="console-spec" className="mini-title">
@@ -734,6 +740,7 @@ export function MiniBoard({ layout, pieces, cell = 9 }) {
 // unlock at module Lv 5, 10, 15 and 20.
 const MODULE_LEVELS = Array.from({ length: MODULE_MAX_LEVEL + 1 }, (_, i) => i);
 
+// Edit one module's stats.
 function ModuleEditor({ piece, index, onChange, onRemove, onClose }) {
   const st = piece.stats ?? { hp: 0, atk: 0, subs: [null, null, null, null] };
   const level = moduleLevel(st);

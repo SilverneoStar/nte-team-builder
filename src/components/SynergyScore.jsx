@@ -5,12 +5,16 @@
 // the ZZZ site, with NTE's own mechanics in the score.
 import { useMemo, useState } from 'react';
 import { MASCOT_HATS, Star, Tail } from './Mascot.jsx';
-import { SYNERGY_MOODS as MOODS, SYNERGY_RANKS, SYNERGY_RANK_STOPS as RANK_STOPS, synergyScore } from '../lib/synergy.js';
+import {
+  SYNERGY_MOODS as MOODS,
+  SYNERGY_RANKS,
+  SYNERGY_RANK_STOPS as RANK_STOPS,
+  synergyScore,
+} from '../lib/synergy.js';
 
 import { useShowBeta } from '../lib/betaInfo.js';
 
 const BASE = import.meta.env.BASE_URL;
-
 
 /** Cortado with the rank letter on its face screen. */
 export function RankCortado({ rank }) {
@@ -80,6 +84,7 @@ export function RankCortado({ rank }) {
   );
 }
 
+// The team's synergy score and reasons.
 export default function SynergyScore({ members, loadouts }) {
   const [open, setOpen] = useState(false);
   const beta = useShowBeta();
@@ -110,8 +115,8 @@ export default function SynergyScore({ members, loadouts }) {
             : next
               ? `${next.min - score} more for ${next.rank}.`
               : 'Top rank.'}{' '}
-          {geared ? 'Includes the equipped gear. ' : 'Equip Arcs and Cartridges to count gear too. '}A guide
-          to how well the team fits together, not to its damage.
+          {geared ? 'Includes the equipped gear. ' : 'Equip Arcs and Cartridges to count gear too. '}A guide to how well
+          the team fits together, not to its damage.
         </p>
         <button type="button" className="syn-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Hide breakdown' : 'Show breakdown'}

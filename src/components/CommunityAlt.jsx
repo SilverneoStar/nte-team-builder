@@ -33,6 +33,7 @@ export function CommunityAwaken({ character: c, nested = false }) {
   );
 }
 
+// A community build, shown as an alternative.
 export default function CommunityAlt({ character: c }) {
   const b = COMMUNITY_BUILDS[c.id];
   if (!b) return null;

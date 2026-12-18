@@ -18,6 +18,7 @@ const orList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(',
 // Boss icons cropped from the in-game Crucible screens (public/bosses/).
 const BASE = import.meta.env.BASE_URL;
 const bossSlug = (boss) => boss.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+// A boss icon.
 function BossIcon({ stage, size }) {
   return (
     <img
@@ -54,6 +55,7 @@ function OptionRow({ label, options, value, onChange, stage }) {
   );
 }
 
+// An element's name with its icon.
 function ElementName({ id }) {
   return (
     <span className="crux-el">
@@ -63,6 +65,7 @@ function ElementName({ id }) {
   );
 }
 
+// The Endgame page.
 export default function EndgamePage({ stageId, activeTeam }) {
   const stage = CRUCIBLE_STAGE_BY_ID[stageId] ?? STAGES[0];
   // Picks per stage, kept while you switch between bosses.
@@ -85,9 +88,7 @@ export default function EndgamePage({ stageId, activeTeam }) {
     [activeTeam],
   );
   const freeRes = teamEls.size ? (stage.resists ?? []).filter((el) => !teamEls.has(el)) : [];
-  const hitters = stage.weakness
-    ? CHARACTERS.filter((c) => c.element === stage.weakness && !c.upcoming)
-    : [];
+  const hitters = stage.weakness ? CHARACTERS.filter((c) => c.element === stage.weakness && !c.upcoming) : [];
 
   return (
     <div className="page">
@@ -109,7 +110,9 @@ export default function EndgamePage({ stageId, activeTeam }) {
           >
             <BossIcon stage={s} size={26} />
             {s.boss}
-            {s.weakness && <ElementGlyph element={s.weakness} size={14} title={`Weak to ${ELEMENT_BY_ID[s.weakness].name}`} />}
+            {s.weakness && (
+              <ElementGlyph element={s.weakness} size={14} title={`Weak to ${ELEMENT_BY_ID[s.weakness].name}`} />
+            )}
           </button>
         ))}
       </div>
@@ -138,7 +141,9 @@ export default function EndgamePage({ stageId, activeTeam }) {
           <dl className="crux__facts">
             <div>
               <dt>Weak to</dt>
-              <dd>{stage.weakness ? <ElementName id={stage.weakness} /> : <span className="muted">None shown</span>}</dd>
+              <dd>
+                {stage.weakness ? <ElementName id={stage.weakness} /> : <span className="muted">None shown</span>}
+              </dd>
             </div>
             <div>
               <dt>Resistance conditions</dt>
@@ -153,8 +158,8 @@ export default function EndgamePage({ stageId, activeTeam }) {
         {stage.about && <p className="crux__about">{stage.about}</p>}
         {stage.tallyOnly && (
           <p className="banner">
-            This stage gives no rewards of its own. Its score counts toward the {fmt(CRUCIBLE.scoreRewardTotal)}{' '}
-            Score Reward total, and its conditions are worth {CRUCIBLE.tallyMultiplier}× the usual points.
+            This stage gives no rewards of its own. Its score counts toward the {fmt(CRUCIBLE.scoreRewardTotal)} Score
+            Reward total, and its conditions are worth {CRUCIBLE.tallyMultiplier}× the usual points.
           </p>
         )}
 
@@ -170,7 +175,10 @@ export default function EndgamePage({ stageId, activeTeam }) {
                 aria-pressed={picks.difficulty === d.id}
                 onClick={() => setPicks({ difficulty: d.id })}
               >
-                {d.label} <span className="crux-pts">Lv {bossLevel(stage, d.id)} · ×{d.multiplier}</span>
+                {d.label}{' '}
+                <span className="crux-pts">
+                  Lv {bossLevel(stage, d.id)} · ×{d.multiplier}
+                </span>
               </button>
             ))}
           </div>
@@ -201,9 +209,27 @@ export default function EndgamePage({ stageId, activeTeam }) {
           </ul>
         </div>
 
-        <OptionRow label="Target time" options={C.targetTime} value={picks.time} onChange={(time) => setPicks({ time })} stage={stage} />
-        <OptionRow label="Enemy HP Up" options={C.enemyHp} value={picks.hp} onChange={(hp) => setPicks({ hp })} stage={stage} />
-        <OptionRow label="Enemy ATK Up" options={C.enemyAtk} value={picks.atk} onChange={(atk) => setPicks({ atk })} stage={stage} />
+        <OptionRow
+          label="Target time"
+          options={C.targetTime}
+          value={picks.time}
+          onChange={(time) => setPicks({ time })}
+          stage={stage}
+        />
+        <OptionRow
+          label="Enemy HP Up"
+          options={C.enemyHp}
+          value={picks.hp}
+          onChange={(hp) => setPicks({ hp })}
+          stage={stage}
+        />
+        <OptionRow
+          label="Enemy ATK Up"
+          options={C.enemyAtk}
+          value={picks.atk}
+          onChange={(atk) => setPicks({ atk })}
+          stage={stage}
+        />
         {(stage.resists ?? []).map((el) => (
           <OptionRow
             key={el}
@@ -217,13 +243,15 @@ export default function EndgamePage({ stageId, activeTeam }) {
 
         {freeRes.length > 0 && (
           <p className="crux-free">
-            Your team “{activeTeam.name}” doesn’t deal {orList(freeRes.map((el) => ELEMENT_BY_ID[el].name))}{' '}
-            damage, so {freeRes.length === 1 ? 'that resistance is' : 'those resistances are'} free points.{' '}
+            Your team “{activeTeam.name}” doesn’t deal {orList(freeRes.map((el) => ELEMENT_BY_ID[el].name))} damage, so{' '}
+            {freeRes.length === 1 ? 'that resistance is' : 'those resistances are'} free points.{' '}
             <button
               type="button"
               className="btn btn--quiet btn--small"
               onClick={() =>
-                setPicks({ res: { ...picks.res, ...Object.fromEntries(freeRes.map((el) => [el, C.resistance.length - 1])) } })
+                setPicks({
+                  res: { ...picks.res, ...Object.fromEntries(freeRes.map((el) => [el, C.resistance.length - 1])) },
+                })
               }
             >
               Take them at +30%

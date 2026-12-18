@@ -9,6 +9,7 @@ import { ABILITY_BONUS } from '../data/maxStats.js';
 const NAMES = { 'DMG%': 'DMG Bonus' };
 const show = (row, v) => (row.pct ? `${Number.isInteger(v) ? v : v.toFixed(1)}%` : fmt(v));
 
+// Stats with the chosen gear.
 export default function GearStats({ character: c, gear, title = 'Stats with this gear' }) {
   const [level, setLevel] = useState('80');
   const [withAbility, setWithAbility] = useState(false);
@@ -20,8 +21,8 @@ export default function GearStats({ character: c, gear, title = 'Stats with this
       <section className="gear-totals" aria-label={title}>
         <p className="mini-title">{title}</p>
         <p className="muted small">
-          {c.name}’s base HP, ATK and DEF aren’t on the site yet, so the totals can’t be worked out. They’ll show
-          here once they’re added.
+          {c.name}’s base HP, ATK and DEF aren’t on the site yet, so the totals can’t be worked out. They’ll show here
+          once they’re added.
         </p>
       </section>
     );
@@ -46,8 +47,15 @@ export default function GearStats({ character: c, gear, title = 'Stats with this
         <label className="gear-totals__ability">
           <input type="checkbox" checked={withAbility} onChange={(e) => setWithAbility(e.target.checked)} />
           <span>
-            Count {c.name}’s own bonuses ({Object.entries(ab).map(([st, v]) => formatStat(st, v)).join(', ')})
-            <span className="muted small"> · they come with progress, so tick this if your bare in-game stats show them</span>
+            Count {c.name}’s own bonuses (
+            {Object.entries(ab)
+              .map(([st, v]) => formatStat(st, v))
+              .join(', ')}
+            )
+            <span className="muted small">
+              {' '}
+              · they come with progress, so tick this if your bare in-game stats show them
+            </span>
           </span>
         </label>
       )}
@@ -78,9 +86,7 @@ export default function GearStats({ character: c, gear, title = 'Stats with this
       {s.other.length > 0 && (
         <p className="muted small">Also: {s.other.map((o) => formatStat(o.stat, o.value)).join(' · ')}</p>
       )}
-      <p className="muted small">
-        Conditional bonuses (Arc passives, 4-piece set effects) aren’t counted.
-      </p>
+      <p className="muted small">Conditional bonuses (Arc passives, 4-piece set effects) aren’t counted.</p>
     </section>
   );
 }

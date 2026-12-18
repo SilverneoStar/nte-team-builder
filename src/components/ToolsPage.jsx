@@ -17,7 +17,10 @@ import PullCalculator, { PullSimulator } from './PullCalculator.jsx';
 export default function ToolsPage({ characterId, tool }) {
   const showBeta = useShowBeta();
   const list = useMemo(
-    () => CHARACTERS.filter((c) => CHARACTER_CONSOLE[c.id] && (!c.upcoming || showBeta)).sort((x, y) => x.name.localeCompare(y.name)),
+    () =>
+      CHARACTERS.filter((c) => CHARACTER_CONSOLE[c.id] && (!c.upcoming || showBeta)).sort((x, y) =>
+        x.name.localeCompare(y.name),
+      ),
     [showBeta],
   );
   const c = list.find((x) => x.id === characterId) ?? null;
@@ -27,7 +30,21 @@ export default function ToolsPage({ characterId, tool }) {
         <MatchaPeek />
         <h2 className="page__title">Tools</h2>
         <p className="muted">Helpers for planning gear and pulls, kept here so Esper pages stay tidy.</p>
-        <ToolSwitch current={tool === 'collection' ? 'collection' : tool === 'cartridges' ? 'cartridge-checker' : tool === 'pulls' ? 'pull-calculator' : tool === 'sim' ? 'pull-simulator' : tool === 'worth' ? 'worth-pulling' : 'tools'} />
+        <ToolSwitch
+          current={
+            tool === 'collection'
+              ? 'collection'
+              : tool === 'cartridges'
+                ? 'cartridge-checker'
+                : tool === 'pulls'
+                  ? 'pull-calculator'
+                  : tool === 'sim'
+                    ? 'pull-simulator'
+                    : tool === 'worth'
+                      ? 'worth-pulling'
+                      : 'tools'
+          }
+        />
       </header>
       {tool === 'collection' && <EsperCollection />}
       {tool === 'worth' && <EsperCollection key="worth" mode="pulls" />}
@@ -35,32 +52,36 @@ export default function ToolsPage({ characterId, tool }) {
       {tool === 'pulls' && <PullCalculator />}
       {tool === 'sim' && <PullSimulator />}
       {!tool && (
-      <section className="tool">
-        <h3 className="mini-title">Compare gear</h3>
-        <p className="muted small">
-          Pick an Esper, then two Arc and Cartridge set combinations to see which suits them better: a fit score, in-combat stats and what each piece turns on.
-        </p>
-        <label className="tool__agent">
-          {c ? <Portrait character={c} size="sm" /> : <span className="tool__agent-empty" aria-hidden="true" />}
-          <span className="setcmp__field">
-            <span>Esper</span>
-            <select value={c?.id ?? ''} onChange={(e) => navigate(e.target.value ? `tools-${e.target.value}` : 'tools')}>
-              <option value="">Pick an Esper</option>
-              {list.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
-          </span>
-          {c && (
-            <a className="muted small tool__link" href={`#character-${c.id}`}>
-              {c.name}’s page →
-            </a>
-          )}
-        </label>
-        {c && <GearCompare key={c.id} character={CHARACTER_BY_ID[c.id]} />}
-      </section>
+        <section className="tool">
+          <h3 className="mini-title">Compare gear</h3>
+          <p className="muted small">
+            Pick an Esper, then two Arc and Cartridge set combinations to see which suits them better: a fit score,
+            in-combat stats and what each piece turns on.
+          </p>
+          <label className="tool__agent">
+            {c ? <Portrait character={c} size="sm" /> : <span className="tool__agent-empty" aria-hidden="true" />}
+            <span className="setcmp__field">
+              <span>Esper</span>
+              <select
+                value={c?.id ?? ''}
+                onChange={(e) => navigate(e.target.value ? `tools-${e.target.value}` : 'tools')}
+              >
+                <option value="">Pick an Esper</option>
+                {list.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            </span>
+            {c && (
+              <a className="muted small tool__link" href={`#character-${c.id}`}>
+                {c.name}’s page →
+              </a>
+            )}
+          </label>
+          {c && <GearCompare key={c.id} character={CHARACTER_BY_ID[c.id]} />}
+        </section>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ const GRADIENTS = {
   B: ['#c35bff', '#7f7dff', '#47d9ff'],
 };
 
+// A rank letter badge (S, A, B).
 export default function RankBadge({ rank, size = 22 }) {
   const stops = GRADIENTS[rank] ?? ['#d7dbe4', '#a9b0bf', '#7d869a'];
   const id = `rank-grad-${useId().replace(/:/g, '')}`;

@@ -20,13 +20,17 @@ function stacksOf(text) {
   return m ? Math.min(n(m[1]), 15) : 1;
 }
 
+// Read buffs out of skill text.
 export function parseBuffs(texts) {
   const out = [];
   for (const block of texts.filter(Boolean)) {
     for (const raw of String(block).split(/(?<=[.;])\s+(?=[A-Z])/)) {
       const s = raw.trim();
       if (!s || /(taken|received|enemy's DMG|enemies deal)/i.test(s)) continue;
-      const squad = /(all allies|whole team|the team’s|the team's|team’s|team's|all squad|all party|every ally|allies’|allies')/i.test(s);
+      const squad =
+        /(all allies|whole team|the team’s|the team's|team’s|team's|all squad|all party|every ally|allies’|allies')/i.test(
+          s,
+        );
       const multi = /(each|per stack|stacks?|every)/i.test(s);
       const k = multi ? stacksOf(s) : 1;
       const part = MOVES.test(s.replace(/after (casting|using|the wearer casts|landing)[^,.;]*/gi, ''));
@@ -43,15 +47,23 @@ export function parseBuffs(texts) {
       take(new RegExp(`ignores? (?:another )?([\\d.]+)% (${ELS}) RES(?:; ([\\d.]+)% for \\d+s)?`, 'gi'), (m) =>
         push('RES ignored', Math.max(n(m[1]), m[3] ? n(m[3]) : 0) / k, { el: m[2].toLowerCase(), res: true }),
       );
-      take(/ignores? (?:another )?([\d.]+)% (?:of )?(?:enemy |the enemy's |enemy’s )?DEF/gi, (m) => push('DEF ignored', n(m[1]) / k));
+      take(/ignores? (?:another )?([\d.]+)% (?:of )?(?:enemy |the enemy's |enemy’s )?DEF/gi, (m) =>
+        push('DEF ignored', n(m[1]) / k),
+      );
       take(new RegExp(`(${ELS}) DMG(?: Bonus)? \\+([\\d.]+)%|\\+([\\d.]+)% (${ELS}) DMG`, 'gi'), (m) =>
         push('DMG%', n(m[2] ?? m[3]), { el: (m[1] ?? m[4]).toLowerCase(), part }),
       );
-      take(/Crit(?:ical)? Rate (?:\+|by )([\d.]+)%|\+([\d.]+)% Crit(?:ical)? Rate/gi, (m) => push('CRIT Rate', n(m[1] ?? m[2])));
-      take(/Crit(?:ical)? DMG (?:\+|by )([\d.]+)%|\+([\d.]+)% Crit(?:ical)? DMG/gi, (m) => push('CRIT DMG', n(m[1] ?? m[2])));
+      take(/Crit(?:ical)? Rate (?:\+|by )([\d.]+)%|\+([\d.]+)% Crit(?:ical)? Rate/gi, (m) =>
+        push('CRIT Rate', n(m[1] ?? m[2])),
+      );
+      take(/Crit(?:ical)? DMG (?:\+|by )([\d.]+)%|\+([\d.]+)% Crit(?:ical)? DMG/gi, (m) =>
+        push('CRIT DMG', n(m[1] ?? m[2])),
+      );
       take(/(?:^|[^\w])ATK (?:\+|by )([\d.]+)%|\+([\d.]+)% ATK/g, (m) => push('ATK%', n(m[1] ?? m[2])));
       take(/Max HP (?:\+|by )([\d.]+)%|(?:^|[^\w])HP (?:\+|by )([\d.]+)%/g, (m) => push('HP%', n(m[1] ?? m[2])));
-      take(/(?:DMG(?: Bonus)?|DMG dealt) (?:\+|by )([\d.]+)%|\+([\d.]+)% DMG|([\d.]+)% DMG Bonus/g, (m) => push('DMG%', n(m[1] ?? m[2] ?? m[3]), { part }));
+      take(/(?:DMG(?: Bonus)?|DMG dealt) (?:\+|by )([\d.]+)%|\+([\d.]+)% DMG|([\d.]+)% DMG Bonus/g, (m) =>
+        push('DMG%', n(m[1] ?? m[2] ?? m[3]), { part }),
+      );
     }
   }
   return out;

@@ -7,13 +7,18 @@ import StatIcon from './StatIcon.jsx';
 const label = (key, c) =>
   key === 'element' ? `${ELEMENT_BY_ID[c.element].name} DMG` : ENDGAME_STATS.find(([k]) => k === key)[1];
 
+// Recommended endgame stats.
 function StatList({ stats, character }) {
   return (
     <dl className="endgame__list">
       {ENDGAME_STATS.filter(([k]) => stats[k]).map(([k]) => (
         <div key={k}>
           <dt>
-            {k === 'element' ? <ElementGlyph element={character.element} size={14} /> : <StatIcon stat={label(k, character)} size={14} />}{' '}
+            {k === 'element' ? (
+              <ElementGlyph element={character.element} size={14} />
+            ) : (
+              <StatIcon stat={label(k, character)} size={14} />
+            )}{' '}
             {label(k, character)}
           </dt>
           <dd>{stats[k]}</dd>
@@ -23,6 +28,7 @@ function StatList({ stats, character }) {
   );
 }
 
+// A stat priority, as ordered groups.
 function Priority({ title, text }) {
   const groups = parsePriority(text);
   if (!groups.length) return null;

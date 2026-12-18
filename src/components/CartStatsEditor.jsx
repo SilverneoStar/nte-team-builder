@@ -30,7 +30,14 @@ export function FillValuesButton({ value, onChange }) {
 }
 
 // fillButton: false when the page shows FillValuesButton in its own header.
-export default function CartStatsEditor({ value, onChange, idPrefix = 'cs', character = null, cartridge = null, fillButton = true }) {
+export default function CartStatsEditor({
+  value,
+  onChange,
+  idPrefix = 'cs',
+  character = null,
+  cartridge = null,
+  fillButton = true,
+}) {
   const fav = character ? favouredStats(character, cartridge) : null;
   const order = (opts, map) =>
     map ? [...opts].sort((a, b) => (map.has(a) ? map.get(a) : 99) - (map.has(b) ? map.get(b) : 99)) : opts;
@@ -94,15 +101,14 @@ function StatRow({ id, kind, label, options, value, onChange, rec = null, off = 
   };
   const pct = value && isPercentStat(value.stat);
   return (
-    <div className={`${value ? 'cstat cstat--on' : 'cstat'}${off ? ' is-off' : ''}`} title={off ? 'Not one of this character’s favoured stats' : undefined}>
+    <div
+      className={`${value ? 'cstat cstat--on' : 'cstat'}${off ? ' is-off' : ''}`}
+      title={off ? 'Not one of this character’s favoured stats' : undefined}
+    >
       <label className="cstat__label" htmlFor={id}>
         {label}
       </label>
-      <select
-        id={id}
-        value={value?.stat ?? ''}
-        onChange={(e) => pick(e.target.value)}
-      >
+      <select id={id} value={value?.stat ?? ''} onChange={(e) => pick(e.target.value)}>
         <option value="">—</option>
         {options.map((o) => (
           <option key={o} value={o}>

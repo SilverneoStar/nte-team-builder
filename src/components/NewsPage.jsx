@@ -11,6 +11,7 @@ import Portrait from './Portrait.jsx';
 
 const BASE = import.meta.env.BASE_URL;
 
+// A redeem code with a Copy button.
 function CopyCode({ code }) {
   const [done, setDone] = useState(false);
   const copy = async () => {
@@ -29,6 +30,7 @@ function CopyCode({ code }) {
   );
 }
 
+// A news card: image, title and text.
 function Card({ image, title, kicker, text }) {
   return (
     <article className="news-card">
@@ -40,6 +42,7 @@ function Card({ image, title, kicker, text }) {
   );
 }
 
+// The What's New page.
 export default function NewsPage() {
   return (
     <div className="page news">
@@ -171,7 +174,15 @@ export default function NewsPage() {
         <Carousel steady label="Outfits" perView={1} perViewWide={2}>
           {OUTFITS.map((o) => (
             <article key={o.who} className="news-card">
-              {o.image && <img className="news-img news-img--full" src={`${BASE}${o.image}`} alt="" loading="lazy" decoding="async" />}
+              {o.image && (
+                <img
+                  className="news-img news-img--full"
+                  src={`${BASE}${o.image}`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
               <p className="news-kicker">{CHARACTER_BY_ID[o.who].name}</p>
               <ul className="news-pairs">
                 {o.items.map(([name, how]) => (

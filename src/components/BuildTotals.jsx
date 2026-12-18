@@ -6,6 +6,7 @@ import { MAX_LEVEL, ascensionCost } from '../data/ascension.js';
 import { skillCost } from '../data/skills.js';
 import { fmt } from '../lib/format.js';
 
+// A list of materials with counts.
 function MatList({ items }) {
   return (
     <ul className="mats">

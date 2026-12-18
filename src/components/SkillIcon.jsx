@@ -31,6 +31,7 @@ export function SkillIconCredit({ character }) {
   );
 }
 
+// A skill's icon.
 export default function SkillIcon({ character, k, size = 42, placeholder = false }) {
   const src = skillIconUrl(character, k);
   // In a list where other rows have icons, an empty disc keeps the names lined up.

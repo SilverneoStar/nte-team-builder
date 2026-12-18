@@ -4,6 +4,7 @@ import MaterialIcon from './MaterialIcon.jsx';
 import { SUBSTITUTE_SHOP, arcShortcuts, characterShortcuts } from '../data/substitutes.js';
 import { fmt } from '../lib/format.js';
 
+// Quick links for a character or Arc.
 export default function Shortcuts({ character = null, arc = null }) {
   const items = character ? characterShortcuts(character.id) : arcShortcuts(arc);
   if (!items.length) return null;

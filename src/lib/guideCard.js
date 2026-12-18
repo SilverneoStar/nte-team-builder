@@ -369,7 +369,8 @@ export async function renderGuideCard(character, { base = '/', scale = 2 } = {})
     const tagOpts = { size: 15, color: K.fg };
     const tw = tagPillsWidth(ctx, c.tags, tagMarks, tagOpts);
     if (hy + 16 + 28 <= PY + PH) drawTagPills(ctx, c.tags, tagMarks, TX, hy + 16, W - PAD - TX, tagOpts);
-    else if (factsEnd + 24 + tw <= W - PAD) drawTagPills(ctx, c.tags, tagMarks, factsEnd + 24, factsY - 21, tw + 1, tagOpts);
+    else if (factsEnd + 24 + tw <= W - PAD)
+      drawTagPills(ctx, c.tags, tagMarks, factsEnd + 24, factsY - 21, tw + 1, tagOpts);
     else drawTagPills(ctx, c.tags, tagMarks, TX, PY + PH - 28, W - PAD - TX, { ...tagOpts, size: 13 });
   }
 
@@ -439,9 +440,16 @@ export async function renderGuideCard(character, { base = '/', scale = 2 } = {})
       y += 14;
       // Smaller icons leave the Awakening order room to sit under them at a good size.
       const tight = end - y < 200;
-      y += drawSkillPriority(ctx, sp.tiers, spIcons, ix, y, iw, {
-        d: tight ? 48 : 60, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor, labelPx: 16,
-      }) + 26;
+      y +=
+        drawSkillPriority(ctx, sp.tiers, spIcons, ix, y, iw, {
+          d: tight ? 48 : 60,
+          font: BODY,
+          color: K.fg,
+          muted: K.muted,
+          disc: K.inset,
+          accent: elColor,
+          labelPx: 16,
+        }) + 26;
     }
     statsY = y;
   }
@@ -497,7 +505,6 @@ export async function renderGuideCard(character, { base = '/', scale = 2 } = {})
   }
 
   if (!awakeningDone && statsEnd - statsY >= 52) drawAwakening(RX + 22, COL - 44, statsY, statsEnd);
-
 
   // ---- Arcs ----
   panel(ctx, LX, R2Y, COL, ROW2, 'ARCS', elColor);

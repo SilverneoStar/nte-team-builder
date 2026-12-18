@@ -3,6 +3,7 @@ import { LEAKS } from '../data/leaks.js';
 import { useShowBeta } from '../lib/betaInfo.js';
 import BetaHidden from './BetaHidden.jsx';
 
+// Beta info for an Esper (hidden by default).
 export default function LeakSection({ character: c }) {
   const showBeta = useShowBeta();
   const leak = LEAKS[c.id];

@@ -12,6 +12,7 @@ import { loadMyBuilds } from '../lib/myBuilds.js';
 
 const fmt = (k, v) => (k === 'ATK' ? Math.round(v).toLocaleString('en') : `${Math.round(v * 10) / 10}%`);
 
+// Pick an Arc and Cartridges to compare.
 function Picker({ label, value, onChange, character, showBeta }) {
   const ranked = rankedArcs(character);
   const arcs = ARCS.filter((a) => a.type === character.arcType && (!a.upcoming || showBeta));
@@ -83,6 +84,7 @@ function Picker({ label, value, onChange, character, showBeta }) {
 
 const rankText = (r) => (r === 0 ? '#1 pick' : r > 0 ? `#${r + 1} pick` : 'Not in the guides');
 
+// Compare two gear setups side by side.
 export default function GearCompare({ character: c }) {
   const showBeta = useShowBeta();
   const mine = useMemo(() => loadMyBuilds()[c.id] ?? null, [c.id]);
@@ -91,21 +93,31 @@ export default function GearCompare({ character: c }) {
     const sets = cartridgesFor(c);
     const mix = Math.min(5, (mine?.arcDupes ?? 0) + 1);
     const A = { arc: mine?.arc ?? arcs[0] ?? null, cartridge: mine?.cartridge ?? sets[0] ?? CARTRIDGES[0].id, mix };
-    const B = { arc: arcs.find((x) => x !== A.arc) ?? A.arc, cartridge: sets.find((x) => x !== A.cartridge) ?? A.cartridge, mix: 1 };
+    const B = {
+      arc: arcs.find((x) => x !== A.arc) ?? A.arc,
+      cartridge: sets.find((x) => x !== A.cartridge) ?? A.cartridge,
+      mix: 1,
+    };
     return { A, B };
   });
   const list = AWAKENINGS[c.id] ?? [];
   const [awakened, setAwakened] = useState(() => (mine?.awakeningOrder ?? []).slice(0, awakenLevel(c.id)));
   const canUseMine = !!(mine?.pieces?.length || mine?.cartStats?.main?.stat);
   const [useMine, setUseMine] = useState(canUseMine);
-  const res = useMemo(() => compareGear(c, A, B, awakened, useMine && canUseMine ? mine : null), [c, A, B, awakened, useMine, canUseMine, mine]);
+  const res = useMemo(
+    () => compareGear(c, A, B, awakened, useMine && canUseMine ? mine : null),
+    [c, A, B, awakened, useMine, canUseMine, mine],
+  );
 
   let verdict = null;
   if (res) {
     const d = res.B.fit - res.A.fit;
     const g = res.gain;
     const out = `Damage in combat: B is ${Math.abs(g) < 0.05 ? 'level with' : `${Math.abs(g).toFixed(1)}% ${g > 0 ? 'higher than' : 'lower than'}`} A.`;
-    verdict = Math.abs(d) <= 2 ? { text: `About even for ${c.name}`, sub: out } : { win: d > 0 ? 'B' : 'A', text: `${d > 0 ? 'B' : 'A'} fits ${c.name} better`, sub: out };
+    verdict =
+      Math.abs(d) <= 2
+        ? { text: `About even for ${c.name}`, sub: out }
+        : { win: d > 0 ? 'B' : 'A', text: `${d > 0 ? 'B' : 'A'} fits ${c.name} better`, sub: out };
   }
   const rows = res
     ? ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored', 'RES ignored'].map((k) => {
@@ -125,10 +137,13 @@ export default function GearCompare({ character: c }) {
       </p>
       {canUseMine ? (
         <label className="setcmp__mine">
-          <input type="checkbox" checked={useMine} onChange={(e) => setUseMine(e.target.checked)} /> Use my build’s sub stats
+          <input type="checkbox" checked={useMine} onChange={(e) => setUseMine(e.target.checked)} /> Use my build’s sub
+          stats
         </label>
       ) : (
-        <p className="muted small">Save {c.name}’s build under My build to compare with your own Cartridge and module sub stats.</p>
+        <p className="muted small">
+          Save {c.name}’s build under My build to compare with your own Cartridge and module sub stats.
+        </p>
       )}
       {list.length > 0 && (
         <fieldset className="setcmp__awaken">
@@ -138,7 +153,9 @@ export default function GearCompare({ character: c }) {
               <input
                 type="checkbox"
                 checked={awakened.includes(aw.id)}
-                onChange={(e) => setAwakened((cur) => (e.target.checked ? [...cur, aw.id] : cur.filter((x) => x !== aw.id)))}
+                onChange={(e) =>
+                  setAwakened((cur) => (e.target.checked ? [...cur, aw.id] : cur.filter((x) => x !== aw.id)))
+                }
               />
               {aw.id}
             </label>
@@ -236,8 +253,12 @@ export default function GearCompare({ character: c }) {
               [`${c.name} (both sides)`, res.A.effects.filter((e) => e.set === 'kit')],
             ].map(([k, l]) => (
               <ul key={k}>
-                <li className="setcmp__effects-head">{k.length === 1 ? <span className="setcmp__badge">{k}</span> : <b>{k}</b>}</li>
-                {k.length > 1 && !l.length && <li className="is-off">Nothing in their passives or chosen Awakenings this comparison counts.</li>}
+                <li className="setcmp__effects-head">
+                  {k.length === 1 ? <span className="setcmp__badge">{k}</span> : <b>{k}</b>}
+                </li>
+                {k.length > 1 && !l.length && (
+                  <li className="is-off">Nothing in their passives or chosen Awakenings this comparison counts.</li>
+                )}
                 {l.map((e, i) => (
                   <li key={i} className={e.on ? 'is-on' : 'is-off'}>
                     <span aria-hidden="true">{e.on ? '✓' : '✕'}</span> {e.text}
@@ -249,8 +270,9 @@ export default function GearCompare({ character: c }) {
             ))}
           </details>
           <p className="muted small">
-            Fit: 40 from where the Arc and set sit in the guides, 60 from {res.damage ? 'Damage in combat' : 'team buffs (40) and Damage (20)'}. Buffs are at full
-            stacks; Arc passives grow by a quarter per extra copy (M5 doubles them), so real fights land a bit lower for both.
+            Fit: 40 from where the Arc and set sit in the guides, 60 from{' '}
+            {res.damage ? 'Damage in combat' : 'team buffs (40) and Damage (20)'}. Buffs are at full stacks; Arc
+            passives grow by a quarter per extra copy (M5 doubles them), so real fights land a bit lower for both.
           </p>
         </>
       )}

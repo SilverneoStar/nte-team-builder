@@ -25,6 +25,7 @@ const point = (i, r = R) => {
   return [C + r * Math.cos(a), C + r * Math.sin(a)];
 };
 
+// The team's element cycle and reactions.
 export default function EsperCycle({ elementCounts, reactions, trios }) {
   const active = new Set(reactions.map((r) => r.id));
 

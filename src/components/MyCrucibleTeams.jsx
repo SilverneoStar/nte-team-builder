@@ -14,6 +14,7 @@ const OPTIONS = CHARACTERS.filter((c) => !c.upcoming)
 const fmt = (n) => n.toLocaleString('en-US');
 const diffLabel = (id) => CRUCIBLE.difficulties.find((d) => d.id === id)?.label;
 
+// The reader's own teams for a stage.
 export default function MyCrucibleTeams({ stage, mine, onChange, calcScore, calcDifficulty, activeTeam, onExport }) {
   const entry = mine.stages[stage.id] ?? emptyStage();
   const setEntry = (patch) => onChange({ ...mine, stages: { ...mine.stages, [stage.id]: { ...entry, ...patch } } });
@@ -29,8 +30,8 @@ export default function MyCrucibleTeams({ stage, mine, onChange, calcScore, calc
         <span className="muted small">Share the teams you used or suggest</span>
       </summary>
       <p className="muted small">
-        Fill in the team you cleared {stage.boss} with, or the one you’d suggest. Every boss is kept together and
-        shared as one card. Saved in this browser.
+        Fill in the team you cleared {stage.boss} with, or the one you’d suggest. Every boss is kept together and shared
+        as one card. Saved in this browser.
       </p>
       <div className="chips" role="radiogroup" aria-label="Card says">
         {[
@@ -126,7 +127,10 @@ export default function MyCrucibleTeams({ stage, mine, onChange, calcScore, calc
       {filled.length > 0 && (
         <div className="eg-mine__all">
           <p className="mini-title">
-            On your card <span>{filled.length === 1 ? 'one boss' : `${filled.length} bosses`} · total {fmt(total)}</span>
+            On your card{' '}
+            <span>
+              {filled.length === 1 ? 'one boss' : `${filled.length} bosses`} · total {fmt(total)}
+            </span>
           </p>
           <ul>
             {filled.map(({ stage: st, entry: en }) => (
@@ -162,7 +166,12 @@ export default function MyCrucibleTeams({ stage, mine, onChange, calcScore, calc
         >
           Clear this boss
         </button>
-        <button type="button" className="btn btn--quiet" onClick={() => onChange(emptyMine())} disabled={!filled.length}>
+        <button
+          type="button"
+          className="btn btn--quiet"
+          onClick={() => onChange(emptyMine())}
+          disabled={!filled.length}
+        >
           Clear all
         </button>
       </div>

@@ -151,6 +151,7 @@ function chip(ctx, x, y, text, { bg, fg, dots = [] }) {
   return w;
 }
 
+// Draw the character image.
 export async function renderCharacterCard(character, { base = '/', scale = 2 } = {}) {
   await loadLinkArt(base);
   await ensureFonts(base);
@@ -296,7 +297,8 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
     const subLines = [];
     for (const nm of cs.subs.map((s) => statLabel(s.stat))) {
       const last = subLines[subLines.length - 1];
-      if (last && ctx.measureText(`${last}  ›  ${nm}`).width <= iw - 64) subLines[subLines.length - 1] = `${last}  ›  ${nm}`;
+      if (last && ctx.measureText(`${last}  ›  ${nm}`).width <= iw - 64)
+        subLines[subLines.length - 1] = `${last}  ›  ${nm}`;
       else subLines.push(last ? `›  ${nm}` : nm);
     }
     subLines.length = Math.min(subLines.length, 2);
@@ -369,7 +371,13 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
     ctx.fillStyle = K.muted;
     ctx.fillText('LEVEL SKILLS FIRST', ix, y);
     drawSkillPriority(ctx, sp.tiers, spIcons, ix, y + 16, iw, {
-      d: Math.min(56, BOTTOM - 16 - (y + 16) - 34), labelPx: 15, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor,
+      d: Math.min(56, BOTTOM - 16 - (y + 16) - 34),
+      labelPx: 15,
+      font: BODY,
+      color: K.fg,
+      muted: K.muted,
+      disc: K.inset,
+      accent: elColor,
     });
   }
 

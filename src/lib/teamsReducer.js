@@ -14,13 +14,16 @@ import { presetLoadouts } from '../data/presets.js';
 // Loadouts are per team, so one character can be geared differently in two teams.
 
 let counter = 0;
+// A new unique id.
 export const newId = () => `t${Date.now().toString(36)}${(counter++).toString(36)}`;
 const emptyMembers = () => Array(TEAM_SIZE).fill(null);
 
+// A new team.
 export function makeTeam(name, members = emptyMembers(), loadouts = {}) {
   return { id: newId(), name, members: [...members], loadouts: structuredClone(loadouts) };
 }
 
+// Default loadout.
 export const emptyLoadout = () => ({
   arc: null,
   arcDupes: 0,
@@ -47,6 +50,7 @@ const fixModule = (m, charId) => {
   return { ...m, stat: MODULE_STATS.includes(stat) ? stat : 'ATK%' };
 };
 
+// A character's loadout in a team.
 export function loadoutOf(team, charId) {
   // Merge with defaults so loadouts saved before new fields existed still work.
   const lo = { ...emptyLoadout(), ...(team.loadouts?.[charId] ?? {}) };
@@ -59,6 +63,7 @@ export function loadoutOf(team, charId) {
   };
 }
 
+// Starting state, from saved teams.
 export function initialState(saved) {
   if (saved) return { ...saved, notice: null };
   const teams = [
@@ -90,6 +95,7 @@ function updateActive(state, fn) {
   };
 }
 
+// All team changes.
 export function teamsReducer(state, action) {
   const active = state.teams.find((t) => t.id === state.activeId);
   switch (action.type) {

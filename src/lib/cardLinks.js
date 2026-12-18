@@ -9,6 +9,7 @@ export const SITE = 'silverneostar.github.io/nte-team-builder';
 // (as on the ZZZ cards). Renderers call loadLinkArt(base) first so she's ready.
 const SITE_GOLD = '#f2a93b';
 let heart = null;
+// Load the art for the site links.
 export async function loadLinkArt(base = '/') {
   if (heart) return;
   heart = await new Promise((res) => {

@@ -6,6 +6,7 @@ import { TEAM_SIZE } from './analyze.js';
 // Only letters, digits and . _ ~ - are used, so it's safe in a URL hash.
 const PREFIX = 'nte1';
 
+// A team as a share code.
 export function encodeTeam(team) {
   const name = (team.name || 'Team')
     .replace(/\s+/g, '_')

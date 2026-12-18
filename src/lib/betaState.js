@@ -14,8 +14,10 @@ let show = (() => {
   }
 })();
 
+// Whether beta info is shown.
 export const showBeta = () => show;
 
+// Show or hide beta info, and remember it.
 export function setShowBeta(v) {
   show = Boolean(v);
   try {
@@ -26,11 +28,11 @@ export function setShowBeta(v) {
   listeners.forEach((fn) => fn());
 }
 
+// Listen for changes.
 export const subscribeBeta = (fn) => {
   listeners.add(fn);
   return () => listeners.delete(fn);
 };
-
 
 // What comes from beta information (closed-beta text, leaks), per Esper and
 // per Arc. Official info (stream, PVs, banners) always shows.

@@ -30,15 +30,19 @@ const writeSet = (k, set) => {
     return false;
   }
 };
+// Owned and wanted Espers.
 export const loadOwned = () => readSet(KEY);
 export const saveOwned = (set) => writeSet(KEY, set);
 export const loadWanted = () => readSet(WANT_KEY) ?? new Set();
 export const saveWanted = (set) => writeSet(WANT_KEY, set);
 
+// An Esper's short name.
 export const shortName = (c) => c.name.split(' ')[0];
 
 /** Espers shown in the collection: released ones, then announced ones last. */
-export const COLLECTION = [...CHARACTERS].sort((a, b) => (a.upcoming ? 1 : 0) - (b.upcoming ? 1 : 0) || a.name.localeCompare(b.name));
+export const COLLECTION = [...CHARACTERS].sort(
+  (a, b) => (a.upcoming ? 1 : 0) - (b.upcoming ? 1 : 0) || a.name.localeCompare(b.name),
+);
 
 /**
  * Missing Espers worth a pull, best first: [{ character, teams, partners, near,
@@ -67,7 +71,10 @@ export function scoreEsper(c, owned) {
     character: c,
     teams: done,
     near,
-    partners: [...partners.entries()].sort((x, y) => y[1] - x[1]).map(([id]) => CHARACTER_BY_ID[id]).filter(Boolean),
+    partners: [...partners.entries()]
+      .sort((x, y) => y[1] - x[1])
+      .map(([id]) => CHARACTER_BY_ID[id])
+      .filter(Boolean),
     how: avail?.state === 'now' ? 'now' : avail?.state === 'soon' ? 'soon' : how,
     acquisition: how,
     avail,
@@ -77,6 +84,7 @@ export function scoreEsper(c, owned) {
   };
 }
 
+// Missing Espers, ranked by how much they'd add.
 export function worthPulling(owned) {
   const out = [];
   for (const c of CHARACTERS) {
@@ -120,7 +128,9 @@ export function partnerNeeds(id, owned) {
     .filter(([e, n]) => e !== c.element && n / slots.length >= 0.3)
     .sort((a, b) => b[1] - a[1])
     .map(([e]) => e);
-  const sharesOwn = teams.filter((t) => t.members.some((m) => m !== id && CHARACTER_BY_ID[m]?.element === c.element)).length;
+  const sharesOwn = teams.filter((t) =>
+    t.members.some((m) => m !== id && CHARACTER_BY_ID[m]?.element === c.element),
+  ).length;
   const own = sharesOwn / teams.length >= 1 / 3;
   if (!top.length && !own) return null;
   const want = new Set([...top, ...(own ? [c.element] : [])]);
@@ -134,9 +144,13 @@ export function partnerNeeds(id, owned) {
   return { text: bits.join(', and '), yours };
 }
 
-
 // ---- Arcs: does the Esper need their signature (or another limited) Arc? ----
-const ARC_COST_NAME = { free: 'free', pass: 'from the battle pass', paid: 'from a paid pack', banner: 'from the standard banners' };
+const ARC_COST_NAME = {
+  free: 'free',
+  pass: 'from the battle pass',
+  paid: 'from a paid pack',
+  banner: 'from the standard banners',
+};
 /** { best, bestCost, alt, altCost, needsLimited }: their top Arc and the best free stand-in the guides list. */
 export function arcNeed(id) {
   const sig = ARCS.find((a) => a.signature === id);
@@ -144,7 +158,9 @@ export function arcNeed(id) {
   if (!recs.length) return null;
   const best = ARC_BY_ID[recs[0]];
   const bestCost = arcAccess(recs[0]);
-  const altId = [...(FREE_ARCS[id] ?? []), ...recs.slice(1, 4)].find((x) => x !== recs[0] && arcAccess(x) && arcAccess(x) !== 'limited');
+  const altId = [...(FREE_ARCS[id] ?? []), ...recs.slice(1, 4)].find(
+    (x) => x !== recs[0] && arcAccess(x) && arcAccess(x) !== 'limited',
+  );
   return {
     best,
     bestCost,
@@ -182,7 +198,13 @@ const isStrongEsper = (m) => {
   return (st.meta ?? 0) >= 0.5 || (st.versatility ?? 0) >= 0.6;
 };
 const backupKind = (c) =>
-  c.tags?.includes('Main DPS') ? null : c.roles?.[0] === 'Survival' ? 'Survival' : c.roles?.[0] === 'Buff' ? 'Buff' : 'sub-DPS';
+  c.tags?.includes('Main DPS')
+    ? null
+    : c.roles?.[0] === 'Survival'
+      ? 'Survival'
+      : c.roles?.[0] === 'Buff'
+        ? 'Buff'
+        : 'sub-DPS';
 
 /**
  * For a sub-DPS, Buff or Survival Esper: which of your S-rank Main DPS Espers
@@ -209,6 +231,7 @@ export const TIERS = [
   { id: 'optional', min: 45, label: 'Optional' },
   { id: 'save', min: -Infinity, label: 'Save for another' },
 ];
+// The tier for a value.
 export const tierOf = (value) => TIERS.find((t) => value >= t.min);
 
 /**
@@ -254,7 +277,11 @@ export function pullValue(e, owned = null) {
     factor('Synergy with your Espers', 12, synN),
     factor(e.strength.meta == null ? 'Guides’ rankings (not out yet)' : 'Guides’ team rankings (meta)', 14, meta),
     factor('Versatility', 10, vers),
-    factor(lead ? 'Role: leads a team' : key ? 'Role: key support' : 'Role: supports a team', 12, lead ? 0.8 : key ? 0.85 : 0.5),
+    factor(
+      lead ? 'Role: leads a team' : key ? 'Role: key support' : 'Role: supports a team',
+      12,
+      lead ? 0.8 : key ? 0.85 : 0.5,
+    ),
     factor('Banner rarity', 10, scarcity),
   ];
   let value = parts.reduce((n, x) => n + x.points, 0);
@@ -263,7 +290,8 @@ export function pullValue(e, owned = null) {
   // Filling a role you don't have yet, especially one few Espers have.
   const roleGap = !blank && role && ![...owned].some((id) => CHARACTER_BY_ID[id]?.roles?.[0] === role);
   const why = [];
-  if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Espers.`);
+  if (e.teams.length)
+    why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Espers.`);
   else why.push('Doesn’t complete a team with your Espers yet.');
   if (e.near.length) {
     // Who those teams still need, and how they're had: not only reruns.
@@ -271,7 +299,11 @@ export function pullValue(e, owned = null) {
       ...new Set(
         e.near.flatMap((t) =>
           t.members.filter(
-            (m) => m !== e.character.id && !owned?.has(m) && CHARACTER_BY_ID[m] && acquisition(CHARACTER_BY_ID[m]) !== 'free',
+            (m) =>
+              m !== e.character.id &&
+              !owned?.has(m) &&
+              CHARACTER_BY_ID[m] &&
+              acquisition(CHARACTER_BY_ID[m]) !== 'free',
           ),
         ),
       ),
@@ -302,7 +334,9 @@ export function pullValue(e, owned = null) {
     parts.push({ label: 'Best Arc is easy to get', bonus: 3 });
     why.push(`Their best Arc (${an.best.name}) is ${ARC_COST_NAME[an.bestCost] ?? 'easy to get'}.`);
   } else if (an?.alt) {
-    why.push(`${an.best.name} is best, but ${an.alt.name} (${ARC_COST_NAME[an.altCost] ?? 'easier to get'}) does the job.`);
+    why.push(
+      `${an.best.name} is best, but ${an.alt.name} (${ARC_COST_NAME[an.altCost] ?? 'easier to get'}) does the job.`,
+    );
   }
   // Element gap: a damage dealer of an element where none of yours is strong
   // (high in the guides' rankings, or fitting many teams).
@@ -342,14 +376,18 @@ export function pullValue(e, owned = null) {
     } else {
       value -= 6;
       parts.push({ label: 'Not in your Main DPS Espers’ teams', bonus: -6 });
-      why.push(`Not in a recommended team with any of your S-rank Main DPS Espers (${cov.carries.slice(0, 3).map(shortName).join(', ')}).`);
+      why.push(
+        `Not in a recommended team with any of your S-rank Main DPS Espers (${cov.carries.slice(0, 3).map(shortName).join(', ')}).`,
+      );
     }
     // Your Espers for that job are A-rank or rate lower (say Edgar as your only healer).
     if (!roleGap && cov.same.length && !cov.strongSame.length && cov.joins.length) {
       lacking = `a strong ${cov.kind} Esper you lack`;
       value += 6;
       parts.push({ label: `Strong ${cov.kind} Esper you lack`, bonus: 6 });
-      why.push(`Your ${cov.kind} Espers (${cov.same.slice(0, 3).map(shortName).join(', ')}) are A-rank or rate lower in the guides.`);
+      why.push(
+        `Your ${cov.kind} Espers (${cov.same.slice(0, 3).map(shortName).join(', ')}) are A-rank or rate lower in the guides.`,
+      );
     }
   }
   if (sameRole.length <= 4) {
@@ -358,12 +396,14 @@ export function pullValue(e, owned = null) {
     why.push(`One of only ${sameRole.length} ${role} Espers so far.`);
   }
   // A unique kit: the only released S-rank with one of their tags (say Healing).
-  const uniqueTag = e.character.rarity === 'S'
-    ? (e.character.tags ?? []).find(
-        (t) => !['DMG Boost', 'Main DPS', 'Burst DPS'].includes(t) &&
-          !CHARACTERS.some((x) => x.id !== e.character.id && !x.upcoming && x.rarity === 'S' && x.tags?.includes(t)),
-      )
-    : null;
+  const uniqueTag =
+    e.character.rarity === 'S'
+      ? (e.character.tags ?? []).find(
+          (t) =>
+            !['DMG Boost', 'Main DPS', 'Burst DPS'].includes(t) &&
+            !CHARACTERS.some((x) => x.id !== e.character.id && !x.upcoming && x.rarity === 'S' && x.tags?.includes(t)),
+        )
+      : null;
   if (uniqueTag) {
     value += 6;
     parts.push({ label: `Unique kit (the only S-rank with ${uniqueTag})`, bonus: 6 });
@@ -376,7 +416,8 @@ export function pullValue(e, owned = null) {
   const needs = partnerNeeds(e.character.id, owned);
   const highlights = [
     roleGap && `your first ${role}`,
-    why.some((w) => w.startsWith('Gives you a')) && `${/^[AEIOU]/i.test(elName(e.character.element)) ? 'an' : 'a'} ${elName(e.character.element)} damage dealer you lack`,
+    why.some((w) => w.startsWith('Gives you a')) &&
+      `${/^[AEIOU]/i.test(elName(e.character.element)) ? 'an' : 'a'} ${elName(e.character.element)} damage dealer you lack`,
     lacking,
     cov?.carries.length && !cov.joins.length && 'not in your Main DPS Espers’ teams',
     an?.needsLimited && 'needs their limited Arc',
@@ -389,7 +430,15 @@ export function pullValue(e, owned = null) {
     .slice(0, 3)
     .map((x) => `${x.replace(/^./, (c) => c.toUpperCase())}.`)
     .join(' ');
-  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', tier: tierOf(value), why, parts, needs, summary };
+  return {
+    value,
+    verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip',
+    tier: tierOf(value),
+    why,
+    parts,
+    needs,
+    summary,
+  };
 }
 
 /**
@@ -426,13 +475,20 @@ export function copyValue(e) {
   const lead = e.character.tags?.includes('Main DPS');
   const factor = (label, max, n) => ({ label, max, points: Math.round(max * n) });
   const parts = [
-    arcNext ? factor(`What ${target} adds (typical)`, 40, 0.15) : factor(`What copy ${d + 2} adds (typical)`, 40, NEXT_COPY[d + 1]),
+    arcNext
+      ? factor(`What ${target} adds (typical)`, 40, 0.15)
+      : factor(`What copy ${d + 2} adds (typical)`, 40, NEXT_COPY[d + 1]),
     factor('Guides’ team rankings (meta)', 20, meta),
     factor('Versatility', 15, vers),
     factor(lead ? 'Role: leads a team' : 'Role: supports a team', 15, lead ? 0.8 : 0.5),
     factor('Banner rarity', 10, scarcity),
   ];
-  const value = Math.round(Math.min(100, parts.reduce((n, x) => n + x.points, 0)));
+  const value = Math.round(
+    Math.min(
+      100,
+      parts.reduce((n, x) => n + x.points, 0),
+    ),
+  );
   const verdict = value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip';
   return {
     value,
@@ -440,7 +496,8 @@ export function copyValue(e) {
     tier: tierOf(value),
     target,
     label: tierOf(value).id === 'save' ? 'Save for another' : `${tierOf(value).label} for ${target}`,
-    classicLabel: verdict === 'pull' ? `Pull for ${target}` : verdict === 'maybe' ? `${target}: your call` : 'Save for another',
+    classicLabel:
+      verdict === 'pull' ? `Pull for ${target}` : verdict === 'maybe' ? `${target}: your call` : 'Save for another',
     summary:
       verdict === 'skip'
         ? `You have ${tag}: better to save for another Esper.`
@@ -476,7 +533,9 @@ export function bannerVerdicts(owned, { beta = false } = {}) {
   }
   for (const r of rows) {
     if (r.entry.avail.state !== 'now' || r.pull?.value == null) continue;
-    const better = rows.find((x) => x.entry.avail.state === 'soon' && x.pull?.value != null && x.pull.value >= r.pull.value + 10);
+    const better = rows.find(
+      (x) => x.entry.avail.state === 'soon' && x.pull?.value != null && x.pull.value >= r.pull.value + 10,
+    );
     if (better) r.wait = better.entry;
   }
   const rank = (r) => (r.pull?.value ?? -1) + (r.entry.avail.state === 'now' ? 0.5 : 0);

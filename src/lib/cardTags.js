@@ -26,6 +26,7 @@ const OWN_KIND = {
 };
 const kindOf = (tag) =>
   OWN_KIND[tag] ?? (['DMG Boost', 'Summoner', 'Break Boost'].includes(tag) ? 'support' : 'damage');
+// A tag's colour.
 export const tagColor = (tag) => KIND_COLOR[kindOf(tag)];
 
 const markSlug = (tag) => tag.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -73,15 +74,7 @@ export function tagPillsWidth(ctx, tags, marks, { size = 15, gap = 8 } = {}) {
  * Tag pills from (x, y = pill top), wrapping to new rows within maxWidth.
  * Returns the y below the last row.
  */
-export function drawTagPills(
-  ctx,
-  tags,
-  marks,
-  x,
-  y,
-  maxWidth,
-  { size = 15, color = '#fff', gap = 8 } = {},
-) {
+export function drawTagPills(ctx, tags, marks, x, y, maxWidth, { size = 15, color = '#fff', gap = 8 } = {}) {
   if (!tags?.length) return y;
   const h = Math.round(size * 1.85);
   const pad = Math.round(size * 0.75);

@@ -103,7 +103,12 @@ const AWAKENING_PTS = [0, 1, 1.6, 2.6, 3, 3.3, 4.2];
 const ARC_COPY_PTS = [0, 0.4, 0.8, 1.1, 1.4];
 const RARITY_WEIGHT = { S: 1, A: 0.5 };
 const COPY_WEIGHT = { limited: 1, standard: 1, free: 0.5, 'a-rank': 0.5 };
-const COPY_NAME = { limited: 'limited S-rank', standard: 'standard S-rank', free: 'not on a banner', 'a-rank': 'A-rank' };
+const COPY_NAME = {
+  limited: 'limited S-rank',
+  standard: 'standard S-rank',
+  free: 'not on a banner',
+  'a-rank': 'A-rank',
+};
 // Second passives with a smaller pay-off in a reaction team (3 points each,
 // within the Reaction passives part).
 const P2_LINKS = {
@@ -349,11 +354,16 @@ export function synergyScore(memberIds, loadouts = {}) {
       const off = (lo.cartStats?.subs ?? []).filter((x) => x?.stat && !fav.subs.has(x.stat)).map((x) => x.stat);
       if (off.length) {
         offSubs += off.length;
-        bits.push(`${short(c)}: ${off.join(', ')} ${off.length > 1 ? 'aren’t sub stats they favour' : 'isn’t a sub stat they favour'}`);
+        bits.push(
+          `${short(c)}: ${off.join(', ')} ${off.length > 1 ? 'aren’t sub stats they favour' : 'isn’t a sub stat they favour'}`,
+        );
       }
     });
     const subCost = Math.min(3, Math.floor(offSubs / 2));
-    bits.unshift(`${arcFits} of ${team.length} recommended Arcs`, `${cartFits} of ${team.length} recommended Cartridge sets`);
+    bits.unshift(
+      `${arcFits} of ${team.length} recommended Arcs`,
+      `${cartFits} of ${team.length} recommended Cartridge sets`,
+    );
     parts.push({
       id: 'gear',
       label: 'Gear',
@@ -379,7 +389,11 @@ export function synergyScore(memberIds, loadouts = {}) {
       const how = acquisition(c);
       pts += AWAKENING_PTS[a] * COPY_WEIGHT[how] + ARC_COPY_PTS[d] * (RARITY_WEIGHT[arc?.rarity] ?? 1);
       bits.push(`${short(c)} ${[a && `A${a} (${COPY_NAME[how]})`, d && `Arc +${d}`].filter(Boolean).join(', ')}`);
-      const taken = new Set([...(loadouts[c.id]?.awakenings ?? []), ...(a >= 6 ? ['R6'] : []), ...(a >= 3 ? ['R3'] : [])]);
+      const taken = new Set([
+        ...(loadouts[c.id]?.awakenings ?? []),
+        ...(a >= 6 ? ['R6'] : []),
+        ...(a >= 3 ? ['R3'] : []),
+      ]);
       for (const [aw, reacts] of Object.entries(REACTION_AWAKENINGS[c.id] ?? {})) {
         const hit = reacts.filter((r) => names.has(r));
         if (taken.has(aw) && hit.length) {

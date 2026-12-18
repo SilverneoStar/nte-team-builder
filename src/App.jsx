@@ -55,6 +55,7 @@ function PageLoading() {
   );
 }
 
+// The app shell: header, menu and the page for the current route.
 export default function App() {
   const [state, dispatch] = useReducer(teamsReducer, null, () => initialState(loadState()));
   const route = useHashRoute();
@@ -157,48 +158,48 @@ export default function App() {
       </header>
 
       <ErrorBoundary resetKey={route.view}>
-      <Suspense fallback={<PageLoading />}>
-        {route.view === 'my-espers' && (
-          <MyEspersPage
-            onLoadTeam={(team) => {
-              dispatch({ type: 'import', ...team });
-              navigate('builder');
-            }}
-          />
-        )}
-        {route.view === 'characters' && (
-          <CharactersPage
-            characterId={route.characterId}
-            tab={route.tab}
-            activeTeam={active}
-            onAdd={addFromIndex}
-            onApplyBuild={(charId, patch) => dispatch({ type: 'setLoadout', charId, patch })}
-            onLoadTeam={(team) => {
-              dispatch({ type: 'import', ...team });
-              navigate('builder');
-            }}
-          />
-        )}
+        <Suspense fallback={<PageLoading />}>
+          {route.view === 'my-espers' && (
+            <MyEspersPage
+              onLoadTeam={(team) => {
+                dispatch({ type: 'import', ...team });
+                navigate('builder');
+              }}
+            />
+          )}
+          {route.view === 'characters' && (
+            <CharactersPage
+              characterId={route.characterId}
+              tab={route.tab}
+              activeTeam={active}
+              onAdd={addFromIndex}
+              onApplyBuild={(charId, patch) => dispatch({ type: 'setLoadout', charId, patch })}
+              onLoadTeam={(team) => {
+                dispatch({ type: 'import', ...team });
+                navigate('builder');
+              }}
+            />
+          )}
 
-        {route.view === 'arcs' && <ArcsPage arcType={route.arcType} arcId={route.arcId} />}
-        {route.view === 'music' && <MusicRoom />}
+          {route.view === 'arcs' && <ArcsPage arcType={route.arcType} arcId={route.arcId} />}
+          {route.view === 'music' && <MusicRoom />}
 
-        {route.view === 'achievements' && <AchievementsPage category={route.category} />}
+          {route.view === 'achievements' && <AchievementsPage category={route.category} />}
 
-        {route.view === 'console' && (
-          <ConsolePage
-            characterId={route.characterId}
-            activeTeam={active}
-            onEquip={(charId, patch) => dispatch({ type: 'setLoadout', charId, patch })}
-          />
-        )}
+          {route.view === 'console' && (
+            <ConsolePage
+              characterId={route.characterId}
+              activeTeam={active}
+              onEquip={(charId, patch) => dispatch({ type: 'setLoadout', charId, patch })}
+            />
+          )}
 
-        {route.view === 'endgame' && <EndgamePage stageId={route.stageId} activeTeam={active} />}
+          {route.view === 'endgame' && <EndgamePage stageId={route.stageId} activeTeam={active} />}
 
-        {route.view === 'tools' && <ToolsPage characterId={route.characterId} tool={route.tool} />}
-        {route.view === 'glossary' && <GlossaryPage />}
-        {route.view === 'news' && <NewsPage />}
-      </Suspense>
+          {route.view === 'tools' && <ToolsPage characterId={route.characterId} tool={route.tool} />}
+          {route.view === 'glossary' && <GlossaryPage />}
+          {route.view === 'news' && <NewsPage />}
+        </Suspense>
       </ErrorBoundary>
 
       {route.view === 'builder' && (
@@ -292,9 +293,16 @@ export default function App() {
 
       <footer className="foot">
         <SocialLinks>
-          <p className="foot__notes">Your teams are saved only in this browser on this device. Nobody else can see or change them. Element reactions follow the Esper Cycle: each element reacts with its two neighbours. Game data is compiled from community sources and may lag behind patches.</p>
+          <p className="foot__notes">
+            Your teams are saved only in this browser on this device. Nobody else can see or change them. Element
+            reactions follow the Esper Cycle: each element reacts with its two neighbours. Game data is compiled from
+            community sources and may lag behind patches.
+          </p>
         </SocialLinks>
-        <p className="foot__legal">Neverness to Everness and all related content belong to Hotta Studio and Perfect World Games. This is a fan-made site.</p>
+        <p className="foot__legal">
+          Neverness to Everness and all related content belong to Hotta Studio and Perfect World Games. This is a
+          fan-made site.
+        </p>
       </footer>
     </div>
   );

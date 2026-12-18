@@ -24,6 +24,7 @@ for (const p of PRESETS) {
   }
 }
 
+// Good teammates for an Esper.
 export default function Teammates({ character: c }) {
   const pairs = PAIRS[c.id] ?? {};
   const score = (x) => (pairs[x.id] ?? 0) * 100 + (USAGE[x.id] ?? 0) + (x.upcoming ? -1000 : 0);
@@ -47,47 +48,53 @@ export default function Teammates({ character: c }) {
     <section className="mates">
       <h3 className="mini-title">Teammates</h3>
       {often.length ? (
-        <Group title="Teamed with in community teams" note="From the teams on the Teams tab." list={often} counts={pairs} />
+        <Group
+          title="Teamed with in community teams"
+          note="From the teams on the Teams tab."
+          list={often}
+          counts={pairs}
+        />
       ) : (
         <p className="muted small">No community teams with {c.name} yet.</p>
       )}
       <details className="mates__more-links">
         <summary>Element and faction links</summary>
         <p className="muted small">
-          Who shares a reaction, starts the Esper Cycle or comes from the same faction. These aren’t recommendations:
-          a link here doesn’t mean the team works.
+          Who shares a reaction, starts the Esper Cycle or comes from the same faction. These aren’t recommendations: a
+          link here doesn’t mean the team works.
         </p>
         {c.element === 'unknown' && (
           <p className="muted small">{c.name}’s element isn’t announced yet, so reaction partners are unknown.</p>
         )}
-      {reactions.map(({ r, el, list }) => (
+        {reactions.map(({ r, el, list }) => (
+          <Group
+            key={r.id}
+            title={
+              <>
+                {r.name} <span className="mates__with">with</span> <ElementGlyph element={el} size={13} />{' '}
+                {ELEMENT_BY_ID[el].name}
+              </>
+            }
+            note={r.effect}
+            list={list}
+            counts={pairs}
+          />
+        ))}
         <Group
-          key={r.id}
-          title={
-            <>
-              {r.name} <span className="mates__with">with</span> <ElementGlyph element={el} size={13} />{' '}
-              {ELEMENT_BY_ID[el].name}
-            </>
-          }
-          note={r.effect}
-          list={list}
+          title="Instant Cycle starters"
+          note="They trigger the Esper Cycle at once, so reactions start sooner."
+          list={instant}
           counts={pairs}
         />
-      ))}
-      <Group
-        title="Instant Cycle starters"
-        note="They trigger the Esper Cycle at once, so reactions start sooner."
-        list={instant}
-        counts={pairs}
-      />
-      {unit.length > 0 && <Group title={`Same squad · ${c.unit}`} list={unit} counts={pairs} />}
-      <Group title={`Same faction · ${c.faction}`} list={faction.filter((x) => !unit.includes(x))} counts={pairs} />
-      <Group title={`Also summon · ${c.name} calls ${c.summons}`} list={summoners} counts={pairs} />
+        {unit.length > 0 && <Group title={`Same squad · ${c.unit}`} list={unit} counts={pairs} />}
+        <Group title={`Same faction · ${c.faction}`} list={faction.filter((x) => !unit.includes(x))} counts={pairs} />
+        <Group title={`Also summon · ${c.name} calls ${c.summons}`} list={summoners} counts={pairs} />
       </details>
     </section>
   );
 }
 
+// A group of teammates.
 function Group({ title, note, list, counts }) {
   const [open, setOpen] = useState(false);
   if (!list.length) return null;

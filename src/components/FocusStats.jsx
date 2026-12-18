@@ -23,6 +23,7 @@ function focusList(c) {
   return out.slice(0, 5);
 }
 
+// The stats a character should focus on.
 export default function FocusStats({ character: c }) {
   const list = focusList(c);
   return (

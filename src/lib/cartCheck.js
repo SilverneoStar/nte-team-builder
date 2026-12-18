@@ -51,6 +51,7 @@ const write = (k, v) => {
     return false;
   }
 };
+// Saved presets and grade thresholds.
 export const loadPresets = () => (Array.isArray(read(KEY, [])) ? read(KEY, []) : []);
 export const savePresets = (list) => write(KEY, list);
 export const loadThresholds = () => ({ ...DEFAULT_THRESHOLDS, ...read(TH_KEY, {}) });
@@ -88,6 +89,7 @@ export function allPresets(custom = loadPresets()) {
   return [...guide, ...custom.filter((p) => CHARACTER_BY_ID[p.characterId])];
 }
 
+// Copy a preset to edit.
 export function copyPreset(id, from = guidePreset(id)) {
   const base = from ?? { tiers: { T1: [], T2: [], T3: [] }, mains: [], sets: [] };
   return {
@@ -110,9 +112,12 @@ function weight(p, stat) {
   return pct ? { w: FLAT_SHARE * TIER_WEIGHT[pct], tier: `${pct}·flat` } : { w: 0, tier: null };
 }
 
+// A percentage as a letter grade.
 export const gradeOf = (pct, th = DEFAULT_THRESHOLDS) =>
   pct * 100 >= th.S ? 'S' : pct * 100 >= th.A ? 'A' : pct * 100 >= th.B ? 'B' : pct * 100 >= th.C ? 'C' : 'D';
-export const clears = (grade, th = DEFAULT_THRESHOLDS) => GRADE_LETTERS.indexOf(grade) <= GRADE_LETTERS.indexOf(th.useful);
+// True when a grade meets the bar.
+export const clears = (grade, th = DEFAULT_THRESHOLDS) =>
+  GRADE_LETTERS.indexOf(grade) <= GRADE_LETTERS.indexOf(th.useful);
 
 /**
  * item: { kind: 'cartridge', set, main, subs: [{ stat, value }] }
@@ -122,6 +127,7 @@ export const clears = (grade, th = DEFAULT_THRESHOLDS) => GRADE_LETTERS.indexOf(
 // Quality given to a sub stat whose value is left blank.
 export const BLANK_Q = 0.75;
 
+// Score a Cartridge or module against a preset.
 export function scoreItem(item, p, th = DEFAULT_THRESHOLDS) {
   const type = item.kind === 'module' ? SHAPES[item.shape]?.type : null;
   const maxOf = (stat) => (type ? MODULE_SUB_S[type]?.[stat] : CART_SUB_S[stat]) ?? 0;
@@ -194,7 +200,11 @@ export function scoreItem(item, p, th = DEFAULT_THRESHOLDS) {
   };
 }
 
-export function checkItem(item, { presets = allPresets(), owned = new Set(), wanted = new Set(), th = DEFAULT_THRESHOLDS, sort = 'score' } = {}) {
+// Who an item suits, and how well.
+export function checkItem(
+  item,
+  { presets = allPresets(), owned = new Set(), wanted = new Set(), th = DEFAULT_THRESHOLDS, sort = 'score' } = {},
+) {
   if (!item || !(item.subs ?? []).some((x) => x?.stat)) return [];
   const out = presets.map((p) => ({
     preset: p,
@@ -210,4 +220,3 @@ export function checkItem(item, { presets = allPresets(), owned = new Set(), wan
   }[sort];
   return out.sort(by);
 }
-

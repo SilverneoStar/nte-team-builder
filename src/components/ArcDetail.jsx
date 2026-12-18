@@ -31,6 +31,7 @@ const CAPS = [20, 30, 40, 50, 60, 70, 80];
 // Arcs without art yet (everything else has public/arcs/<id>.webp).
 const NO_ART = new Set([]);
 
+// One Arc's details, with a level range for materials.
 export default function ArcDetail({ arc: a, onClose }) {
   const [from, setFrom] = useState(20);
   const [to, setTo] = useState(ARC_MAX_LEVEL);
@@ -59,13 +60,24 @@ export default function ArcDetail({ arc: a, onClose }) {
         <div>
           <dt>Base ATK</dt>
           <dd>
-            {a.atk} {a.estimated && <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">est.</span>} <span className="muted">at Lv {ARC_MAX_LEVEL}</span>
+            {a.atk}{' '}
+            {a.estimated && (
+              <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">
+                est.
+              </span>
+            )}{' '}
+            <span className="muted">at Lv {ARC_MAX_LEVEL}</span>
           </dd>
         </div>
         <div>
           <dt>Secondary</dt>
           <dd>
-            {a.sub} {a.estimated && <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">est.</span>}
+            {a.sub}{' '}
+            {a.estimated && (
+              <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">
+                est.
+              </span>
+            )}
           </dd>
         </div>
         {!full && !betaHidden && (
@@ -90,7 +102,9 @@ export default function ArcDetail({ arc: a, onClose }) {
             )}
           </span>
           {full.unconfirmed && (
-            <p className="muted small">Translated pre-release text. Likely real, but wording and values may change at launch.</p>
+            <p className="muted small">
+              Translated pre-release text. Likely real, but wording and values may change at launch.
+            </p>
           )}
           {full.text.map((t) => (
             <p key={t}>
@@ -255,9 +269,7 @@ export default function ArcDetail({ arc: a, onClose }) {
                     <td>
                       Lv {p.at} → {p.to}
                     </td>
-                    <td>
-                      {p.aName ? `${p.qty} × ${p.aName}` : '—'}
-                    </td>
+                    <td>{p.aName ? `${p.qty} × ${p.aName}` : '—'}</td>
                     <td>
                       {p.qty} × {p.bName}
                     </td>

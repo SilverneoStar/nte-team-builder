@@ -7,6 +7,7 @@ import { loadImage } from './loadImage.js';
 const ICON_KEY = { B: 'basic', S: 'redirect', U: 'ultimate', P: 'support', X: 'p1' };
 const SHORT = { B: 'Basic', S: 'Skill', U: 'Ultimate', P: 'Support', X: 'Passives' };
 
+// A character's skill priority.
 export const skillPriorityFor = (id) => SKILL_PRIORITY[id] ?? null;
 
 /** Loads the icons a priority row needs: { B: img, ... } (missing ones null). */
@@ -28,7 +29,15 @@ export async function loadSkillPriorityIcons(id) {
  * opts: { d: icon disc size, font, color, muted, disc, accent, labels }
  */
 export function drawSkillPriority(ctx, tiers, icons, x, y, w, opts = {}) {
-  const { d = 44, labelPx: lp = null, font = 'sans-serif', color = '#eceef3', muted = '#9aa0ad', disc = '#26272e', accent = '#e8488c' } = opts;
+  const {
+    d = 44,
+    labelPx: lp = null,
+    font = 'sans-serif',
+    color = '#eceef3',
+    muted = '#9aa0ad',
+    disc = '#26272e',
+    accent = '#e8488c',
+  } = opts;
   const items = [];
   tiers.forEach((tier, ti) => {
     tier.forEach((k, ki) => {

@@ -33,8 +33,16 @@ function kitChecks(team) {
       const head = `${c.name}’s Passive 1 (${p1.name})`;
       out.push(
         on.length
-          ? { tone: 'ok', kit: true, text: `${head} is on: this team can trigger ${list(on)}.${offText.length ? ` ${list(offText)}.` : ''}` }
-          : { tone: 'tip', kit: true, text: `${head} needs ${list(off)}: ${off.length > 1 ? list(offText) : `add a ${list(need(off[0]).map((e) => ELEMENT_BY_ID[e].name))} Esper to trigger it`}.` },
+          ? {
+              tone: 'ok',
+              kit: true,
+              text: `${head} is on: this team can trigger ${list(on)}.${offText.length ? ` ${list(offText)}.` : ''}`,
+            }
+          : {
+              tone: 'tip',
+              kit: true,
+              text: `${head} needs ${list(off)}: ${off.length > 1 ? list(offText) : `add a ${list(need(off[0]).map((e) => ELEMENT_BY_ID[e].name))} Esper to trigger it`}.`,
+            },
       );
     }
     for (const k of KIT_CHECKS[c.id] ?? []) {
@@ -82,7 +90,8 @@ export function teamChecks(members, loadouts = {}) {
     const lo = loadouts[id];
     const gaps = missing(lo && { ...lo, arc: lo.arc ?? null });
     if (gaps.length) out.push({ tone: 'warn', text: `${name} is missing ${list(gaps)}.` });
-    else if (emptyValues(lo)) out.push({ tone: 'warn', text: `${name}: some stats have no value yet (Fill values adds them).` });
+    else if (emptyValues(lo))
+      out.push({ tone: 'warn', text: `${name}: some stats have no value yet (Fill values adds them).` });
   }
 
   // Sets whose team buff doesn't stack: only one wearer counts.
@@ -109,7 +118,8 @@ export function buildChecks(characterId, build) {
   const out = [];
   const gaps = missing(build);
   if (gaps.length) out.push({ tone: 'warn', text: `Missing ${list(gaps)}.` });
-  if (emptyValues(build)) out.push({ tone: 'warn', text: 'Some stats have no value yet: Fill values adds the usual ones.' });
+  if (emptyValues(build))
+    out.push({ tone: 'warn', text: 'Some stats have no value yet: Fill values adds the usual ones.' });
   if (!out.length) out.push({ tone: 'ok', text: 'All set: nothing missing.' });
   return out;
 }

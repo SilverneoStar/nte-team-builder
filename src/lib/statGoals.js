@@ -8,7 +8,16 @@ import { computeStats } from './statCalc.js';
 
 const KEY = 'nte-team-builder:myStats';
 // Endgame keys → the stat rows computeStats returns.
-const ROW = { hp: 'HP', atk: 'ATK', def: 'DEF', critRate: 'CRIT Rate', critDmg: 'CRIT DMG', universal: 'DMG%', cycle: 'Cycle Intensity', break: 'Break Intensity' };
+const ROW = {
+  hp: 'HP',
+  atk: 'ATK',
+  def: 'DEF',
+  critRate: 'CRIT Rate',
+  critDmg: 'CRIT DMG',
+  universal: 'DMG%',
+  cycle: 'Cycle Intensity',
+  break: 'Break Intensity',
+};
 const ORDER = ['hp', 'atk', 'def', 'critRate', 'critDmg', 'element', 'universal', 'cycle', 'break'];
 
 const nums = (v) => (String(v).match(/[\d,.]+/g) ?? []).map((n) => Number(n.replace(/,/g, ''))).filter(Number.isFinite);
@@ -35,10 +44,15 @@ export function goalsOf(c) {
 /** Stats worked out from a build at Lv 80 (out of combat), by stat name. */
 export function estimateStats(c, build) {
   if (!build) return {};
-  const s = computeStats(c, { arc: build.arc, cartStats: build.cartStats, pieces: build.pieces, cartridge: build.cartridge }, '80');
+  const s = computeStats(
+    c,
+    { arc: build.arc, cartStats: build.cartStats, pieces: build.pieces, cartridge: build.cartridge },
+    '80',
+  );
   return s ? Object.fromEntries(s.rows.map((r) => [r.stat, r.total])) : {};
 }
 
+// Read the reader's stats for an Esper.
 export function loadMyStats(id) {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '{}')[id] ?? {};
@@ -47,6 +61,7 @@ export function loadMyStats(id) {
   }
 }
 
+// Save the reader's stats.
 export function saveMyStats(id, stats) {
   try {
     const all = JSON.parse(localStorage.getItem(KEY) ?? '{}');
@@ -59,4 +74,5 @@ export function saveMyStats(id, stats) {
   }
 }
 
+// A goal value as text.
 export const fmtGoal = (v, pct) => (pct ? `${Math.round(v * 10) / 10}%` : Math.round(v).toLocaleString('en-US'));

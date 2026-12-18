@@ -26,6 +26,7 @@ const BY_RANK = {
   B: { coinStep: 12000, qty: [2, 6, 4, 8, 4, 8] },
 };
 
+// An Arc's ascension phases.
 export const arcPhases = (rank) =>
   PHASE_AT.map((at, i) => ({
     at,

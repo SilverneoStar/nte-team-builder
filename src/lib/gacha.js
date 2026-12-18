@@ -136,9 +136,11 @@ export function plan({ espers = 0, arcs = 0, pity = 0, arcPityS = 0, arcPityF = 
   };
 }
 
+// Total pulls from currency and tickets.
 export const searchesFrom = ({ annulith = 0, dice = 0, keys = 0 }) =>
   Math.floor((Number(annulith) || 0) / ANNULITH_PER) + (Number(dice) || 0) + (Number(keys) || 0);
 
+// A goal as text, like A1T2.
 export const goalName = (e, a) => `${e ? `A${e - 1}` : ''}${a ? `T${a}` : ''}` || 'nothing';
 
 /** One roll on a limited board. state { pity, aPity } → { rank: 'S' | 'A' | 'B', state }. */
@@ -164,7 +166,10 @@ export function arcOnce(state, rng = Math.random) {
 }
 
 /** Plays a whole plan once: the board first, then Arcs. { espers, arcs, rolls, pulls, log }. */
-export function simulatePlan({ annulith = 0, dice = 0, keys = 0, espers = 0, arcs = 0, pity = 0, arcPityS = 0, arcPityF = 0 }, rng = Math.random) {
+export function simulatePlan(
+  { annulith = 0, dice = 0, keys = 0, espers = 0, arcs = 0, pity = 0, arcPityS = 0, arcPityF = 0 },
+  rng = Math.random,
+) {
   const out = { espers: 0, arcs: 0, rolls: 0, pulls: 0, log: [] };
   let ann = annulith;
   let d = dice;
@@ -214,8 +219,16 @@ export function simulatePlan({ annulith = 0, dice = 0, keys = 0, espers = 0, arc
 export const BOARD_TILES = {
   S: { apprentice: 45.93 * 0.002, hero: 20.07 * 0.03, journey: 1.19 },
   other: {
-    apprentice: 45.93 * 0.998, hero: 20.07 * 0.97, aChar: 9.67, lost: 15.47, mystery: 3.31,
-    dice1: 1.57, dice5: 0.38, outfit: 0.33, livery: 0.33, glider: 1.71,
+    apprentice: 45.93 * 0.998,
+    hero: 20.07 * 0.97,
+    aChar: 9.67,
+    lost: 15.47,
+    mystery: 3.31,
+    dice1: 1.57,
+    dice5: 0.38,
+    outfit: 0.33,
+    livery: 0.33,
+    glider: 1.71,
   },
 };
 const weighted = (w, rng) => {

@@ -8,6 +8,7 @@ const OTHER = {
   console: 'That’s a team image: load it in the team builder’s Presets & sharing.',
 };
 
+// Read a team or build code from an image.
 export default function ImageCodeReader({ kind, onCode }) {
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -18,11 +19,19 @@ export default function ImageCodeReader({ kind, onCode }) {
     setMsg(null);
     try {
       const r = await readImageCode(file);
-      if (!r) setMsg({ error: true, text: 'No code found. Use a team or build image saved from this site, or type the code.' });
+      if (!r)
+        setMsg({
+          error: true,
+          text: 'No code found. Use a team or build image saved from this site, or type the code.',
+        });
       else if (r.kind !== kind) setMsg({ error: true, text: OTHER[kind] });
       else {
         const ok = onCode(r.code);
-        setMsg(ok === false ? { error: true, text: 'Found a code, but it isn’t valid.' } : { text: `Loaded the ${kind === 'team' ? 'team' : 'console'} from the image.` });
+        setMsg(
+          ok === false
+            ? { error: true, text: 'Found a code, but it isn’t valid.' }
+            : { text: `Loaded the ${kind === 'team' ? 'team' : 'console'} from the image.` },
+        );
       }
     } catch (e) {
       setMsg({ error: true, text: e.message || 'Couldn’t read that picture.' });

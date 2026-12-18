@@ -43,7 +43,8 @@ export function computeStats(character, gear = {}, level = '80', { abilityBonus 
   // The character's own bonuses (data/maxStats.js ABILITY_BONUS): they come
   // with progress (not every player has them), so only when asked.
   if (abilityBonus)
-    for (const [stat, v] of Object.entries(ABILITY_BONUS[character.id] ?? {})) bonus.set(stat, (bonus.get(stat) ?? 0) + v);
+    for (const [stat, v] of Object.entries(ABILITY_BONUS[character.id] ?? {}))
+      bonus.set(stat, (bonus.get(stat) ?? 0) + v);
   if (arc) {
     // Arc secondary stat (its base ATK is handled below).
     for (const b of bonusStats(arc, null)) if (b.stat !== 'ATK') bonus.set(b.stat, (bonus.get(b.stat) ?? 0) + b.value);
@@ -64,7 +65,12 @@ export function computeStats(character, gear = {}, level = '80', { abilityBonus 
       total: fl((at.atk + (arc?.atk ?? 0)) * (1 + take('ATK%') / 100) + take('ATK')),
     },
     { stat: 'DEF', base: at.def, total: fl(at.def * (1 + take('DEF%') / 100) + take('DEF')) },
-    ...['CRIT Rate', 'CRIT DMG'].map((s) => ({ stat: s, base: BASE_CRIT[s], total: r2(BASE_CRIT[s] + take(s)), pct: true })),
+    ...['CRIT Rate', 'CRIT DMG'].map((s) => ({
+      stat: s,
+      base: BASE_CRIT[s],
+      total: r2(BASE_CRIT[s] + take(s)),
+      pct: true,
+    })),
     { stat: el, base: 0, total: r2(take(el)), pct: true },
     { stat: 'DMG%', base: 0, total: r2(take('DMG%') + take('Universal DMG%')), pct: true },
   ];

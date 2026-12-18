@@ -33,10 +33,19 @@ function scores() {
     }
   });
   const stages = CRUCIBLE.stages.filter((s) => s.weakness);
-  const weak = new Map(CHARACTERS.map((c) => [c.id, stages.filter((s) => s.weakness === c.element).length / Math.max(1, stages.length)]));
+  const weak = new Map(
+    CHARACTERS.map((c) => [c.id, stages.filter((s) => s.weakness === c.element).length / Math.max(1, stages.length)]),
+  );
   const rankN = normalise(ranked);
-  const meta = new Map(CHARACTERS.map((c) => [c.id, Math.min(1, 0.75 * (rankN.get(c.id) ?? 0) + 0.25 * Math.min(1, (weak.get(c.id) ?? 0) * 3))]));
-  const vers = normalise(new Map(CHARACTERS.map((c) => [c.id, (teams.get(c.id) ?? 0) + 0.5 * (partners.get(c.id)?.size ?? 0)])));
+  const meta = new Map(
+    CHARACTERS.map((c) => [
+      c.id,
+      Math.min(1, 0.75 * (rankN.get(c.id) ?? 0) + 0.25 * Math.min(1, (weak.get(c.id) ?? 0) * 3)),
+    ]),
+  );
+  const vers = normalise(
+    new Map(CHARACTERS.map((c) => [c.id, (teams.get(c.id) ?? 0) + 0.5 * (partners.get(c.id)?.size ?? 0)])),
+  );
   cache = { meta, vers };
   return cache;
 }

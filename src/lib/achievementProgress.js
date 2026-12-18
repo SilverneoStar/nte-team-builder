@@ -24,6 +24,7 @@ function save(done) {
   }
 }
 
+// Hook: achievement progress.
 export function useAchievementProgress() {
   const [done, setDone] = useState(load);
 

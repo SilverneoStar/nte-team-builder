@@ -29,6 +29,7 @@ export function matchesCharacterFilters(c, f) {
 
 const anyPicked = (f) => Object.values(f).some((v) => v.length > 0);
 
+// One labelled row of filter buttons.
 function Row({ label, children }) {
   return (
     <div className="cfilter__row" role="group" aria-label={`Filter by ${label.toLowerCase()}`}>
@@ -38,6 +39,7 @@ function Row({ label, children }) {
   );
 }
 
+// One on/off filter button.
 function Toggle({ on, name, onClick, children }) {
   return (
     <button type="button" className="cfilter__btn" aria-pressed={on} aria-label={name} title={name} onClick={onClick}>
@@ -46,6 +48,7 @@ function Toggle({ on, name, onClick, children }) {
   );
 }
 
+// The Esper filters: element, role, rank and Arc type.
 export default function CharacterFilters({ filters, setFilters, arcTypes = true }) {
   const flip = (key, value) =>
     setFilters((f) => ({
@@ -56,7 +59,12 @@ export default function CharacterFilters({ filters, setFilters, arcTypes = true 
     <div className="cfilter">
       <Row label="Element">
         {ELEMENTS.map((el) => (
-          <Toggle key={el.id} name={el.name} on={filters.element.includes(el.id)} onClick={() => flip('element', el.id)}>
+          <Toggle
+            key={el.id}
+            name={el.name}
+            on={filters.element.includes(el.id)}
+            onClick={() => flip('element', el.id)}
+          >
             <ElementGlyph element={el.id} size={22} />
           </Toggle>
         ))}

@@ -68,14 +68,21 @@ function SubstatGuide({ character, cartridge }) {
         </tbody>
       </table>
       <ul>
-        <li>A Cartridge has 1 main stat and 4 sub stats. Each Console module has its own sub stats, which unlock as it levels.</li>
-        <li>Sub stats on stats {character.name} doesn’t use (like flat DEF on a damage dealer) are wasted; the team builder and My build mark them.</li>
+        <li>
+          A Cartridge has 1 main stat and 4 sub stats. Each Console module has its own sub stats, which unlock as it
+          levels.
+        </li>
+        <li>
+          Sub stats on stats {character.name} doesn’t use (like flat DEF on a damage dealer) are wasted; the team
+          builder and My build mark them.
+        </li>
         <li>Rate your own build in My build: Cortado reviews the Cartridge and module stats.</li>
       </ul>
     </details>
   );
 }
 
+// A character's Build tab.
 export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
   const [done, setDone] = useState(false);
   const best = bestBuild(c);
@@ -268,7 +275,10 @@ export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
 // One Arc as a linked row: art, name, rank, tags and stats.
 function ArcRow({ arc: a, character: c, free = false }) {
   return (
-    <a className={`arc-row${a.signature === c.id ? ' arc-row--sig' : ''}${free ? ' arc-row--free' : ''}`} href={`#arc-${a.id}`}>
+    <a
+      className={`arc-row${a.signature === c.id ? ' arc-row--sig' : ''}${free ? ' arc-row--free' : ''}`}
+      href={`#arc-${a.id}`}
+    >
       <span className="arc-row__art">
         <ArcPlayer arc={a} />
       </span>
@@ -298,6 +308,7 @@ export function teamsWith(id) {
   return PRESETS.filter((p) => p.members.includes(id)).sort((a, b) => lead(a) - lead(b));
 }
 
+// A character's Best teams tab.
 export function CharacterTeams({ character: c, onLoadTeam }) {
   const [all, setAll] = useState(false);
   const teams = teamsWith(c.id);
@@ -354,9 +365,7 @@ export function CharacterTeams({ character: c, onLoadTeam }) {
               {p.why && <span className="muted small best-team__why">{p.why}</span>}
               <button
                 className="btn btn--small best-team__load"
-                onClick={() =>
-                  onLoadTeam({ name: p.name, members: p.members, loadouts: presetLoadouts(p.members) })
-                }
+                onClick={() => onLoadTeam({ name: p.name, members: p.members, loadouts: presetLoadouts(p.members) })}
               >
                 Load team
               </button>

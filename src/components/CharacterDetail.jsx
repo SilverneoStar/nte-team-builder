@@ -43,6 +43,7 @@ import LeakSection from './LeakSection.jsx';
 import { PLAYSTYLE } from '../data/playstyle.js';
 import { BETA, isBeta, setShowBeta, useShowBeta } from '../lib/betaInfo.js';
 
+// One Esper's page: art, info and tabs.
 export default function CharacterDetail({
   character: c,
   activeTeam,

@@ -9,6 +9,7 @@ import { fmt } from '../lib/format.js';
 
 const COSMETIC = { sticker: 'Sticker', avatar: 'Avatar', frame: 'Frame', namecard: 'Namecard' };
 
+// One gift, marked when it's a favourite.
 function GiftRow({ gift, best }) {
   return (
     <li className={best ? 'is-best' : undefined}>
@@ -120,9 +121,7 @@ export default function BondSection({ character: c }) {
                 ))}
               </ol>
               {bond.partial && <p className="muted small">Only some of {first}’s favourites are published so far.</p>}
-              {bond.cnOnly && (
-                <p className="muted small">Gift values come from the Chinese servers.</p>
-              )}
+              {bond.cnOnly && <p className="muted small">Gift values come from the Chinese servers.</p>}
             </>
           ) : (
             <p className="muted small">{first}’s favourite gifts will be added once they’re published.</p>
@@ -134,8 +133,8 @@ export default function BondSection({ character: c }) {
             ))}
           </ol>
           <p className="muted small">
-            Favourite gifts give that character extra Affinity on top of what any gift gives. You can give up to {GIFT_LIMITS.perCharacter} gifts to each character
-            and {GIFT_LIMITS.perDay} gifts in total per day.
+            Favourite gifts give that character extra Affinity on top of what any gift gives. You can give up to{' '}
+            {GIFT_LIMITS.perCharacter} gifts to each character and {GIFT_LIMITS.perDay} gifts in total per day.
           </p>
         </>
       )}

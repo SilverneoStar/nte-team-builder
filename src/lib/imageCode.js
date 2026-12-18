@@ -48,7 +48,11 @@ async function readQR(bitmap) {
   const jsQR = await loadJsQR().catch(() => null);
   if (!jsQR) throw new Error('Couldn’t load the QR reader. Check your connection and try again.');
   // Team images: bottom right. Build images: top right (wide) or bottom right (Instagram).
-  for (const area of [[0.55, 0.55, 1, 1], [0.5, 0, 1, 0.3], [0, 0, 1, 1]]) {
+  for (const area of [
+    [0.55, 0.55, 1, 1],
+    [0.5, 0, 1, 0.3],
+    [0, 0, 1, 1],
+  ]) {
     const img = cropped(bitmap, area);
     const r = jsQR(img.data, img.width, img.height);
     if (r?.data) return r.data;
@@ -76,6 +80,7 @@ export async function readImageCode(file) {
  * browser's own reader where there is one, else jsQR on a scaled-down frame.
  */
 let liveDetector;
+// Read a QR code from a video frame.
 export async function scanFrame(video) {
   if (!video.videoWidth) return null;
   if ('BarcodeDetector' in window) {

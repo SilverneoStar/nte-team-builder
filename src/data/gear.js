@@ -56,6 +56,7 @@ const SURVIVAL_SET = {
 // How each Survival character keeps the team alive.
 const SURVIVAL_STYLE = { adler: 'shield', edgar: 'heal', iroi: 'heal', fadia: 'hp' };
 
+// Cartridges for a character, best first.
 export function cartridgesFor(character) {
   // The build guides' ranking when they have one, by set name.
   const named = ENDGAME[character.id]?.cartridges
@@ -114,6 +115,7 @@ export const MODULE_SLOTS = 4;
 // Stats shown as percentages (everything else is a flat number).
 export const isPercentStat = (stat) => /%$/.test(stat) || stat.startsWith('CRIT');
 
+// A stat and value as text.
 export const formatStat = (stat, value) => {
   const n = Number(value);
   const text = Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, '');
@@ -126,6 +128,7 @@ const ARC_SUB_NAMES = {
   'ATK %': 'ATK%', 'HP %': 'HP%', 'DEF %': 'DEF%',
   'Crit Rate %': 'CRIT Rate', 'Crit DMG %': 'CRIT DMG',
 };
+// Read an Arc's substat text.
 export function parseArcSub(text) {
   const m = /^(.*?)\s+([\d.]+)(%?)$/.exec(text ?? '');
   if (!m) return null;
@@ -163,6 +166,7 @@ export const moduleLevel = (stats) => {
   const n = Number(stats?.level);
   return Number.isFinite(n) && stats?.level != null ? Math.max(0, Math.min(MODULE_MAX_LEVEL, n)) : MODULE_MAX_LEVEL;
 };
+// Substats unlocked at a level.
 export const unlockedSubs = (level) => SUB_UNLOCK_LEVELS.filter((l) => level >= l).length;
 
 // Flat ATK, flat DEF, Cycle Intensity and Break Intensity roll 10–50;
@@ -171,6 +175,7 @@ const MODULE_RANGES = {
   main: { HP: [100, 1200], ATK: [10, 90] },
   sub: { HP: [1, 500], ATK: [10, 50], DEF: [10, 50], 'Cycle Intensity': [10, 50], 'Break Intensity': [10, 50] },
 };
+// A module stat's min and max.
 export function moduleRange(kind, stat) {
   if (MODULE_RANGES[kind][stat]) return MODULE_RANGES[kind][stat];
   return isPercentStat(stat) ? [2, 9] : [1, 999];

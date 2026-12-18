@@ -23,6 +23,7 @@ for (const [cid, ids] of Object.entries(RECOMMENDED)) {
   for (const id of ids) (RECOMMENDED_FOR[id] ||= []).push(cid);
 }
 
+// The Arcs page: list and details.
 export default function ArcsPage({ arcType, arcId }) {
   const selected = arcId ? ARC_BY_ID[arcId] : null;
   const type = ARC_TYPES.map((t) => t.toLowerCase()).includes(arcType)
@@ -160,13 +161,23 @@ export default function ArcsPage({ arcType, arcId }) {
                     <div>
                       <dt>Base ATK</dt>
                       <dd>
-                        {a.atk} {a.estimated && <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">est.</span>}
+                        {a.atk}{' '}
+                        {a.estimated && (
+                          <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">
+                            est.
+                          </span>
+                        )}
                       </dd>
                     </div>
                     <div>
                       <dt>Secondary</dt>
                       <dd>
-                        {a.sub} {a.estimated && <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">est.</span>}
+                        {a.sub}{' '}
+                        {a.estimated && (
+                          <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">
+                            est.
+                          </span>
+                        )}
                       </dd>
                     </div>
                   </dl>

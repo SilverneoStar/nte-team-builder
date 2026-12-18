@@ -27,10 +27,18 @@ import { useShowBeta } from '../lib/betaInfo.js';
 
 const TYPE = { 2: 'II', 3: 'III', 4: 'IV' };
 const LEVELS = [0, 5, 10, 15, 20];
-const blank = () => ({ kind: 'cartridge', set: '', main: '', shape: 'Hen4', level: 20, subs: [0, 1, 2, 3].map(() => ({ stat: '', value: '' })) });
+const blank = () => ({
+  kind: 'cartridge',
+  set: '',
+  main: '',
+  shape: 'Hen4',
+  level: 20,
+  subs: [0, 1, 2, 3].map(() => ({ stat: '', value: '' })),
+});
 const pct = (v) => `${Math.round(v * 100)}%`;
 const FIT = { best: 'Main set', alt: 'Other set', off: 'Off-set' };
 
+// A letter grade badge (S to D).
 function Grade({ g, title }) {
   return (
     <span className={`disc-grade disc-grade--${g}`} title={title}>
@@ -39,6 +47,7 @@ function Grade({ g, title }) {
   );
 }
 
+// Tools: the Cartridge checker.
 export default function CartridgeChecker() {
   const [source, setSource] = useState('enter');
   const [form, setForm] = useState(blank);
@@ -72,12 +81,16 @@ export default function CartridgeChecker() {
   );
   const shown = results.filter(
     (r) =>
-      (group === 'all' || (group === 'owned' && r.owned) || (group === 'wanted' && r.wanted) || (group === 'mine' && (r.owned || r.wanted))) &&
+      (group === 'all' ||
+        (group === 'owned' && r.owned) ||
+        (group === 'wanted' && r.wanted) ||
+        (group === 'mine' && (r.owned || r.wanted))) &&
       (!onlyUseful || clears(r.grade, th) || clears(r.expGrade, th)) &&
       (!query || r.character.name.toLowerCase().includes(query.toLowerCase())),
   );
   const usefulNow = results.filter((r) => clears(r.grade, th));
-  const setSub = (i, patch) => setForm((f) => ({ ...f, subs: f.subs.map((x, k) => (k === i ? { ...x, ...patch } : x)) }));
+  const setSub = (i, patch) =>
+    setForm((f) => ({ ...f, subs: f.subs.map((x, k) => (k === i ? { ...x, ...patch } : x)) }));
   const updatePresets = (list) => {
     setPresets(list);
     savePresets(list);
@@ -95,15 +108,23 @@ export default function CartridgeChecker() {
     <section className="tool dcheck" aria-label="Cartridge checker">
       <h3 className="mini-title">Cartridge checker</h3>
       <p className="muted small">
-        Check whether a Cartridge or Console module is worth keeping, and for whom: every Esper’s suggested build (or your
-        own presets) scores it now and once a module is levelled. Owned and Wanted come from the Esper collection.
+        Check whether a Cartridge or Console module is worth keeping, and for whom: every Esper’s suggested build (or
+        your own presets) scores it now and once a module is levelled. Owned and Wanted come from the Esper collection.
       </p>
       <div className="chips" role="tablist" aria-label="Item from">
         {[
           ['enter', 'Enter one'],
           ['builds', 'From my builds'],
         ].map(([id, label]) => (
-          <button key={id} type="button" role="tab" className="chip" aria-selected={source === id} aria-pressed={source === id} onClick={() => setSource(id)}>
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            className="chip"
+            aria-selected={source === id}
+            aria-pressed={source === id}
+            onClick={() => setSource(id)}
+          >
             {label}
           </button>
         ))}
@@ -119,7 +140,12 @@ export default function CartridgeChecker() {
                   ['cartridge', 'Cartridge'],
                   ['module', 'Module'],
                 ].map(([k, l]) => (
-                  <button key={k} type="button" aria-pressed={form.kind === k} onClick={() => setForm({ ...form, kind: k })}>
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={form.kind === k}
+                    onClick={() => setForm({ ...form, kind: k })}
+                  >
                     {l}
                   </button>
                 ))}
@@ -142,9 +168,11 @@ export default function CartridgeChecker() {
                   <span>Main stat</span>
                   <select value={form.main} onChange={(e) => setForm({ ...form, main: e.target.value })}>
                     <option value="">Pick one</option>
-                    {CARTRIDGE_MAIN_STATS.filter((s) => s === form.main || !form.subs.some((x) => x.stat === s)).map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
+                    {CARTRIDGE_MAIN_STATS.filter((s) => s === form.main || !form.subs.some((x) => x.stat === s)).map(
+                      (s) => (
+                        <option key={s}>{s}</option>
+                      ),
+                    )}
                   </select>
                 </label>
               </>
@@ -176,8 +204,14 @@ export default function CartridgeChecker() {
           <div className="dcheck__subs">
             {form.subs.map((x, i) => (
               <div key={i} className="dcheck__sub">
-                <select aria-label={`Sub stat ${i + 1}`} value={x.stat} onChange={(e) => setSub(i, { stat: e.target.value })}>
-                  <option value="">{form.kind === 'module' ? `Sub stat ${i + 1} (unlocks at Lv ${5 * (i + 1)})` : `Sub stat ${i + 1}`}</option>
+                <select
+                  aria-label={`Sub stat ${i + 1}`}
+                  value={x.stat}
+                  onChange={(e) => setSub(i, { stat: e.target.value })}
+                >
+                  <option value="">
+                    {form.kind === 'module' ? `Sub stat ${i + 1} (unlocks at Lv ${5 * (i + 1)})` : `Sub stat ${i + 1}`}
+                  </option>
                   {MODULE_SUB_STATS.filter((s) => s === x.stat || !used.has(s)).map((s) => (
                     <option key={s}>{s}</option>
                   ))}
@@ -217,7 +251,15 @@ export default function CartridgeChecker() {
                 subs: (cs.subs ?? []).filter((x) => x?.stat),
               };
               const mods = (build.pieces ?? build.console ?? [])
-                .map((p, i) => ({ i, item: { kind: 'module', shape: p.shape, level: p.stats?.level ?? 20, subs: (p.stats?.subs ?? []).filter((x) => x?.stat) } }))
+                .map((p, i) => ({
+                  i,
+                  item: {
+                    kind: 'module',
+                    shape: p.shape,
+                    level: p.stats?.level ?? 20,
+                    subs: (p.stats?.subs ?? []).filter((x) => x?.stat),
+                  },
+                }))
                 .filter((x) => x.item.subs.length);
               if (!cart && !mods.length) return null;
               return (
@@ -228,12 +270,23 @@ export default function CartridgeChecker() {
                   </span>
                   <span className="dcheck__picks">
                     {cart && (
-                      <button type="button" className="dcheck__pick" aria-pressed={picked?.from === `${characterId}-c`} onClick={() => setPicked({ item: cart, from: `${characterId}-c` })}>
+                      <button
+                        type="button"
+                        className="dcheck__pick"
+                        aria-pressed={picked?.from === `${characterId}-c`}
+                        onClick={() => setPicked({ item: cart, from: `${characterId}-c` })}
+                      >
                         <b>Cartridge</b> {cart.main ?? ''}
                       </button>
                     )}
                     {mods.map((m) => (
-                      <button key={m.i} type="button" className="dcheck__pick" aria-pressed={picked?.from === `${characterId}-${m.i}`} onClick={() => setPicked({ item: m.item, from: `${characterId}-${m.i}` })}>
+                      <button
+                        key={m.i}
+                        type="button"
+                        className="dcheck__pick"
+                        aria-pressed={picked?.from === `${characterId}-${m.i}`}
+                        onClick={() => setPicked({ item: m.item, from: `${characterId}-${m.i}` })}
+                      >
                         <b>{TYPE[SHAPES[m.item.shape]?.type] ?? '?'}</b> {m.item.subs.map((x) => x.stat).join(', ')}
                       </button>
                     ))}
@@ -251,15 +304,23 @@ export default function CartridgeChecker() {
 
       <div className="dcheck__results">
         {!item || !(item.subs ?? []).length ? (
-          <p className="muted small">{source === 'enter' ? 'Add at least one sub stat to see who it suits.' : 'Pick an item above.'}</p>
+          <p className="muted small">
+            {source === 'enter' ? 'Add at least one sub stat to see who it suits.' : 'Pick an item above.'}
+          </p>
         ) : (
           <>
             <p className="dcheck__summary">
               {usefulNow.length ? (
                 <>
                   <b>Useful for {usefulNow.length}</b> build{usefulNow.length > 1 ? 's' : ''} at {th.useful} or better
-                  {usefulNow.filter((r) => r.owned).length > 0 && `, ${usefulNow.filter((r) => r.owned).length} of them your Espers`}. Best:{' '}
-                  {usefulNow.slice(0, 3).map((r) => shortName(r.character)).join(', ')}.
+                  {usefulNow.filter((r) => r.owned).length > 0 &&
+                    `, ${usefulNow.filter((r) => r.owned).length} of them your Espers`}
+                  . Best:{' '}
+                  {usefulNow
+                    .slice(0, 3)
+                    .map((r) => shortName(r.character))
+                    .join(', ')}
+                  .
                 </>
               ) : (
                 <>
@@ -276,15 +337,28 @@ export default function CartridgeChecker() {
                   ['owned', `Owned (${owned.size})`],
                   ['wanted', `Wanted (${wanted.size})`],
                 ].map(([id, label]) => (
-                  <button key={id} type="button" className="chip" aria-pressed={group === id} onClick={() => setGroup(id)}>
+                  <button
+                    key={id}
+                    type="button"
+                    className="chip"
+                    aria-pressed={group === id}
+                    onClick={() => setGroup(id)}
+                  >
                     {label}
                   </button>
                 ))}
               </div>
               <label className="dcheck__check small">
-                <input type="checkbox" checked={onlyUseful} onChange={(e) => setOnlyUseful(e.target.checked)} /> {th.useful} or better (now or levelled)
+                <input type="checkbox" checked={onlyUseful} onChange={(e) => setOnlyUseful(e.target.checked)} />{' '}
+                {th.useful} or better (now or levelled)
               </label>
-              <input className="dcheck__search" type="search" placeholder="Search Espers" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input
+                className="dcheck__search"
+                type="search"
+                placeholder="Search Espers"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
               <label className="setcmp__field dcheck__sort">
                 <span>Sort</span>
                 <select value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -300,14 +374,23 @@ export default function CartridgeChecker() {
                   const key = r.preset.id;
                   const isOpen = open === key;
                   return (
-                    <li key={key} className={`dcheck__item${isOpen ? ' is-open' : ''}${item.kind === 'module' ? '' : ' no-pot'}`}>
-                      <button type="button" className="dcheck__head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : key)}>
+                    <li
+                      key={key}
+                      className={`dcheck__item${isOpen ? ' is-open' : ''}${item.kind === 'module' ? '' : ' no-pot'}`}
+                    >
+                      <button
+                        type="button"
+                        className="dcheck__head"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpen(isOpen ? null : key)}
+                      >
                         <Portrait character={r.character} size="sm" />
                         <span className="dcheck__who">
                           <b>{r.character.name}</b>
                           <span className="muted micro">
                             {r.preset.guide ? 'Suggested build' : r.preset.name}
-                            {r.preset.team?.length > 0 && ` · with ${r.preset.team.map((id) => shortName(CHARACTER_BY_ID[id])).join(', ')}`}
+                            {r.preset.team?.length > 0 &&
+                              ` · with ${r.preset.team.map((id) => shortName(CHARACTER_BY_ID[id])).join(', ')}`}
                             {r.owned ? ' · owned' : r.wanted ? ' · wanted' : ''}
                           </span>
                         </span>
@@ -337,9 +420,23 @@ export default function CartridgeChecker() {
                             {r.rolls.map((x) => (
                               <li key={x.stat} className={x.w ? 'is-on' : 'is-off'}>
                                 <span>{x.stat}</span>
-                                <span className="micro">{x.guessed ? <span title="No value entered: counted as an average roll">~{Math.round(x.q * 100)}%</span> : x.q < 1 ? `${Math.round(x.q * 100)}%` : ''}</span>
+                                <span className="micro">
+                                  {x.guessed ? (
+                                    <span title="No value entered: counted as an average roll">
+                                      ~{Math.round(x.q * 100)}%
+                                    </span>
+                                  ) : x.q < 1 ? (
+                                    `${Math.round(x.q * 100)}%`
+                                  ) : (
+                                    ''
+                                  )}
+                                </span>
                                 <span className={`dcheck__tier is-${(x.tier ?? 'none').split('·')[0]}`}>
-                                  {x.tier ? (x.tier.includes('flat') ? `${x.tier.split('·')[0]} (flat)` : x.tier) : 'unused'}
+                                  {x.tier
+                                    ? x.tier.includes('flat')
+                                      ? `${x.tier.split('·')[0]} (flat)`
+                                      : x.tier
+                                    : 'unused'}
                                 </span>
                               </li>
                             ))}
@@ -349,15 +446,22 @@ export default function CartridgeChecker() {
                             {r.left > 0 && (
                               <>
                                 {' '}
-                                · {r.left} sub stat{r.left > 1 ? 's' : ''} still to unlock: expected <b>{pct(r.expPct)}</b>, best case <b>{pct(r.bestPct)}</b>
+                                · {r.left} sub stat{r.left > 1 ? 's' : ''} still to unlock: expected{' '}
+                                <b>{pct(r.expPct)}</b>, best case <b>{pct(r.bestPct)}</b>
                               </>
                             )}
                             .
                           </p>
-                          {r.notes.length > 0 && <p className="muted small">{r.notes.map((n) => n[0].toUpperCase() + n.slice(1)).join(' · ')}.</p>}
+                          {r.notes.length > 0 && (
+                            <p className="muted small">
+                              {r.notes.map((n) => n[0].toUpperCase() + n.slice(1)).join(' · ')}.
+                            </p>
+                          )}
                           <p className="muted micro">
-                            Sub stats: T1 {r.preset.tiers.T1.join(', ') || '—'} · T2 {r.preset.tiers.T2.join(', ') || '—'} · T3 {r.preset.tiers.T3.join(', ') || '—'} · Main:{' '}
-                            {r.preset.mains.join(' / ') || 'any'} · Sets: {r.preset.sets.map((s) => CARTRIDGE_BY_ID[s]?.name).join(', ') || 'any'}
+                            Sub stats: T1 {r.preset.tiers.T1.join(', ') || '—'} · T2{' '}
+                            {r.preset.tiers.T2.join(', ') || '—'} · T3 {r.preset.tiers.T3.join(', ') || '—'} · Main:{' '}
+                            {r.preset.mains.join(' / ') || 'any'} · Sets:{' '}
+                            {r.preset.sets.map((s) => CARTRIDGE_BY_ID[s]?.name).join(', ') || 'any'}
                           </p>
                         </div>
                       )}
@@ -375,10 +479,17 @@ export default function CartridgeChecker() {
   );
 }
 
+// Checker settings: presets and grade thresholds.
 function Settings({ th, updateTh, presets, updatePresets }) {
   const [charId, setCharId] = useState('');
   const [editing, setEditing] = useState(null);
-  const chars = useMemo(() => allPresets([]).map((p) => CHARACTER_BY_ID[p.characterId]).sort((a, b) => a.name.localeCompare(b.name)), []);
+  const chars = useMemo(
+    () =>
+      allPresets([])
+        .map((p) => CHARACTER_BY_ID[p.characterId])
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [],
+  );
   const mine = presets.filter((p) => p.characterId === charId);
   const edit = presets.find((p) => p.id === editing);
   const put = (p) => updatePresets(presets.map((x) => (x.id === p.id ? p : x)));
@@ -399,7 +510,14 @@ function Settings({ th, updateTh, presets, updatePresets }) {
         {['S', 'A', 'B', 'C'].map((x) => (
           <label key={x} className="dcheck__thin">
             <Grade g={x} />
-            <input type="number" min="0" max="100" value={th[x]} onChange={(e) => updateTh({ [x]: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })} />%
+            <input
+              type="number"
+              min="0"
+              max="100"
+              value={th[x]}
+              onChange={(e) => updateTh({ [x]: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })}
+            />
+            %
           </label>
         ))}
         <label className="dcheck__thin">
@@ -435,16 +553,26 @@ function Settings({ th, updateTh, presets, updatePresets }) {
         {c && (
           <div className="dcheck__plist">
             <p className="micro muted">
-              Suggested: T1 {g?.tiers.T1.join(', ') || '—'} · T2 {g?.tiers.T2.join(', ') || '—'} · T3 {g?.tiers.T3.join(', ') || '—'}
+              Suggested: T1 {g?.tiers.T1.join(', ') || '—'} · T2 {g?.tiers.T2.join(', ') || '—'} · T3{' '}
+              {g?.tiers.T3.join(', ') || '—'}
             </p>
             {mine.map((p) => (
               <div key={p.id} className="dcheck__prow">
-                <button type="button" className="chip" aria-pressed={editing === p.id} onClick={() => setEditing(editing === p.id ? null : p.id)}>
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={editing === p.id}
+                  onClick={() => setEditing(editing === p.id ? null : p.id)}
+                >
                   {p.name}
                   {p.team?.length ? ` · with ${p.team.map((id) => shortName(CHARACTER_BY_ID[id])).join(', ')}` : ''}
                   {p.replaces ? ' · replaces suggested' : ''}
                 </button>
-                <button type="button" className="btn btn--quiet btn--small" onClick={() => updatePresets(presets.filter((x) => x.id !== p.id))}>
+                <button
+                  type="button"
+                  className="btn btn--quiet btn--small"
+                  onClick={() => updatePresets(presets.filter((x) => x.id !== p.id))}
+                >
                   Delete
                 </button>
               </div>
@@ -471,8 +599,18 @@ function Settings({ th, updateTh, presets, updatePresets }) {
               </label>
               <label className="setcmp__field">
                 <span>For a team with (optional)</span>
-                <select value="" onChange={(e) => e.target.value && put({ ...edit, team: [...new Set([...(edit.team ?? []), e.target.value])].slice(0, 3) })}>
-                  <option value="">{edit.team?.length ? `With ${edit.team.map((id) => shortName(CHARACTER_BY_ID[id])).join(', ')}` : 'Any team'}</option>
+                <select
+                  value=""
+                  onChange={(e) =>
+                    e.target.value &&
+                    put({ ...edit, team: [...new Set([...(edit.team ?? []), e.target.value])].slice(0, 3) })
+                  }
+                >
+                  <option value="">
+                    {edit.team?.length
+                      ? `With ${edit.team.map((id) => shortName(CHARACTER_BY_ID[id])).join(', ')}`
+                      : 'Any team'}
+                  </option>
                   {chars
                     .filter((x) => x.id !== edit.characterId)
                     .map((x) => (
@@ -488,7 +626,12 @@ function Settings({ th, updateTh, presets, updatePresets }) {
                 </button>
               )}
               <label className="dcheck__check small">
-                <input type="checkbox" checked={!!edit.replaces} onChange={(e) => put({ ...edit, replaces: e.target.checked })} /> Use instead of the suggested build
+                <input
+                  type="checkbox"
+                  checked={!!edit.replaces}
+                  onChange={(e) => put({ ...edit, replaces: e.target.checked })}
+                />{' '}
+                Use instead of the suggested build
               </label>
             </div>
             <p className="micro muted">Sub stat tiers: T1 counts most, T2 about half as much, T3 a little.</p>
@@ -512,7 +655,13 @@ function Settings({ th, updateTh, presets, updatePresets }) {
             <div className="dcheck__mains">
               <span className="micro muted">Main</span>
               {CARTRIDGE_MAIN_STATS.map((m) => (
-                <button key={m} type="button" className="chip chip--small" aria-pressed={edit.mains.includes(m)} onClick={() => put({ ...edit, mains: toggle(edit.mains, m) })}>
+                <button
+                  key={m}
+                  type="button"
+                  className="chip chip--small"
+                  aria-pressed={edit.mains.includes(m)}
+                  onClick={() => put({ ...edit, mains: toggle(edit.mains, m) })}
+                >
                   {m}
                 </button>
               ))}
@@ -520,7 +669,13 @@ function Settings({ th, updateTh, presets, updatePresets }) {
             <div className="dcheck__mains">
               <span className="micro muted">Sets</span>
               {CARTRIDGES.map((s) => (
-                <button key={s.id} type="button" className="chip chip--small" aria-pressed={edit.sets.includes(s.id)} onClick={() => put({ ...edit, sets: toggle(edit.sets, s.id) })}>
+                <button
+                  key={s.id}
+                  type="button"
+                  className="chip chip--small"
+                  aria-pressed={edit.sets.includes(s.id)}
+                  onClick={() => put({ ...edit, sets: toggle(edit.sets, s.id) })}
+                >
                   {s.name}
                 </button>
               ))}

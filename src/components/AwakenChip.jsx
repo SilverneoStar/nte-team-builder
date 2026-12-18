@@ -6,6 +6,7 @@ import { CHARACTER_BY_ID } from '../data/characters.js';
 // Light element rings (Lakshana gold, Anima green) get dark tag text.
 const LIGHT = new Set(['lakshana', 'anima']);
 
+// One awakening step's icon.
 export default function AwakenChip({ character, id, first = false, title }) {
   const src = skillIconUrl(character, id);
   return (

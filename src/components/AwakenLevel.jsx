@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { awakenLevel, onAwakenLevels, setAwakenLevel } from '../lib/awakenLevels.js';
 
+// Hook: a character's saved awakening level.
 export function useAwakenLevel(id) {
   const [n, setN] = useState(() => awakenLevel(id));
   useEffect(() => {
@@ -12,10 +13,15 @@ export function useAwakenLevel(id) {
   return [n, (v) => setAwakenLevel(id, v)];
 }
 
+// Awakening level picker.
 export default function AwakenLevel({ id, name, compact = false }) {
   const [n, set] = useAwakenLevel(id);
   return (
-    <div className={`awaken-level${compact ? ' is-compact' : ''}`} role="radiogroup" aria-label={`${name ?? 'Esper'} Awakenings`}>
+    <div
+      className={`awaken-level${compact ? ' is-compact' : ''}`}
+      role="radiogroup"
+      aria-label={`${name ?? 'Esper'} Awakenings`}
+    >
       {[0, 1, 2, 3, 4, 5, 6].map((v) => (
         <button
           key={v}
@@ -24,7 +30,11 @@ export default function AwakenLevel({ id, name, compact = false }) {
           aria-checked={n === v}
           className={v <= n && v > 0 ? 'is-on' : ''}
           onClick={() => set(v)}
-          title={v === 0 ? 'No Awakenings (one copy)' : `${v} Awakening${v > 1 ? 's' : ''} (${v} duplicate${v > 1 ? 's' : ''})`}
+          title={
+            v === 0
+              ? 'No Awakenings (one copy)'
+              : `${v} Awakening${v > 1 ? 's' : ''} (${v} duplicate${v > 1 ? 's' : ''})`
+          }
         >
           A{v}
         </button>

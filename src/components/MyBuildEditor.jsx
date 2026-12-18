@@ -280,11 +280,17 @@ export default function MyBuildEditor({ character: c, activeTeam, onShare }) {
       <BuildReview characterId={c.id} build={build} />
 
       <p className="mini-title mybuild__sub">
-        Awakenings unlocked <span>A{level} · {level === 0 ? 'one copy' : `${level} duplicate${level > 1 ? 's' : ''}`}</span>
+        Awakenings unlocked{' '}
+        <span>
+          A{level} · {level === 0 ? 'one copy' : `${level} duplicate${level > 1 ? 's' : ''}`}
+        </span>
       </p>
       <AwakenLevel id={c.id} name={c.name} />
       <p className="mini-title mybuild__sub">
-        Awakening order <span>the first {level || 'none'} {level === 1 ? 'is' : 'are'} unlocked · use the arrows to reorder</span>
+        Awakening order{' '}
+        <span>
+          the first {level || 'none'} {level === 1 ? 'is' : 'are'} unlocked · use the arrows to reorder
+        </span>
       </p>
       <ol className="awaken-chain awaken-chain--edit" aria-label="Your Awakening order">
         {build.awakeningOrder.map((id, i) => (

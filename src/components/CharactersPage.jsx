@@ -76,6 +76,7 @@ function compare(a, b, col, dir) {
   return result ? result * dir : a.name.localeCompare(b.name);
 }
 
+// The Espers page: search, filters and the list.
 export default function CharactersPage({ characterId, tab, activeTeam, onAdd, onApplyBuild, onLoadTeam }) {
   useZeroLook();
   const [query, setQuery] = useState('');
@@ -111,9 +112,7 @@ export default function CharactersPage({ characterId, tab, activeTeam, onAdd, on
     <div className="page">
       <header className="page__head">
         <h2 className="page__title">Espers</h2>
-        <p className="muted">
-          {CHARACTERS.length} Espers. Select one for details, reactions and featured teams.
-        </p>
+        <p className="muted">{CHARACTERS.length} Espers. Select one for details, reactions and featured teams.</p>
       </header>
 
       {selected && (
@@ -323,8 +322,15 @@ export default function CharactersPage({ characterId, tab, activeTeam, onAdd, on
             <li key={a.id}>
               <span className="char-tile char-tile--announced" title={a.full ?? a.name}>
                 <span className="char-tile__art">
-                  <img src={`${BASE}characters/announced/${a.id}.webp?v=${ANNOUNCED_ART_VERSION}`} alt="" loading="lazy" decoding="async" />
-                  <span className="char-tile__tag">{a.note === 'Unnamed' ? 'Unnamed' : a.note ? `Upcoming · ${a.note}` : 'Upcoming'}</span>
+                  <img
+                    src={`${BASE}characters/announced/${a.id}.webp?v=${ANNOUNCED_ART_VERSION}`}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="char-tile__tag">
+                    {a.note === 'Unnamed' ? 'Unnamed' : a.note ? `Upcoming · ${a.note}` : 'Upcoming'}
+                  </span>
                 </span>
                 <span className="char-tile__info">
                   <span className="char-tile__name">

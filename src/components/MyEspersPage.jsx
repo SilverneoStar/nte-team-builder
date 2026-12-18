@@ -50,7 +50,7 @@ function buildFromTeam(id, lo, old) {
   const next = {
     ...base,
     arc: lo?.arc ?? base.arc,
-    arcDupes: lo?.arc ? lo.arcDupes ?? 0 : base.arcDupes,
+    arcDupes: lo?.arc ? (lo.arcDupes ?? 0) : base.arcDupes,
     cartridge: lo?.cartridge ?? base.cartridge,
     cartStats: hasStats ? lo.cartStats : base.cartStats,
   };
@@ -166,10 +166,12 @@ function Found({ found, mine, onSave, onTeam, onCancel }) {
           ))}
         </div>
         <p className="muted small">
-          Saves each Esper’s Arc, Cartridge set and Cartridge stats as their My build (team codes don’t carry a
-          Console, so a saved one is kept, else the suggested one is used).
+          Saves each Esper’s Arc, Cartridge set and Cartridge stats as their My build (team codes don’t carry a Console,
+          so a saved one is kept, else the suggested one is used).
           {replace.length ? ` Replaces your saved build for ${names(replace)}.` : ''}
-          {ok.length < ids.length ? ` ${names(ids.filter((id) => !ok.includes(id)))} isn’t out yet, so is skipped.` : ''}
+          {ok.length < ids.length
+            ? ` ${names(ids.filter((id) => !ok.includes(id)))} isn’t out yet, so is skipped.`
+            : ''}
         </p>
         <div className="mybuild__starts">
           <button type="button" className="btn btn--primary" onClick={() => onSave(ok)} disabled={!ok.length}>
@@ -211,8 +213,8 @@ function Found({ found, mine, onSave, onTeam, onCancel }) {
         </label>
       )}
       <p className="muted small">
-        Saves the Cartridge, its stats and the Console as their My build; the Arc and Awakening order stay as they
-        were.{id && mine[id] ? ` Replaces your saved build for ${names([id])}.` : ''}
+        Saves the Cartridge, its stats and the Console as their My build; the Arc and Awakening order stay as they were.
+        {id && mine[id] ? ` Replaces your saved build for ${names([id])}.` : ''}
       </p>
       <div className="mybuild__starts">
         <button type="button" className="btn btn--primary" onClick={() => onSave([id])} disabled={!id || !savable(id)}>
@@ -226,11 +228,15 @@ function Found({ found, mine, onSave, onTeam, onCancel }) {
   );
 }
 
+// The My Espers page.
 export default function MyEspersPage({ onLoadTeam }) {
   const [version, setVersion] = useState(0);
   const mine = useMemo(() => loadMyBuilds(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   const builds = useMemo(() => allMyBuilds(mine).filter((b) => CHARACTER_BY_ID[b.characterId]), [mine]);
-  const [sort, setSort] = useState(() => { const v = get(SORT_KEY, 'name'); return v === 'rating' ? 'todo' : v; });
+  const [sort, setSort] = useState(() => {
+    const v = get(SORT_KEY, 'name');
+    return v === 'rating' ? 'todo' : v;
+  });
   const [paste, setPaste] = useState('');
   const [error, setError] = useState('');
   const [found, setFound] = useState(null);
@@ -294,8 +300,8 @@ export default function MyEspersPage({ onLoadTeam }) {
       <header className="page__head">
         <h2 className="page__title">My Espers</h2>
         <p className="muted">
-          All your saved builds in one place, like shortcuts on a desktop, each checked by Cortado for anything missing. Tap one to open it.
-          Builds are kept in this browser only.
+          All your saved builds in one place, like shortcuts on a desktop, each checked by Cortado for anything missing.
+          Tap one to open it. Builds are kept in this browser only.
         </p>
       </header>
 
@@ -332,9 +338,7 @@ export default function MyEspersPage({ onLoadTeam }) {
             {shown.map((b) => {
               const c = CHARACTER_BY_ID[b.characterId];
               const el = ELEMENT_BY_ID[c.element]?.color ?? '#888';
-              const verdict = b.issues
-                ? `${b.issues} thing${b.issues > 1 ? 's' : ''} missing`
-                : 'All set';
+              const verdict = b.issues ? `${b.issues} thing${b.issues > 1 ? 's' : ''} missing` : 'All set';
               return (
                 <li key={b.characterId}>
                   <button
@@ -351,7 +355,10 @@ export default function MyEspersPage({ onLoadTeam }) {
                       <span className="myagents__art">
                         <Portrait character={c} size="lg" backdrop />
                       </span>
-                      <span className={`myespers__rank myespers__check${b.issues ? ' is-todo' : ''}`} aria-hidden="true">
+                      <span
+                        className={`myespers__rank myespers__check${b.issues ? ' is-todo' : ''}`}
+                        aria-hidden="true"
+                      >
                         {b.issues ? '!' : '✓'}
                       </span>
                       <span className="awaken-badge myespers__aw">A{awakenLevel(b.characterId)}</span>
@@ -361,9 +368,7 @@ export default function MyEspersPage({ onLoadTeam }) {
                     </span>
                     <span className="myagents__label">
                       <span className="myagents__name">{c.name}</span>
-                      <span className="myagents__build">
-                        {verdict}
-                      </span>
+                      <span className="myagents__build">{verdict}</span>
                     </span>
                   </button>
                 </li>
@@ -377,8 +382,8 @@ export default function MyEspersPage({ onLoadTeam }) {
         )}
         {shown.length > 0 && (
           <p className="muted small myespers__how">
-            Cortado checks each build for anything missing: an Arc, the Cartridge set and main stat, Console modules,
-            or stats without values. Open a build to see what.
+            Cortado checks each build for anything missing: an Arc, the Cartridge set and main stat, Console modules, or
+            stats without values. Open a build to see what.
           </p>
         )}
       </section>
@@ -452,7 +457,9 @@ export default function MyEspersPage({ onLoadTeam }) {
                   >
                     Scan a QR code
                   </button>
-                  <p className="muted small shots__hint">With your camera, from a team or build image on another screen.</p>
+                  <p className="muted small shots__hint">
+                    With your camera, from a team or build image on another screen.
+                  </p>
                 </div>
               )}
               <div className="shots">

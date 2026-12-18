@@ -26,6 +26,7 @@ const SORTS = [
 // rolling his dice eyes.
 const COIN = { B: 'bronze-carrota.webp', S: 'silver-carrota.webp', G: 'gold-carrota.webp', U: 'tbc.svg' };
 
+// An achievement's medal.
 function Medal({ tier }) {
   if (COIN[tier]) {
     return (
@@ -42,6 +43,7 @@ function Medal({ tier }) {
   );
 }
 
+// A progress bar with a count.
 function ProgressBar({ value, total, label }) {
   const pct = total ? Math.round((value / total) * 100) : 0;
   return (
@@ -63,6 +65,7 @@ function ProgressBar({ value, total, label }) {
   );
 }
 
+// The Achievements page.
 export default function AchievementsPage({ category: catParam }) {
   const category = CAT_LABEL[catParam] ? catParam : 'all';
   const { done, toggle, setMany, reset } = useAchievementProgress();
@@ -334,10 +337,12 @@ export default function AchievementsPage({ category: catParam }) {
                   )}
                 </div>
                 <span className="ach__meta">
-                  {category === 'all' && <span className="ach__cat">
+                  {category === 'all' && (
+                    <span className="ach__cat">
                       <CatIcon id={a.category} />
                       {CAT_LABEL[a.category]}
-                    </span>}
+                    </span>
+                  )}
                   {a.hidden && <span className="ach__tier">Hidden</span>}
                   <span className="ach__tier">{TIER_LABEL[a.tier]}</span>
                 </span>
@@ -349,8 +354,8 @@ export default function AchievementsPage({ category: catParam }) {
 
       <div className="ach-foot">
         <p className="muted small">
-          Achievement list compiled from community sources (updated Nov 2026, up to patch 1.4) and may lag behind new patches. Requirements are
-          summaries; check the in-game text for exact wording.
+          Achievement list compiled from community sources (updated Nov 2026, up to patch 1.4) and may lag behind new
+          patches. Requirements are summaries; check the in-game text for exact wording.
         </p>
         <button
           type="button"

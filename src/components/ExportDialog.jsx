@@ -72,7 +72,9 @@ export default function ExportDialog({
   const shownSuffix = current?.suffix ?? suffix;
   const hasFormats = current ? !!current.formats : formats;
   const isPost = !!current?.post;
-  const [formatPick, setFormat] = useState(() => load(FORMAT_KEY, (v) => EXPORT_FORMATS.some((f) => f.id === v), 'wide'));
+  const [formatPick, setFormat] = useState(() =>
+    load(FORMAT_KEY, (v) => EXPORT_FORMATS.some((f) => f.id === v), 'wide'),
+  );
   const format = hasFormats ? formatPick : 'wide';
   // Only the team image (no custom render) offers a layout choice.
   const [layout, setLayout] = useState(() =>

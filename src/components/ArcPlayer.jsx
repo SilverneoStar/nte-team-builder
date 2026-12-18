@@ -8,6 +8,7 @@ const BASE = import.meta.env.BASE_URL;
 const P = `${BASE}arc-player`;
 const TYPES = new Set(['liquid', 'plasma', 'condensate', 'solid', 'gas']);
 
+// An Arc drawn as a record on its player.
 export default function ArcPlayer({ arc, spin = false, className = '' }) {
   const type = String(arc.type || '').toLowerCase();
   return (

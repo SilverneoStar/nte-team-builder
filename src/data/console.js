@@ -24,6 +24,7 @@ export const LAYOUT_NAMES = {
   D: 'Inner block',
 };
 
+// A console layout as a grid of open cells.
 export const maskOf = (layoutId) =>
   LAYOUTS[layoutId].split('/').map((row) => [...row].map((ch) => ch === '.'));
 
@@ -146,6 +147,7 @@ export function specBonus(characterId, pieces) {
   return { ...info.spec, count: n, total: Math.round(n * info.spec.value * 100) / 100 };
 }
 
+// Cells used by the placed modules.
 export const usedCells = (pieces) => pieces.reduce((sum, p) => sum + SHAPES[p.shape].cells.length, 0);
 export const FREE_CELLS = 20;
 

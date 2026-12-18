@@ -24,6 +24,7 @@ export function awakenLevel(id) {
   return Math.max(0, Math.min(6, b?.dupes ?? b?.awakenings?.length ?? 0));
 }
 
+// Save an awakening level.
 export function setAwakenLevel(id, n) {
   try {
     const m = readMap();

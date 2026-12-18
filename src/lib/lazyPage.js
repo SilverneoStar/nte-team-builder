@@ -6,6 +6,7 @@ import { lazy } from 'react';
 
 const KEY = 'nte-team-builder:chunkReload';
 
+// Like React's lazy(), with a reload after a deploy.
 export function lazyPage(load) {
   return lazy(() =>
     load().catch((err) => {

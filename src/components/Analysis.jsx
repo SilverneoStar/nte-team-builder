@@ -9,6 +9,7 @@ import { SHOW_TEAM_SYNERGY } from '../lib/synergy.js';
 import { teamChecks } from '../lib/checks.js';
 import Checks from './Checks.jsx';
 
+// The team builder's notes on elements, reactions and roles.
 export default function Analysis({ analysis, members = [], loadouts = {} }) {
   const { elementCounts, reactions, trios, roleCounts, notes } = analysis;
 

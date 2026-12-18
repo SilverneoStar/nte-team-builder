@@ -17,9 +17,9 @@ const OWN_KIND = {
   Shield: 'shield',
   'DMG Redirection': 'redirect',
 };
+// Whether a role tag is support or damage.
 export const tagKind = (tag) =>
-  OWN_KIND[tag] ??
-  (['DMG Boost', 'Summoner', 'Break Boost'].includes(tag) ? 'support' : 'damage');
+  OWN_KIND[tag] ?? (['DMG Boost', 'Summoner', 'Break Boost'].includes(tag) ? 'support' : 'damage');
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' };
 
@@ -27,7 +27,10 @@ const ICONS = {
   // Game mark: a snow-capped peak over a ring.
   'Main DPS': (
     <>
-      <path d="M12 2.5 21 13.6q-1.8-1.4-3 .4-1.4-1.6-2.8.2-1.5-1.7-3.2.2-1.6-1.9-3.2-.2-1.4-1.8-2.8-.2-1.3-1.8-3 -.4Z" fill="currentColor" />
+      <path
+        d="M12 2.5 21 13.6q-1.8-1.4-3 .4-1.4-1.6-2.8.2-1.5-1.7-3.2.2-1.6-1.9-3.2-.2-1.4-1.8-2.8-.2-1.3-1.8-3 -.4Z"
+        fill="currentColor"
+      />
       <ellipse cx="12" cy="18.4" rx="9" ry="2.7" fill="none" stroke="currentColor" strokeWidth="1.9" />
     </>
   ),
@@ -46,7 +49,11 @@ const ICONS = {
       <path d="M15.4 4.9A7.8 7.8 0 0 1 19.6 10.6" {...S} />
       <path d="M19.4 14.4A7.8 7.8 0 0 1 14.2 19.5" {...S} />
       <path d="M10 19.6A7.8 7.8 0 0 1 4.4 13.8" {...S} />
-      <path d="m10.4 2.6 2 1.6-1.8 1.8M21.4 9.2l-1.8 1.4-1.6-2M13.8 21.4l.4-1.9 2.3.4M2.6 15.4l1.8-1.6 1.6 2" {...S} strokeWidth="1.6" />
+      <path
+        d="m10.4 2.6 2 1.6-1.8 1.8M21.4 9.2l-1.8 1.4-1.6-2M13.8 21.4l.4-1.9 2.3.4M2.6 15.4l1.8-1.6 1.6 2"
+        {...S}
+        strokeWidth="1.6"
+      />
       <path d="M12 7.6 13.2 10.8 16.4 12 13.2 13.2 12 16.4 10.8 13.2 7.6 12 10.8 10.8Z" fill="currentColor" />
     </>
   ),
@@ -145,6 +152,7 @@ const GAME_MARKS = {
   Shield: 'shield',
 };
 
+// A role tag's icon.
 export default function TagIcon({ tag, size = 16 }) {
   if (GAME_MARKS[tag]) {
     const url = `url(${import.meta.env.BASE_URL}icons/tags/${GAME_MARKS[tag]}.webp)`;

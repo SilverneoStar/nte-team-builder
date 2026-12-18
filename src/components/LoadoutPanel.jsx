@@ -179,13 +179,23 @@ export default function LoadoutPanel({ character: c, loadout, teamLoadouts = {},
                 <div>
                   <dt>Base ATK</dt>
                   <dd>
-                    {arc.atk} {arc.estimated && <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">est.</span>}
+                    {arc.atk}{' '}
+                    {arc.estimated && (
+                      <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">
+                        est.
+                      </span>
+                    )}
                   </dd>
                 </div>
                 <div>
                   <dt>Secondary</dt>
                   <dd>
-                    {arc.sub} {arc.estimated && <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">est.</span>}
+                    {arc.sub}{' '}
+                    {arc.estimated && (
+                      <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">
+                        est.
+                      </span>
+                    )}
                   </dd>
                 </div>
               </dl>
@@ -250,7 +260,11 @@ export default function LoadoutPanel({ character: c, loadout, teamLoadouts = {},
               {cartClash.length > 0 && (
                 <p className="note note--warn small">
                   {names(cartClash)} already wears {cart.name}. Its team ATK buff doesn’t stack, so only one wearer
-                  counts; give {c.name} {recAll.find((id) => id !== cart.id) ? CARTRIDGE_BY_ID[recAll.find((id) => id !== cart.id)].name : 'another set'} instead.
+                  counts; give {c.name}{' '}
+                  {recAll.find((id) => id !== cart.id)
+                    ? CARTRIDGE_BY_ID[recAll.find((id) => id !== cart.id)].name
+                    : 'another set'}{' '}
+                  instead.
                 </p>
               )}
               <dl className="gear-bonus">
@@ -400,9 +414,9 @@ export default function LoadoutPanel({ character: c, loadout, teamLoadouts = {},
                 />
                 <StatAdvice character={c} cartridge={loadout.cartridge} />
                 <p className="muted small">
-                  Suggested stats come with their best S-rank values (+20); values you’ve already entered for the
-                  same stat are kept. Adjust the stats and enter the values from your Cartridge. Module stats are entered per module in the
-                  Console tab.
+                  Suggested stats come with their best S-rank values (+20); values you’ve already entered for the same
+                  stat are kept. Adjust the stats and enter the values from your Cartridge. Module stats are entered per
+                  module in the Console tab.
                 </p>
               </div>
             );
@@ -410,7 +424,12 @@ export default function LoadoutPanel({ character: c, loadout, teamLoadouts = {},
         <div className="gear-block gear-block--wide">
           <GearStats
             character={c}
-            gear={{ arc: loadout.arc, cartStats: loadout.cartStats, pieces: loadout.console, cartridge: loadout.cartridge }}
+            gear={{
+              arc: loadout.arc,
+              cartStats: loadout.cartStats,
+              pieces: loadout.console,
+              cartridge: loadout.cartridge,
+            }}
             title="Stats with this loadout"
           />
         </div>

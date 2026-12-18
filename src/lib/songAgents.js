@@ -22,7 +22,11 @@ const MATCHERS = AGENTS.map((a) => {
   // Listed names, or else the full name and the first name; an empty list means
   // the Agent isn't matched at all (their name is an everyday word).
   const listed = ALIASES[a.id];
-  const names = listed ? (listed.length ? [a.name, ...listed] : []) : [a.name, ...(SKIP_FIRST.has(first) ? [] : [first])];
+  const names = listed
+    ? listed.length
+      ? [a.name, ...listed]
+      : []
+    : [a.name, ...(SKIP_FIRST.has(first) ? [] : [first])];
   return {
     id: a.id,
     name: a.name,

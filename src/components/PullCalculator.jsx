@@ -1,5 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ANNULITH_PER, ARC, BOARD, arcOnce, boardRoll, goalName, plan, searchesFrom, simulatePlan } from '../lib/gacha.js';
+import {
+  ANNULITH_PER,
+  ARC,
+  BOARD,
+  arcOnce,
+  boardRoll,
+  goalName,
+  plan,
+  searchesFrom,
+  simulatePlan,
+} from '../lib/gacha.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ARCS, ARC_SOURCES } from '../data/arcs.js';
 import { BANNERS } from '../data/banners.js';
@@ -13,7 +23,9 @@ const KEY = 'nte-team-builder:pullCalc';
 const today = new Date().toISOString().slice(0, 10);
 const of = (b) => [...(b.characters ?? []), ...(b.reruns ?? [])];
 // Limited Espers with a board, newest first, and who's on a board today.
-const NOW = BANNERS.filter((b) => b.start <= today && today <= b.end).flatMap(of).filter((id) => CHARACTER_BY_ID[id]);
+const NOW = BANNERS.filter((b) => b.start <= today && today <= b.end)
+  .flatMap(of)
+  .filter((id) => CHARACTER_BY_ID[id]);
 const LIMITED = [...new Set(BANNERS.slice().reverse().flatMap(of))].filter((id) => CHARACTER_BY_ID[id]);
 const signatureArc = (id) => ARCS.find((a) => a.signature === id) ?? null;
 // The off-featured S-rank Arcs on a limited Arc banner: the standard ones the
@@ -26,7 +38,17 @@ const A_ARCS = ARCS.filter((a) => a.rarity === 'A' && !a.upcoming && ON_ARC_BANN
 const B_ARCS = ARCS.filter((a) => a.rarity === 'B' && !a.upcoming && ON_ARC_BANNERS(a));
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-const DEFAULTS = { esper: NOW[0] ?? LIMITED[0], annulith: 0, dice: 0, keys: 0, espers: 1, arcs: 1, pity: 0, arcPityS: 0, arcPityF: 0 };
+const DEFAULTS = {
+  esper: NOW[0] ?? LIMITED[0],
+  annulith: 0,
+  dice: 0,
+  keys: 0,
+  espers: 1,
+  arcs: 1,
+  pity: 0,
+  arcPityS: 0,
+  arcPityF: 0,
+};
 const load = () => {
   try {
     const s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
@@ -37,6 +59,7 @@ const load = () => {
 };
 const pct = (x) => `${x >= 0.995 && x < 1 ? '>99' : x > 0 && x < 0.005 ? '<1' : Math.round(x * 100)}%`;
 
+// A number field.
 function Num({ label, value, onChange, max, suffix, icon }) {
   return (
     <label className="pc__field">
@@ -65,6 +88,7 @@ function Num({ label, value, onChange, max, suffix, icon }) {
   );
 }
 
+// An Arc's art.
 function ArcArt({ arc, size = 40 }) {
   // The Arc as the site draws it everywhere else: its Arc-type disc and player.
   if (!arc) return null;
@@ -86,7 +110,12 @@ function Curve({ p, have }) {
   pts.push(`${W},0`);
   const x = Math.min(W, (have / max) * W);
   return (
-    <svg className="pc__curve" viewBox={`-2 -6 ${W + 4} ${H + 24}`} role="img" aria-label={`Chance curve up to ${max} searches`}>
+    <svg
+      className="pc__curve"
+      viewBox={`-2 -6 ${W + 4} ${H + 24}`}
+      role="img"
+      aria-label={`Chance curve up to ${max} searches`}
+    >
       <line x1="0" y1={H} x2={W} y2={H} className="pc__axis" />
       <line x1="0" y1={H / 2} x2={W} y2={H / 2} className="pc__mid" />
       <polyline points={pts.join(' ')} className="pc__line" />
@@ -144,10 +173,34 @@ const loopCells = [
   ...[6, 5, 4, 3, 2].map((r) => [r, 4]),
 ];
 const MAIN = [
-  'apprentice', 'lost30', 'apprentice', 'hero', 'glider', 'apprentice', 'mystery', 'aChar', 'lost50',
-  'fair', 'apprentice', 'dice1', 'apprentice', 'hero',
-  'apprentice', 'lost30', 'aChar', 'apprentice', 'hero', 'apprentice', 'mystery', 'lost30', 'apprentice',
-  'fair', 'lost30', 'apprentice', 'hero', 'apprentice',
+  'apprentice',
+  'lost30',
+  'apprentice',
+  'hero',
+  'glider',
+  'apprentice',
+  'mystery',
+  'aChar',
+  'lost50',
+  'fair',
+  'apprentice',
+  'dice1',
+  'apprentice',
+  'hero',
+  'apprentice',
+  'lost30',
+  'aChar',
+  'apprentice',
+  'hero',
+  'apprentice',
+  'mystery',
+  'lost30',
+  'apprentice',
+  'fair',
+  'lost30',
+  'apprentice',
+  'hero',
+  'apprentice',
 ];
 const MAIN_LATE = MAIN.map((t, i) => (i % 5 === 2 && t !== 'fair' ? 'journey' : t));
 // Side boards: from the arrow over a bridge, round the outside, back over a
@@ -156,16 +209,38 @@ const SIDES = {
   R: {
     from: 9,
     back: 13,
-    cells: [[2, 14], [2, 15], [3, 15], [4, 15], [5, 15], [6, 15], [6, 14]],
+    cells: [
+      [2, 14],
+      [2, 15],
+      [3, 15],
+      [4, 15],
+      [5, 15],
+      [6, 15],
+      [6, 14],
+    ],
     tiles: ['sChar', 'livery', 'apprentice', 'lost50', 'hero', 'apprentice', 'dice5'],
-    bridges: [[2, 13], [6, 13]],
+    bridges: [
+      [2, 13],
+      [6, 13],
+    ],
   },
   L: {
     from: 23,
     back: 27,
-    cells: [[6, 2], [6, 1], [5, 1], [4, 1], [3, 1], [2, 1], [2, 2]],
+    cells: [
+      [6, 2],
+      [6, 1],
+      [5, 1],
+      [4, 1],
+      [3, 1],
+      [2, 1],
+      [2, 2],
+    ],
     tiles: ['apprentice', 'outfit', 'hero', 'aChar', 'lost50', 'mystery', 'apprentice'],
-    bridges: [[6, 3], [2, 3]],
+    bridges: [
+      [6, 3],
+      [2, 3],
+    ],
   },
 };
 const tileAt = (pos, late) => (pos.side ? SIDES[pos.side].tiles[pos.i] : (late ? MAIN_LATE : MAIN)[pos.i]);
@@ -193,14 +268,25 @@ const MYSTERY_ARC = { id: 'mystery', name: 'Arc-light Mystery Box', type: 'Solid
 // Points Gift, and five A-class Arcs.
 const JOURNEY_A = ['haniel', 'skia', 'aurelia'].filter((id) => CHARACTER_BY_ID[id]);
 const GIFT_A = [...JOURNEY_A, ...['mint', 'edgar', 'adler'].filter((id) => CHARACTER_BY_ID[id])];
-const BOARD_A_ARCS = ['the-forgotten', 'clear-skies', 'watch-your-heads', 'umbrella', 'drawn-blade'].map((id) => ARCS.find((a) => a.id === id)).filter(Boolean);
+const BOARD_A_ARCS = ['the-forgotten', 'clear-skies', 'watch-your-heads', 'umbrella', 'drawn-blade']
+  .map((id) => ARCS.find((a) => a.id === id))
+  .filter(Boolean);
 // Which spaces can give each kind of roll (an arrow can give any A or B prize).
 const KIND_TILES = {
-  apprentice: ['apprentice', 'fair'], hero: ['hero', 'fair'], aChar: ['aChar', 'fair'], mystery: ['mystery', 'fair'],
-  lost: ['lost30', 'lost50'], dice1: ['dice1'], dice5: ['dice5'], outfit: ['outfit'], livery: ['livery'], glider: ['glider'],
+  apprentice: ['apprentice', 'fair'],
+  hero: ['hero', 'fair'],
+  aChar: ['aChar', 'fair'],
+  mystery: ['mystery', 'fair'],
+  lost: ['lost30', 'lost50'],
+  dice1: ['dice1'],
+  dice5: ['dice5'],
+  outfit: ['outfit'],
+  livery: ['livery'],
+  glider: ['glider'],
 };
 const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
+// One space on the pull board.
 function Space({ t, esper, aEsper }) {
   const tile = TILE[t];
   const who = t === 'sChar' || t === 'journey' ? esper : t === 'aChar' ? aEsper : null;
@@ -223,26 +309,44 @@ function Space({ t, esper, aEsper }) {
 // A board result as a reveal card.
 function boardCard(g, esper) {
   const tag = g.gift ? 'Gift' : g.rank === 'S' && g.esper ? 'New' : null;
-  if (g.esper) return { rank: g.rank, esper: CHARACTER_BY_ID[g.esper], name: CHARACTER_BY_ID[g.esper]?.name, tag, count: g.rank === 'S' };
+  if (g.esper)
+    return {
+      rank: g.rank,
+      esper: CHARACTER_BY_ID[g.esper],
+      name: CHARACTER_BY_ID[g.esper]?.name,
+      tag,
+      count: g.rank === 'S',
+    };
   if (g.arc) {
     const a = ARCS.find((x) => x.id === g.arc);
     return { rank: g.rank, arc: a, name: a?.name, tag };
   }
-  if (g.item) return { rank: g.rank, icon: g.item, name: g.item === 'Solid Dice' ? 'Solid Dice' : 'Lost Pieces', qty: g.qty };
+  if (g.item)
+    return { rank: g.rank, icon: g.item, name: g.item === 'Solid Dice' ? 'Solid Dice' : 'Lost Pieces', qty: g.qty };
   const t = TILE[g.cosmetic];
-  return { rank: g.rank, glyph: { glider: '🪂', livery: '🚗', outfit: '👗' }[g.cosmetic], label: t?.short, name: `${t?.label} (${esper.name})` };
+  return {
+    rank: g.rank,
+    glyph: { glider: '🪂', livery: '🚗', outfit: '👗' }[g.cosmetic],
+    label: t?.short,
+    name: `${t?.label} (${esper.name})`,
+  };
 }
 
 // Ten results laid out like the game's reveal: two rows of five cards, S-rank first.
 function PullResults({ items, onClose }) {
   const order = { S: 0, A: 1, B: 2 };
   // S-rank first; the Points Gift card goes last, as in the game.
-  const sorted = items.map((x, i) => ({ ...x, i })).sort((a, b) => (a.tag === 'Gift') - (b.tag === 'Gift') || order[a.rank] - order[b.rank] || a.i - b.i);
+  const sorted = items
+    .map((x, i) => ({ ...x, i }))
+    .sort((a, b) => (a.tag === 'Gift') - (b.tag === 'Gift') || order[a.rank] - order[b.rank] || a.i - b.i);
   const sCount = items.filter((x) => x.count ?? (x.rank === 'S' && !x.icon && !x.glyph)).length;
   return (
     <div className="pc-reveal" role="status">
       <div className="pc-reveal__head">
-        <b>Results ×{items.filter((x) => x.tag !== 'Gift').length}{items.some((x) => x.tag === 'Gift') ? ' + Gift' : ''}</b>
+        <b>
+          Results ×{items.filter((x) => x.tag !== 'Gift').length}
+          {items.some((x) => x.tag === 'Gift') ? ' + Gift' : ''}
+        </b>
         {sCount > 0 && <span className="pc-reveal__s">{sCount} S-rank</span>}
         {onClose && (
           <button type="button" className="btn btn--quiet btn--small" onClick={onClose}>
@@ -255,13 +359,22 @@ function PullResults({ items, onClose }) {
           <li key={x.i} className={`pc-card is-${x.rank}${x.esper ? ' has-esper' : ''}`} title={x.name}>
             <span className="pc-card__art">
               {x.esper ? (
-                <img src={`${BASE}characters/hd/${portraitPath(x.esper.id)}`} alt="" style={{ transformOrigin: `50% ${faceY(x.esper.id) * 100}%` }} />
+                <img
+                  src={`${BASE}characters/hd/${portraitPath(x.esper.id)}`}
+                  alt=""
+                  style={{ transformOrigin: `50% ${faceY(x.esper.id) * 100}%` }}
+                />
               ) : x.arc ? (
-                <span className="pc-card__player"><ArcPlayer arc={x.arc} /></span>
+                <span className="pc-card__player">
+                  <ArcPlayer arc={x.arc} />
+                </span>
               ) : x.icon ? (
                 <MaterialIcon name={x.icon} size={56} />
               ) : (
-                <span className="pc-card__glyph">{x.glyph ?? x.rank}{x.label && <small>{x.label}</small>}</span>
+                <span className="pc-card__glyph">
+                  {x.glyph ?? x.rank}
+                  {x.label && <small>{x.label}</small>}
+                </span>
               )}
             </span>
             {x.qty && <span className="pc-card__qty">×{x.qty}</span>}
@@ -311,14 +424,29 @@ function SRankLog({ log, unit }) {
   );
 }
 
+// The pull board.
 function Board({ esper }) {
   // Each A-class Esper space shows one of the board's Journey Together Espers.
   const aAt = (pos) => {
-    const keys = [...MAIN.map((t, i) => (t === 'aChar' ? `m${i}` : null)), ...Object.entries(SIDES).flatMap(([k, sb]) => sb.tiles.map((t, i) => (t === 'aChar' ? `${k}${i}` : null)))].filter(Boolean);
+    const keys = [
+      ...MAIN.map((t, i) => (t === 'aChar' ? `m${i}` : null)),
+      ...Object.entries(SIDES).flatMap(([k, sb]) => sb.tiles.map((t, i) => (t === 'aChar' ? `${k}${i}` : null))),
+    ].filter(Boolean);
     const n = keys.indexOf(`${pos.side ?? 'm'}${pos.i}`);
     return CHARACTER_BY_ID[JOURNEY_A[(n < 0 ? 0 : n) % JOURNEY_A.length]];
   };
-  const fresh = { pos: { i: 0 }, state: { pity: 0, gift: 0 }, die: 0, got: null, rolls: 0, s: 0, warp: 0, lost: 0, dice: 0, log: [] };
+  const fresh = {
+    pos: { i: 0 },
+    state: { pity: 0, gift: 0 },
+    die: 0,
+    got: null,
+    rolls: 0,
+    s: 0,
+    warp: 0,
+    lost: 0,
+    dice: 0,
+    log: [],
+  };
   const [b, setB] = useState(fresh);
   const late = b.state.pity >= BOARD.softFrom;
   const [ten, setTen] = useState(null);
@@ -329,7 +457,13 @@ function Board({ esper }) {
       const lateNow = cur.state.pity >= BOARD.softFrom;
       const r = boardRoll(cur.state);
       // Spaces that can give this roll; a die face that lands on one.
-      const want = r.s ? (r.kind === 'journey' ? (lateNow ? ['journey', 'sChar'] : ['sChar']) : [r.kind]) : KIND_TILES[r.kind];
+      const want = r.s
+        ? r.kind === 'journey'
+          ? lateNow
+            ? ['journey', 'sChar']
+            : ['sChar']
+          : [r.kind]
+        : KIND_TILES[r.kind];
       const faces = [1, 2, 3, 4, 5, 6].filter((d) => want.includes(tileAt(move(cur.pos, d), lateNow)));
       const die = faces.length ? pick(faces) : 1 + Math.floor(Math.random() * 6);
       const pos = move(cur.pos, die);
@@ -380,10 +514,29 @@ function Board({ esper }) {
         batch.push({ ...gift, tile: 'gift' });
       }
       // S-rank prizes for the folded list: the Esper and the cosmetics (not dice).
-      const log = got.rank === 'S' && !got.item ? [...cur.log, { ...boardCard(got, esper), name: got.esper ? esper.name : got.text, at: cur.rolls + 1, note: got.esper ? `pity ${cur.state.pity + 1}` : 'cosmetic' }] : cur.log;
+      const log =
+        got.rank === 'S' && !got.item
+          ? [
+              ...cur.log,
+              {
+                ...boardCard(got, esper),
+                name: got.esper ? esper.name : got.text,
+                at: cur.rolls + 1,
+                note: got.esper ? `pity ${cur.state.pity + 1}` : 'cosmetic',
+              },
+            ]
+          : cur.log;
       cur = {
-        pos, state: r.state, die, got: { ...got, tile }, rolls: cur.rolls + 1, s: cur.s + (r.s ? 1 : 0),
-        warp: cur.warp + warp, lost: cur.lost + lost, dice: cur.dice + dice, log,
+        pos,
+        state: r.state,
+        die,
+        got: { ...got, tile },
+        rolls: cur.rolls + 1,
+        s: cur.s + (r.s ? 1 : 0),
+        warp: cur.warp + warp,
+        lost: cur.lost + lost,
+        dice: cur.dice + dice,
+        log,
       };
     }
     setB(cur);
@@ -393,14 +546,17 @@ function Board({ esper }) {
   const main = late ? MAIN_LATE : MAIN;
   const spaces = [
     ...main.map((t, i) => ({ t, pos: { i }, cell: loopCells[i] })),
-    ...Object.entries(SIDES).flatMap(([side, sb]) => sb.tiles.map((t, i) => ({ t, pos: { side, i }, cell: sb.cells[i] }))),
+    ...Object.entries(SIDES).flatMap(([side, sb]) =>
+      sb.tiles.map((t, i) => ({ t, pos: { side, i }, cell: sb.cells[i] })),
+    ),
   ];
   return (
     <div className="pc__play">
       <h5 className="pc__h5">Limited board</h5>
       <ul className="pc__track small">
         <li>
-          Guaranteed 1 additional <b className="is-a">A-class</b> item within roll ×10 <span>{b.state.gift ?? 0}/10</span>
+          Guaranteed 1 additional <b className="is-a">A-class</b> item within roll ×10{' '}
+          <span>{b.state.gift ?? 0}/10</span>
         </li>
         <li>
           Guaranteed <b className="is-s">S-class</b> Esper {esper.name} within roll ×90 <span>{b.state.pity}/90</span>
@@ -415,14 +571,22 @@ function Board({ esper }) {
             key={`${pos.side ?? 'm'}${pos.i}`}
             className={`pc__space is-${TILE[t].cls}${pos.side ? ' is-side' : ''}${same(b.pos, pos) ? ' is-here' : ''}`}
             style={{ gridRow: cell[0], gridColumn: cell[1] }}
-            title={t === 'sChar' || t === 'journey' ? `${TILE[t].label}: ${esper.name}` : t === 'aChar' ? `Journey Together: ${aAt(pos)?.name}` : TILE[t].label}
+            title={
+              t === 'sChar' || t === 'journey'
+                ? `${TILE[t].label}: ${esper.name}`
+                : t === 'aChar'
+                  ? `Journey Together: ${aAt(pos)?.name}`
+                  : TILE[t].label
+            }
           >
             <Space t={t} esper={esper} aEsper={t === 'aChar' ? aAt(pos) : null} />
             {same(b.pos, pos) && <i className="pc__token" aria-label="You are here" />}
           </div>
         ))}
         {Object.values(SIDES).flatMap((sb) =>
-          sb.bridges.map(([r, c]) => <div key={`${r}-${c}`} className="pc__bridge" style={{ gridRow: r, gridColumn: c }} aria-hidden="true" />),
+          sb.bridges.map(([r, c]) => (
+            <div key={`${r}-${c}`} className="pc__bridge" style={{ gridRow: r, gridColumn: c }} aria-hidden="true" />
+          )),
         )}
         <div className="pc__boardmid">
           <div className="pc__die" aria-label={b.die ? `Rolled ${b.die}` : 'Not rolled yet'}>
@@ -435,7 +599,11 @@ function Board({ esper }) {
         {g && (
           <div className={`pc__got is-${g.rank}`}>
             {g.esper && CHARACTER_BY_ID[g.esper] && <Portrait character={CHARACTER_BY_ID[g.esper]} size="md" />}
-            {g.arc && <span className="pc__gotarc"><ArcPlayer arc={ARCS.find((a) => a.id === g.arc)} /></span>}
+            {g.arc && (
+              <span className="pc__gotarc">
+                <ArcPlayer arc={ARCS.find((a) => a.id === g.arc)} />
+              </span>
+            )}
             {g.item && <MaterialIcon name={g.item} size={36} />}
             <span>
               {TILE[g.tile] && g.text !== TILE[g.tile].label && <small>{TILE[g.tile].label}</small>}
@@ -458,41 +626,68 @@ function Board({ esper }) {
       {ten && <PullResults items={ten.map((g) => boardCard(g, esper))} onClose={() => setTen(null)} />}
       <SRankLog log={b.log} unit="Roll" />
       <ul className="pc-stats">
-        <li><b>{b.rolls}</b> rolls</li>
-        <li><b>{b.s}</b> × {esper.name}</li>
-        <li><b>+{b.warp}</b> Warp</li>
-        <li><b>+{b.lost}</b> Lost</li>
-        <li><b>+{b.dice}</b> Solid Dice</li>
+        <li>
+          <b>{b.rolls}</b> rolls
+        </li>
+        <li>
+          <b>{b.s}</b> × {esper.name}
+        </li>
+        <li>
+          <b>+{b.warp}</b> Warp
+        </li>
+        <li>
+          <b>+{b.lost}</b> Lost
+        </li>
+        <li>
+          <b>+{b.dice}</b> Solid Dice
+        </li>
       </ul>
       <details className="pc-how">
         <summary>Board key and rates</summary>
-      <ul className="pc__legend small">
-        {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'dice1', 'glider', 'fair', 'journey'].map((t) => (
-          <li key={t}>
-            <i className={`is-${TILE[t].cls}`} />
-            {t === 'lost30' ? 'Lost Piece Box' : t === 'dice1' ? 'Solid Dice (Roll Again ×1, Multiple Surprises ×5)' : t === 'aChar' ? 'Journey Together (A-class Esper)' : t === 'sChar' ? `Journey Together (${esper.name})` : t === 'glider' ? 'Glider, livery and Daily Outfit' : t === 'fair' ? 'Arrow: an A or B prize, then over the bridge next roll' : t === 'journey' ? `Journey Together (${esper.name}, after Board Modification)` : TILE[t].label}
-          </li>
-        ))}
-      </ul>
-      <ul className="pc-rates small muted">
-        <li>Apprentice Chest 45.93% ({esper.name} 0.2%)</li>
-        <li>Hero Chest 20.07% ({esper.name} 3%, +2 Warp)</li>
-        <li>Lost Piece Box 15.47%</li>
-        <li>Journey Together 10.86%</li>
-        <li>Mystery Box 3.31%</li>
-        <li>Cosmetics 2.37%</li>
-        <li>Solid Dice 1.95%</li>
-      </ul>
-      <p className="small muted">
-        Rates from the board’s Rules page. Every 10 rolls a Points Gift adds an A-class Esper (20%) or Arc (80%). A-class
-        Arcs give +4 Warp Pieces, B-class Arcs +20 Lost Pieces. Just for fun: the token lands on a space that gives each
-        result.
-      </p>
+        <ul className="pc__legend small">
+          {['apprentice', 'hero', 'sChar', 'aChar', 'mystery', 'lost30', 'dice1', 'glider', 'fair', 'journey'].map(
+            (t) => (
+              <li key={t}>
+                <i className={`is-${TILE[t].cls}`} />
+                {t === 'lost30'
+                  ? 'Lost Piece Box'
+                  : t === 'dice1'
+                    ? 'Solid Dice (Roll Again ×1, Multiple Surprises ×5)'
+                    : t === 'aChar'
+                      ? 'Journey Together (A-class Esper)'
+                      : t === 'sChar'
+                        ? `Journey Together (${esper.name})`
+                        : t === 'glider'
+                          ? 'Glider, livery and Daily Outfit'
+                          : t === 'fair'
+                            ? 'Arrow: an A or B prize, then over the bridge next roll'
+                            : t === 'journey'
+                              ? `Journey Together (${esper.name}, after Board Modification)`
+                              : TILE[t].label}
+              </li>
+            ),
+          )}
+        </ul>
+        <ul className="pc-rates small muted">
+          <li>Apprentice Chest 45.93% ({esper.name} 0.2%)</li>
+          <li>Hero Chest 20.07% ({esper.name} 3%, +2 Warp)</li>
+          <li>Lost Piece Box 15.47%</li>
+          <li>Journey Together 10.86%</li>
+          <li>Mystery Box 3.31%</li>
+          <li>Cosmetics 2.37%</li>
+          <li>Solid Dice 1.95%</li>
+        </ul>
+        <p className="small muted">
+          Rates from the board’s Rules page. Every 10 rolls a Points Gift adds an A-class Esper (20%) or Arc (80%).
+          A-class Arcs give +4 Warp Pieces, B-class Arcs +20 Lost Pieces. Just for fun: the token lands on a space that
+          gives each result.
+        </p>
       </details>
     </div>
   );
 }
 
+// Arc banner pulls.
 function ArcPulls({ arc }) {
   const fresh = { state: { s: 0, f: 0, aPity: 0 }, tiles: [], total: 0, got: 0, log: [] };
   const [p, setP] = useState(fresh);
@@ -505,9 +700,23 @@ function ArcPulls({ arc }) {
       const since = st.s + 1;
       const r = arcOnce(st);
       st = r.state;
-      const a = r.rank === 'S' ? (r.featured && arc ? arc : pick(S_ARCS.filter((x) => x.id !== arc?.id))) : r.rank === 'A' ? pick(A_ARCS) : pick(B_ARCS);
+      const a =
+        r.rank === 'S'
+          ? r.featured && arc
+            ? arc
+            : pick(S_ARCS.filter((x) => x.id !== arc?.id))
+          : r.rank === 'A'
+            ? pick(A_ARCS)
+            : pick(B_ARCS);
       if (r.rank === 'S' && r.featured) got += 1;
-      if (r.rank === 'S') log.push({ arc: a, name: a?.name, at: p.total + i + 1, lost: !r.featured, note: `${since} since the last S-rank · ${r.featured ? 'featured' : 'lost the 75/25'}` });
+      if (r.rank === 'S')
+        log.push({
+          arc: a,
+          name: a?.name,
+          at: p.total + i + 1,
+          lost: !r.featured,
+          note: `${since} since the last S-rank · ${r.featured ? 'featured' : 'lost the 75/25'}`,
+        });
       tiles.push({ ...r, arc: a });
     }
     setP({ state: st, tiles, total: p.total + 10, got: p.got + got, log: [...p.log, ...log] });
@@ -525,21 +734,34 @@ function ArcPulls({ arc }) {
       </div>
       {p.tiles.length > 0 && (
         <PullResults
-          items={p.tiles.map((t) => ({ rank: t.rank, arc: t.arc, name: t.arc?.name, tag: t.rank === 'S' ? (t.featured ? 'Won' : 'Lost') : null }))}
+          items={p.tiles.map((t) => ({
+            rank: t.rank,
+            arc: t.arc,
+            name: t.arc?.name,
+            tag: t.rank === 'S' ? (t.featured ? 'Won' : 'Lost') : null,
+          }))}
         />
       )}
       <SRankLog log={p.log} unit="Pull" />
       <ul className="pc-stats">
-        <li><b>{p.total}</b> pulls</li>
-        <li><b>{p.got}</b> × {arc?.name ?? 'featured Arc'}</li>
-        <li><b>{p.state.s}</b> since an S-rank</li>
-        <li><b>{p.state.f}</b> since the featured one</li>
+        <li>
+          <b>{p.total}</b> pulls
+        </li>
+        <li>
+          <b>{p.got}</b> × {arc?.name ?? 'featured Arc'}
+        </li>
+        <li>
+          <b>{p.state.s}</b> since an S-rank
+        </li>
+        <li>
+          <b>{p.state.f}</b> since the featured one
+        </li>
       </ul>
       <details className="pc-how">
         <summary>How it works</summary>
         <p className="small muted">
-          An S-rank Arc is the featured one 75% of the time (“Won”); “Lost” marks the other 25%. Those come from the standard Arc banner pool
-          (no Battle Pass, paid or other limited Arcs).
+          An S-rank Arc is the featured one 75% of the time (“Won”); “Lost” marks the other 25%. Those come from the
+          standard Arc banner pool (no Battle Pass, paid or other limited Arcs).
         </p>
       </details>
     </div>
@@ -582,8 +804,9 @@ export default function PullCalculator() {
     <section className="tool pc">
       <h3 className="pc__h">Pull calculator</h3>
       <p className="muted small">
-        Your chance of a goal like A0T1 with what you have, from your pity. Esper boards and Arc banners are separate, each
-        with its own pity. Kept in this browser. To roll for fun, try the <a href="#pull-simulator">Pull simulator</a>.
+        Your chance of a goal like A0T1 with what you have, from your pity. Esper boards and Arc banners are separate,
+        each with its own pity. Kept in this browser. To roll for fun, try the{' '}
+        <a href="#pull-simulator">Pull simulator</a>.
       </p>
 
       <div className="pc__grid">
@@ -599,7 +822,8 @@ export default function PullCalculator() {
         <fieldset className="pc__box">
           <legend>Limited board</legend>
           <p className="pc__rule">
-            0.99% a roll. From roll 70 a Journey Together tile every 5 to 6 spaces (about 19.6%). The Esper by 90. No 50/50.
+            0.99% a roll. From roll 70 a Journey Together tile every 5 to 6 spaces (about 19.6%). The Esper by 90. No
+            50/50.
           </p>
           <div className="pc__who">
             <Portrait character={esper} size="md" />
@@ -636,13 +860,19 @@ export default function PullCalculator() {
               ))}
             </select>
           </label>
-          <Num label="Rolls since the last S-rank" value={s.pity} max={89} onChange={(v) => set({ pity: v })} suffix="of 90" />
+          <Num
+            label="Rolls since the last S-rank"
+            value={s.pity}
+            max={89}
+            onChange={(v) => set({ pity: v })}
+            suffix="of 90"
+          />
         </fieldset>
         <fieldset className="pc__box">
           <legend>Arc banner</legend>
           <p className="pc__rule">
-            Its own banner, 10 Tri-Keys a go. 3% a pull for an S-rank Arc, one by 60. 25% of them are the featured Arc, which
-            comes by 80.
+            Its own banner, 10 Tri-Keys a go. 3% a pull for an S-rank Arc, one by 60. 25% of them are the featured Arc,
+            which comes by 80.
           </p>
           <div className="pc__who">
             <ArcArt arc={arc} size={44} />
@@ -730,7 +960,12 @@ export default function PullCalculator() {
       <div className="pc__sim">
         <h4 className="pc__h4">Simulate</h4>
         <div className="pc__simrow">
-          <button type="button" className="btn btn--primary btn--small" disabled={none || !have} onClick={() => setSim(simulatePlan({ ...s }))}>
+          <button
+            type="button"
+            className="btn btn--primary btn--small"
+            disabled={none || !have}
+            onClick={() => setSim(simulatePlan({ ...s }))}
+          >
             Simulate my plan
           </button>
           {sim && (
@@ -763,6 +998,7 @@ export default function PullCalculator() {
 // Pull simulator (Tools): roll the limited board and pull on the Arc banner for
 // fun, with every S-rank kept in a list.
 const SIM_KEY = 'nte-team-builder:pullSimEsper';
+// Tools: the Pull simulator.
 export function PullSimulator() {
   const [esperId, setEsperId] = useState(() => {
     try {
@@ -785,8 +1021,8 @@ export function PullSimulator() {
     <section className="tool pc">
       <h3 className="pc__h">Pull simulator</h3>
       <p className="muted small">
-        Roll the limited board and pull on the Arc banner for fun, with the real odds and pity. Your chance of a goal is in
-        the <a href="#pull-calculator">Pull calculator</a>.
+        Roll the limited board and pull on the Arc banner for fun, with the real odds and pity. Your chance of a goal is
+        in the <a href="#pull-calculator">Pull calculator</a>.
       </p>
       <div className="pc__who">
         <Portrait character={esper} size="md" />

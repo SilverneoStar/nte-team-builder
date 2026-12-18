@@ -1,10 +1,20 @@
+// Tools: Esper collection and Worth pulling. Tick owned Espers, see which missing ones would add the most.
 import PullTag, { TagStyleSwitch } from './PullTag.jsx';
 import { useTagStyle } from '../lib/tagStyle.js';
 import { useEffect, useMemo, useState } from 'react';
 import AwakenLevel from './AwakenLevel.jsx';
 import { awakenLevel, onAwakenLevels } from '../lib/awakenLevels.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
-import { COLLECTION, bannerVerdicts, loadOwned, loadWanted, saveOwned, saveWanted, shortName, worthPulling } from '../lib/collection.js';
+import {
+  COLLECTION,
+  bannerVerdicts,
+  loadOwned,
+  loadWanted,
+  saveOwned,
+  saveWanted,
+  shortName,
+  worthPulling,
+} from '../lib/collection.js';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
 import { EARNED_FROM } from '../data/characters.js';
@@ -21,6 +31,7 @@ const HOW = {
   upcoming: 'Upcoming',
 };
 
+// The total pull value, as a tier tag or a plain number.
 function TotalNote({ value }) {
   const style = useTagStyle();
   return style === 'classic' ? (
@@ -36,6 +47,7 @@ function TotalNote({ value }) {
   );
 }
 
+// A banner's pull value tag.
 function PullBadge({ pull }) {
   return <PullTag pull={pull} title="Pull value: how well this banner suits your account, out of 100%" />;
 }
@@ -156,7 +168,13 @@ export default function EsperCollection({ mode = 'collection' }) {
   const released = COLLECTION.filter((c) => !c.upcoming);
   const list = beta ? COLLECTION : released;
   const got = released.filter((c) => owned.has(c.id)).length;
-  const picks = useMemo(() => worthPulling(owned).filter((x) => beta || !x.character.upcoming).slice(0, 10), [owned, beta]);
+  const picks = useMemo(
+    () =>
+      worthPulling(owned)
+        .filter((x) => beta || !x.character.upcoming)
+        .slice(0, 10),
+    [owned, beta],
+  );
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const banners = useMemo(() => bannerVerdicts(owned, { beta }), [owned, beta, lv]);
   const shown =
@@ -183,18 +201,22 @@ export default function EsperCollection({ mode = 'collection' }) {
           <a href="#collection">Esper collection</a>.
         </p>
       ) : (
-      <p className="muted small">
-        Tap the Espers you’ve recruited, or switch to Wanted and tap the ones you’d like to pull or build later (the
-        Cartridge checker uses both). Kept in this browser only.
-        {unsynced.length > 0 && (
-          <>
-            {' '}
-            <button type="button" className="btn btn--quiet btn--small" onClick={() => update(new Set([...owned, ...fromBuilds]))}>
-              Add {unsynced.length} from my builds
-            </button>
-          </>
-        )}
-      </p>
+        <p className="muted small">
+          Tap the Espers you’ve recruited, or switch to Wanted and tap the ones you’d like to pull or build later (the
+          Cartridge checker uses both). Kept in this browser only.
+          {unsynced.length > 0 && (
+            <>
+              {' '}
+              <button
+                type="button"
+                className="btn btn--quiet btn--small"
+                onClick={() => update(new Set([...owned, ...fromBuilds]))}
+              >
+                Add {unsynced.length} from my builds
+              </button>
+            </>
+          )}
+        </p>
       )}
       {note && (
         <p className="small" role="status">
@@ -203,45 +225,45 @@ export default function EsperCollection({ mode = 'collection' }) {
       )}
       {!pullsOnly && (
         <>
-      <div className="chips collection__mark" role="group" aria-label="A tap marks">
-        <span className="muted small">Tap marks</span>
-        <button type="button" className="chip" aria-pressed={mark === 'owned'} onClick={() => setMark('owned')}>
-          ✓ Recruited
-        </button>
-        <button type="button" className="chip" aria-pressed={mark === 'wanted'} onClick={() => setMark('wanted')}>
-          ♥ Wanted
-        </button>
-        <button type="button" className="chip" aria-pressed={mark === 'awaken'} onClick={() => setMark('awaken')}>
-          A0–A6 Awakenings
-        </button>
-      </div>
-      {mark === 'awaken' &&
-        (awakenFor && CHARACTER_BY_ID[awakenFor] ? (
-          <div className="collection__awaken">
-            <Portrait character={CHARACTER_BY_ID[awakenFor]} size="sm" />
-            <div>
-              <b>{CHARACTER_BY_ID[awakenFor].name}</b>
-              <AwakenLevel id={awakenFor} name={CHARACTER_BY_ID[awakenFor].name} compact />
-            </div>
+          <div className="chips collection__mark" role="group" aria-label="A tap marks">
+            <span className="muted small">Tap marks</span>
+            <button type="button" className="chip" aria-pressed={mark === 'owned'} onClick={() => setMark('owned')}>
+              ✓ Recruited
+            </button>
+            <button type="button" className="chip" aria-pressed={mark === 'wanted'} onClick={() => setMark('wanted')}>
+              ♥ Wanted
+            </button>
+            <button type="button" className="chip" aria-pressed={mark === 'awaken'} onClick={() => setMark('awaken')}>
+              A0–A6 Awakenings
+            </button>
           </div>
-        ) : (
-          <p className="small muted">Tap an Esper to set how many Awakenings they have.</p>
-        ))}
-      <div className="chips" role="group" aria-label="Show">
-        {[
-          ['all', 'All'],
-          ['got', 'Recruited'],
-          ['missing', 'Missing'],
-          ['wanted', `Wanted${wanted.size ? ` (${wanted.size})` : ''}`],
-        ].map(([id, label]) => (
-          <button key={id} type="button" className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="small">
-        Which to pull next? See <a href="#worth-pulling">Worth pulling</a>.
-      </p>
+          {mark === 'awaken' &&
+            (awakenFor && CHARACTER_BY_ID[awakenFor] ? (
+              <div className="collection__awaken">
+                <Portrait character={CHARACTER_BY_ID[awakenFor]} size="sm" />
+                <div>
+                  <b>{CHARACTER_BY_ID[awakenFor].name}</b>
+                  <AwakenLevel id={awakenFor} name={CHARACTER_BY_ID[awakenFor].name} compact />
+                </div>
+              </div>
+            ) : (
+              <p className="small muted">Tap an Esper to set how many Awakenings they have.</p>
+            ))}
+          <div className="chips" role="group" aria-label="Show">
+            {[
+              ['all', 'All'],
+              ['got', 'Recruited'],
+              ['missing', 'Missing'],
+              ['wanted', `Wanted${wanted.size ? ` (${wanted.size})` : ''}`],
+            ].map(([id, label]) => (
+              <button key={id} type="button" className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="small">
+            Which to pull next? See <a href="#worth-pulling">Worth pulling</a>.
+          </p>
         </>
       )}
 
@@ -284,13 +306,20 @@ export default function EsperCollection({ mode = 'collection' }) {
           <ol className="collection__picks">
             {picks.map((p) => (
               <li key={p.character.id}>
-                <button type="button" className="collection__tile is-missing" onClick={() => toggleOwned(p.character.id)} title="Tap once recruited">
+                <button
+                  type="button"
+                  className="collection__tile is-missing"
+                  onClick={() => toggleOwned(p.character.id)}
+                  title="Tap once recruited"
+                >
                   <Portrait character={p.character} size="md" />
                 </button>
                 <div>
                   <b>{p.character.name}</b>
                   <span className={`collection__how is-${p.how}`}>
-                    {p.how === 'free' && EARNED_FROM[p.character.id] ? `Free: from ${EARNED_FROM[p.character.id]}` : HOW[p.how]}
+                    {p.how === 'free' && EARNED_FROM[p.character.id]
+                      ? `Free: from ${EARNED_FROM[p.character.id]}`
+                      : HOW[p.how]}
                   </span>
                   <PullBadge pull={p.pull} />
                   <p className="small">
@@ -299,7 +328,10 @@ export default function EsperCollection({ mode = 'collection' }) {
                         p.partners.length ? `, most with ${p.partners.slice(0, 3).map(shortName).join(', ')}` : ''
                       }.`}
                     {p.near.length > 0 &&
-                      `${p.teams.length ? ' Also n' : 'N'}early completes ${p.near.slice(0, 2).map((t) => t.name).join(', ')}${p.near.length > 2 ? ' and more' : ''} (one more Esper needed).`}
+                      `${p.teams.length ? ' Also n' : 'N'}early completes ${p.near
+                        .slice(0, 2)
+                        .map((t) => t.name)
+                        .join(', ')}${p.near.length > 2 ? ' and more' : ''} (one more Esper needed).`}
                   </p>
                   {availabilityLine(p.avail) && (
                     <p className={`small collection__when is-${p.avail.state}`}>{availabilityLine(p.avail)}</p>
@@ -310,7 +342,9 @@ export default function EsperCollection({ mode = 'collection' }) {
             ))}
           </ol>
         ) : (
-          <p className="muted small">Tap the Espers you have first, and this lists the missing ones that fit your account best.</p>
+          <p className="muted small">
+            Tap the Espers you have first, and this lists the missing ones that fit your account best.
+          </p>
         )
       ) : (
         <ul className="collection__grid">
@@ -330,8 +364,8 @@ export default function EsperCollection({ mode = 'collection' }) {
                       : mark === 'awaken'
                         ? `${c.name}: set Awakenings`
                         : has
-                        ? `${c.name}: recruited (tap to undo)`
-                        : `${c.name}: tap once recruited`
+                          ? `${c.name}: recruited (tap to undo)`
+                          : `${c.name}: tap once recruited`
                   }
                 >
                   <Portrait character={c} size="md" />
@@ -356,8 +390,9 @@ export default function EsperCollection({ mode = 'collection' }) {
       )}
       {view === 'pulls' && (
         <p className="muted small">
-          Ranked by how many recommended teams they’d complete with Espers you have, then teams they’d be one Esper short
-          of. Pull value also weighs how often their banner comes back (see a banner’s Why). Tap a portrait once you’ve recruited them.
+          Ranked by how many recommended teams they’d complete with Espers you have, then teams they’d be one Esper
+          short of. Pull value also weighs how often their banner comes back (see a banner’s Why). Tap a portrait once
+          you’ve recruited them.
         </p>
       )}
     </section>

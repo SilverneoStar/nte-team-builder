@@ -48,7 +48,11 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
   const best = bestBuild(character, { cartridge, arc });
   if (!best) return null;
   // Your saved build as it is when this side matches its set; otherwise your rolls on this set's layout.
-  const build = !own ? best : own.cartridge === cartridge && own.pieces?.length ? { ...own, arc: best.arc } : withOwnRolls(best, own);
+  const build = !own
+    ? best
+    : own.cartridge === cartridge && own.pieces?.length
+      ? { ...own, arc: best.arc }
+      : withOwnRolls(best, own);
   const stats = computeStats(character, build, '80', { abilityBonus: true });
   if (!stats) return null;
   const row = (s) => stats.rows.find((r) => r.stat === s)?.total ?? 0;
@@ -72,7 +76,9 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
       const ok = !why;
       if (ok) combat[e.stat] += e.part ? e.value / 2 : e.value;
       if (e.squad && e.stat in squad) squad[e.stat] += e.value;
-      const text = e.res ? `ignores ${e.value}%${e.el ? ` ${cap(e.el)}` : ''} RES` : `${nice[e.stat] ?? e.stat} +${e.value}%${e.el ? ` (${cap(e.el)})` : ''}`;
+      const text = e.res
+        ? `ignores ${e.value}%${e.el ? ` ${cap(e.el)}` : ''} RES`
+        : `${nice[e.stat] ?? e.stat} +${e.value}%${e.el ? ` (${cap(e.el)})` : ''}`;
       effects.push({ set, text: `${label(e)}: ${text}${e.squad ? ' · team' : ''}`, on: ok, why, part: e.part });
     }
   };
@@ -80,7 +86,10 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
   const a = ARC_BY_ID[build.arc];
   if (a) {
     const k = mixScale(mix);
-    const list = parseBuffs(ARC_PASSIVES[a.id]?.text ?? [a.passive]).map((b) => ({ ...b, value: Math.round(b.value * k * 10) / 10 }));
+    const list = parseBuffs(ARC_PASSIVES[a.id]?.text ?? [a.passive]).map((b) => ({
+      ...b,
+      value: Math.round(b.value * k * 10) / 10,
+    }));
     apply(list, () => `${a.name} M${mix}`, 'arc');
     if (!list.length) effects.push({ set: 'arc', text: `${a.name}: ${a.passive}`, on: true, other: true });
   }
@@ -102,7 +111,11 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
   // RES ignored is its own multiplier: each % of the enemy's RES removed is
   // about 1% more damage of that element (it doesn't share the DMG% bucket).
   const output =
-    atk * (1 + (cr / 100) * (cd / 100)) * (1 + (40 + dmgPct) / 100) * (1 + combat['DEF ignored'] / 200) * (1 + combat['RES ignored'] / 100);
+    atk *
+    (1 + (cr / 100) * (cd / 100)) *
+    (1 + (40 + dmgPct) / 100) *
+    (1 + combat['DEF ignored'] / 200) *
+    (1 + combat['RES ignored'] / 100);
 
   const arcs = rankedArcs(character);
   const sets = cartridgesFor(character);
@@ -113,7 +126,14 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
     rankArc: arcs.indexOf(build.arc),
     rankSet: sets.indexOf(build.cartridge),
     screen,
-    inCombat: { ATK: atk, 'CRIT Rate': Math.round(cr * 10) / 10, 'CRIT DMG': Math.round(cd * 10) / 10, 'DMG%': Math.round(dmgPct * 10) / 10, 'DEF ignored': combat['DEF ignored'], 'RES ignored': combat['RES ignored'] },
+    inCombat: {
+      ATK: atk,
+      'CRIT Rate': Math.round(cr * 10) / 10,
+      'CRIT DMG': Math.round(cd * 10) / 10,
+      'DMG%': Math.round(dmgPct * 10) / 10,
+      'DEF ignored': combat['DEF ignored'],
+      'RES ignored': combat['RES ignored'],
+    },
     squad,
     effects,
     output,
@@ -124,14 +144,17 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
 export function kitList(character, awakened = []) {
   const out = [];
   const ps = PASSIVES[character.id] ?? {};
-  for (const key of ['p1', 'p2']) if (ps[key]) out.push(...parseBuffs([ps[key].text]).map((b) => ({ ...b, from: ps[key].name })));
+  for (const key of ['p1', 'p2'])
+    if (ps[key]) out.push(...parseBuffs([ps[key].text]).map((b) => ({ ...b, from: ps[key].name })));
   for (const aw of AWAKENINGS[character.id] ?? []) {
-    if (awakened.includes(aw.id)) out.push(...parseBuffs([aw.effect]).map((b) => ({ ...b, from: `${aw.id} ${aw.name}` })));
+    if (awakened.includes(aw.id))
+      out.push(...parseBuffs([aw.effect]).map((b) => ({ ...b, from: `${aw.id} ${aw.name}` })));
   }
   return out;
 }
 
-const recPoints = (ra, rs) => (ra === 0 ? 22 : ra === 1 ? 18 : ra > 1 ? 14 : 6) + (rs === 0 ? 18 : rs === 1 ? 14 : rs > 1 ? 11 : 4);
+const recPoints = (ra, rs) =>
+  (ra === 0 ? 22 : ra === 1 ? 18 : ra > 1 ? 14 : 6) + (rs === 0 ? 18 : rs === 1 ? 14 : rs > 1 ? 11 : 4);
 
 /** Both sides, scored against each other. Null when either can't be built. */
 export function compareGear(character, A0, B0, awakened = [], own = null) {
@@ -145,7 +168,11 @@ export function compareGear(character, A0, B0, awakened = [], own = null) {
   const sqBest = Math.max(sq(A), sq(B));
   for (const s of [A, B]) {
     const rec = recPoints(s.rankArc, s.rankSet);
-    const out = damage ? 60 * (s.output / best) ** 4 : sqBest > 0 ? 40 * (sq(s) / sqBest) + 20 * (s.output / best) ** 4 : 60 * (s.output / best) ** 4;
+    const out = damage
+      ? 60 * (s.output / best) ** 4
+      : sqBest > 0
+        ? 40 * (sq(s) / sqBest) + 20 * (s.output / best) ** 4
+        : 60 * (s.output / best) ** 4;
     s.fit = Math.round(rec + out);
   }
   return { A, B, gain: (B.output / A.output - 1) * 100, damage };

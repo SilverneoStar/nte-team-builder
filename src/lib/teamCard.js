@@ -140,6 +140,7 @@ export async function loadMetal(base) {
   if (!brushed) brushed = await loadImage(`${base}icons/brushed-metal.webp`);
   return brushed;
 }
+// A metal strip.
 export function metalStrip(ctx, x, y, w, h, color, vertical = false) {
   ctx.save();
   ctx.beginPath();
@@ -236,6 +237,7 @@ function framedPortrait(ctx, img, c, { x, y, w, h, r, color, patterns }) {
 // so the card files can keep importing it from teamCard.js.
 export { loadImage };
 
+// Draw a rounded rectangle path.
 export function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -299,6 +301,7 @@ function pressSymbols(ctx, img, x, y, w, h, i) {
 }
 let stripNow = null;
 
+// The banded background.
 export function drawBandBackdrop(ctx, w, h, bands) {
   ctx.fillStyle = '#121318';
   ctx.fillRect(0, 0, w, h);
@@ -441,6 +444,7 @@ function wrapRaw(ctx, text, maxWidth) {
   return out;
 }
 
+// A pill label.
 export function pill(ctx, x, y, text, { bg, fg, font = `700 12px ${MONO}`, padX = 8, h = 22 }) {
   ctx.font = font;
   const w = ctx.measureText(text).width + padX * 2;
@@ -460,11 +464,13 @@ export function pill(ctx, x, y, text, { bg, fg, font = `700 12px ${MONO}`, padX 
 export const FRAME_RADIUS = 28;
 export const FRAME_WIDTH = 8;
 
+// Clip to the card's rounded shape.
 export function clipCard(ctx, w, h, radius = FRAME_RADIUS) {
   roundRect(ctx, 0, 0, w, h, radius);
   ctx.clip();
 }
 
+// The silver frame.
 export function drawSilverFrame(ctx, w, h, { width = FRAME_WIDTH, radius = FRAME_RADIUS } = {}) {
   const ring = () => {
     ctx.beginPath();
@@ -563,6 +569,7 @@ const RANK_GRADIENTS = {
   A: ['#ff7ad9', '#e04cff', '#9c46ff'],
   B: ['#c35bff', '#7f7dff', '#47d9ff'],
 };
+// A rank badge.
 export function drawRank(ctx, rank, x, centerY, size) {
   const stops = RANK_GRADIENTS[rank] ?? ['#d7dbe4', '#a9b0bf', '#7d869a'];
   const r = size / 2;
@@ -622,6 +629,7 @@ function drawBands(ctx, W = CARD_W, H = CARD_H) {
   ctx.restore();
 }
 
+// Wait for the card fonts.
 export async function ensureFonts(base) {
   if (base != null) stripNow = await loadBandStrip(base);
   if (!document.fonts?.load) return;
@@ -1058,9 +1066,7 @@ export async function renderTeamCard(team, { base = '/', layout = 'row', scale =
       }
       ['R3', 'R6'].forEach((id, k) => {
         const rcx = twoCol ? colX + pillW / 2 + k * (pillW + 6) : colX + pillW / 2;
-        const rcy = twoCol
-          ? top + 18 + 3 * step + M.aw.rr + 6
-          : top + 18 + 6 * step + M.aw.rr + 4 + k * M.aw.rStep;
+        const rcy = twoCol ? top + 18 + 3 * step + M.aw.rr + 6 : top + 18 + 6 * step + M.aw.rr + 4 + k * M.aw.rStep;
         resoCircle(id, rcx, rcy);
       });
     }

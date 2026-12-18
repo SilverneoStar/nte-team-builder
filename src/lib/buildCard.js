@@ -134,7 +134,6 @@ export function characterBuild(character, { team = null, current = null, source 
   };
 }
 
-
 /**
  * Best backup picks beside what the card shows. The Arc is one anyone can
  * get: the first free or battle-pass S/A-rank Arc in the signature + guide
@@ -154,7 +153,10 @@ export function alternativesFor(character, arcId, shownCarts = []) {
     [...listed, ...extra, ...byAtk].find((a) => want.includes(arcAccess(a.id))) ?? null;
   // Two alternatives: a limited or Battle Pass one, and one anyone can get for free.
   const premium = pick(['limited', 'pass']);
-  const free = pick(['free'], ARCS.filter((a) => usable(a) && a.name.startsWith('Fluff of')));
+  const free = pick(
+    ['free'],
+    ARCS.filter((a) => usable(a) && a.name.startsWith('Fluff of')),
+  );
   const arcs = [premium, free].filter(Boolean).map((a) => ({ arc: a, access: arcAccess(a.id) }));
   const carts = cartridgesFor(character)
     .filter((id) => !shownCarts.includes(id))
@@ -209,6 +211,7 @@ function moduleTile(ctx, x, y, size, shape, level) {
   }
 }
 
+// A Cartridge tile.
 export function cartTile(ctx, x, y, size, img) {
   const g = ctx.createRadialGradient(x + size / 2, y + size / 2, 4, x + size / 2, y + size / 2, size * 0.7);
   g.addColorStop(0, '#5a4422');
@@ -542,10 +545,12 @@ function consoleGrid(ctx, x, y, cell, layout, pieces) {
 /** Official awakening icons for a character, by id (A1–A6); missing ones are left out. */
 export async function loadAwakeningIcons(characterId) {
   const ids = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'];
-  const imgs = await Promise.all(ids.map((id) => {
-    const url = skillIconUrl(characterId, id);
-    return url ? loadImage(url).catch(() => null) : null;
-  }));
+  const imgs = await Promise.all(
+    ids.map((id) => {
+      const url = skillIconUrl(characterId, id);
+      return url ? loadImage(url).catch(() => null) : null;
+    }),
+  );
   return Object.fromEntries(ids.map((id, i) => [id, imgs[i]]).filter(([, im]) => im));
 }
 
@@ -585,6 +590,7 @@ export function drawAwakenStep(ctx, cx, cy, d, color, first, id, icon, tagScale 
   ctx.restore();
 }
 
+// An awakening orb.
 export function drawOrb(ctx, cx, cy, r, color, first) {
   const ring = Math.max(3, r * 0.17);
   ctx.save();
@@ -794,9 +800,18 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
       ctx.fillStyle = K.muted;
       ctx.font = `600 17px ${BODY}`;
       ctx.fillText('Level skills first', tx0, sy + 16);
-      ly = sy + 26 + drawSkillPriority(ctx, sp.tiers, spIcons, tx0, sy + 26, TW, {
-        d: Math.min(ao ? 48 : 58, spRoom - 50), labelPx: 16, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor,
-      });
+      ly =
+        sy +
+        26 +
+        drawSkillPriority(ctx, sp.tiers, spIcons, tx0, sy + 26, TW, {
+          d: Math.min(ao ? 48 : 58, spRoom - 50),
+          labelPx: 16,
+          font: BODY,
+          color: K.fg,
+          muted: K.muted,
+          disc: K.inset,
+          accent: elColor,
+        });
     }
     if (ao && colBottom - (ly + 4) >= 26 + 2 * 50) {
       const ay = Math.max(ly + 4, colBottom - aoH);
@@ -825,7 +840,12 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   // The console code, also carried by a QR code and inside the PNG file.
   const consoleCode =
     info && (build.pieces.length || build.cartridge)
-      ? encodeConsoleCode({ layout: info.layout, cartridge: build.cartridge, cartStats: build.cartStats, pieces: build.pieces })
+      ? encodeConsoleCode({
+          layout: info.layout,
+          cartridge: build.cartridge,
+          cartStats: build.cartStats,
+          pieces: build.pieces,
+        })
       : '';
   const qrCode = consoleCode ? qrText('console', consoleCode, c.id) : '';
   if (qrCode && ctx.canvas.dataset) ctx.canvas.dataset.code = qrCode;
@@ -1035,7 +1055,13 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
       ctx.font = `600 17px ${BODY}`;
       ctx.fillText('Level skills first', LCX + 18, sy + 16);
       drawSkillPriority(ctx, sp.tiers, spIcons, LCX + 18, sy + 28, LCW - 36, {
-        d: Math.min(56, room - 58), labelPx: 15, font: BODY, color: K.fg, muted: K.muted, disc: K.inset, accent: elColor,
+        d: Math.min(56, room - 58),
+        labelPx: 15,
+        font: BODY,
+        color: K.fg,
+        muted: K.muted,
+        disc: K.inset,
+        accent: elColor,
       });
     }
   }
@@ -1110,7 +1136,12 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
         LCX + 18,
         arcY + 160,
         LCX + LCW - 18,
-        altArcs.map((x, i) => ({ label: ALT_LABEL[x.access], img: altArcArts[i], name: x.arc.name, note: `${x.arc.rarity}-rank` })),
+        altArcs.map((x, i) => ({
+          label: ALT_LABEL[x.access],
+          img: altArcArts[i],
+          name: x.arc.name,
+          note: `${x.arc.rarity}-rank`,
+        })),
       );
     }
   } else {
@@ -1372,21 +1403,25 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   const code = null;
   ctx.font = `600 13px ${BODY}`;
   ctx.fillStyle = K.muted;
-  ctx.fillText(
-    'Unofficial fan project · Neverness to Everness © Hotta Studio / Perfect World Games',
-    PAD,
-    H - 30,
-  );
+  ctx.fillText('Unofficial fan project · Neverness to Everness © Hotta Studio / Perfect World Games', PAD, H - 30);
   if (!ig) {
     // The site links sit on the footer line, between the legal note and the code
     // (one size smaller when they'd run into it).
-    const legalW = ctx.measureText('Unofficial fan project · Neverness to Everness © Hotta Studio / Perfect World Games').width;
+    const legalW = ctx.measureText(
+      'Unofficial fan project · Neverness to Everness © Hotta Studio / Perfect World Games',
+    ).width;
     ctx.font = `700 20px ${MONO}`;
     const codeW = code ? ctx.measureText(code).width + 14 + 100 : 0;
     const room = W - PAD - codeW - (PAD + legalW + 30) - 16;
     let lf = 16;
     while (lf > 11 && measureLinksLine(ctx, { font: `600 ${lf}px ${BODY}`, iconSize: lf, gap: 20 }) > room) lf -= 1;
-    drawLinksLine(ctx, PAD + legalW + 30, H - 30, { font: `600 ${lf}px ${BODY}`, color: K.muted, accent: K.fg, iconSize: lf, gap: lf + 4 });
+    drawLinksLine(ctx, PAD + legalW + 30, H - 30, {
+      font: `600 ${lf}px ${BODY}`,
+      color: K.muted,
+      accent: K.fg,
+      iconSize: lf,
+      gap: lf + 4,
+    });
   }
   if (code) {
     ctx.textAlign = 'right';
