@@ -9,6 +9,7 @@ import { loadMyBuilds } from '../lib/myBuilds.js';
 import { ARC_PASSIVES } from '../data/arcPassives.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { PRESETS } from '../data/presets.js';
+import Carousel from './Carousel.jsx';
 
 // Tools page: two Arc + Cartridge set picks on one Esper, side by side.
 // How it scores is in lib/gearCompare.js.
@@ -90,20 +91,12 @@ const NICE = { 'ATK%': 'ATK', 'DMG%': 'DMG', 'HP%': 'HP' };
 // A team buff in a few words, e.g. "ATK +15%".
 const buffText = (e) => `${e.res ? 'RES ignored' : (NICE[e.stat] ?? e.stat)} +${e.value}%`;
 
-// A and B side by side; on phones, one at a time with A / B tabs. Also used by the Compare tool.
+// A and B as a carousel: one at a time on phones (swipe), side by side on wide screens. Also used by the Compare tool.
 export function PairTabs({ label, children }) {
-  const [side, setSide] = useState('A');
   return (
-    <>
-      <div className="setcmp__pairtabs" role="tablist" aria-label={label}>
-        {['A', 'B'].map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={side === k} onClick={() => setSide(k)}>
-            <span className="setcmp__badge">{k}</span> {label}
-          </button>
-        ))}
-      </div>
-      <div className={`setcmp__how is-show-${side}`}>{children}</div>
-    </>
+    <Carousel label={label} perView={1} perViewWide={2}>
+      {children}
+    </Carousel>
   );
 }
 
@@ -376,7 +369,7 @@ export default function GearCompare({ character: c }) {
             ))}
           </div>
           <h5 className="setcmp__chart-title">What each side gives</h5>
-          <PairTabs label="Side">
+          <PairTabs label="What each side gives">
             <HowItWorks k="A" s={{ ...res.A, mix: A.mix }} mates={mates} />
             <HowItWorks k="B" s={{ ...res.B, mix: B.mix }} mates={mates} />
           </PairTabs>

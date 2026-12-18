@@ -18,7 +18,8 @@ import { cartPurpose, gearSide, rankedArcs } from '../lib/gearCompare.js';
 import { loadMyBuilds } from '../lib/myBuilds.js';
 import { loadState } from '../lib/storage.js';
 import { loadoutOf } from '../lib/teamsReducer.js';
-import { HowItWorks, PairTabs } from './GearCompare.jsx';
+import { HowItWorks } from './GearCompare.jsx';
+import Carousel from './Carousel.jsx';
 import Portrait from './Portrait.jsx';
 import RankBadge from './RankBadge.jsx';
 import ElementGlyph from './ElementGlyph.jsx';
@@ -98,6 +99,25 @@ const numRows = (rows) =>
       win: Math.abs(a - b) < 1e-6 ? null : a > b ? 'A' : 'B',
     };
   });
+
+// One card of the results carousel, with its title.
+function Slide({ title, children }) {
+  return (
+    <div className="cmp__slide">
+      <h5 className="setcmp__chart-title">{title}</h5>
+      {children}
+    </div>
+  );
+}
+
+// The results as a carousel: one card at a time on phones, two side by side on wide screens.
+function Results({ label, children }) {
+  return (
+    <Carousel label={label} perView={1} perViewWide={2}>
+      {children}
+    </Carousel>
+  );
+}
 
 // The verdict box: which side wins and why.
 function Verdict({ win, text, sub }) {
@@ -228,56 +248,62 @@ function CompareTeams({ list }) {
         <>
           <Verdict {...verdict} />
           {shared.length > 0 && <p className="muted small">Both teams use {names(shared)}.</p>}
-          <h5 className="setcmp__chart-title">Synergy</h5>
-          <Table
-            rows={numRows([
-              { k: 'Score', a: ra.syn.score, b: rb.syn.score, fmt: (v) => `${v} / 100` },
-              ...ra.syn.parts
-                .filter((p) => !p.bonus && !p.penalty && p.max > 0)
-                .map((p) => ({
-                  k: p.id,
-                  label: p.label,
-                  a: p.points,
-                  b: rb.syn.parts.find((q) => q.id === p.id)?.points ?? 0,
-                  fmt: (v) => `${Math.round((v ?? 0) * 10) / 10} / ${p.max}`,
-                })),
-            ])}
-          />
-          <h5 className="setcmp__chart-title">{CRUCIBLE.name ?? 'Crucible'} stages</h5>
-          <Table
-            rows={ra.stages.map((x, i) => {
-              const y = rb.stages[i];
-              const txt = (s) =>
-                [s.weak.length && `${s.weak.length} on weakness`, s.resisted.length && `${s.resisted.length} resisted`]
-                  .filter(Boolean)
-                  .join(', ') || 'Neutral';
-              return {
-                label: x.st.name,
-                a: txt(x),
-                b: txt(y),
-                win: x.score > y.score ? 'A' : y.score > x.score ? 'B' : null,
-              };
-            })}
-          />
-          <h5 className="setcmp__chart-title">Cortado’s checks</h5>
-          <PairTabs label="Team">
+          <Results label="Team results">
+            <Slide key="syn" title="Synergy">
+              <Table
+                rows={numRows([
+                  { k: 'Score', a: ra.syn.score, b: rb.syn.score, fmt: (v) => `${v} / 100` },
+                  ...ra.syn.parts
+                    .filter((p) => !p.bonus && !p.penalty && p.max > 0)
+                    .map((p) => ({
+                      k: p.id,
+                      label: p.label,
+                      a: p.points,
+                      b: rb.syn.parts.find((q) => q.id === p.id)?.points ?? 0,
+                      fmt: (v) => `${Math.round((v ?? 0) * 10) / 10} / ${p.max}`,
+                    })),
+                ])}
+              />
+            </Slide>
+            <Slide key="stages" title="Crucible stages">
+              <Table
+                rows={ra.stages.map((x, i) => {
+                  const y = rb.stages[i];
+                  const txt = (s) =>
+                    [
+                      s.weak.length && `${s.weak.length} on weakness`,
+                      s.resisted.length && `${s.resisted.length} resisted`,
+                    ]
+                      .filter(Boolean)
+                      .join(', ') || 'Neutral';
+                  return {
+                    label: x.st.name,
+                    a: txt(x),
+                    b: txt(y),
+                    win: x.score > y.score ? 'A' : y.score > x.score ? 'B' : null,
+                  };
+                })}
+              />
+            </Slide>
             {[
               ['A', ra],
               ['B', rb],
             ].map(([k, r]) => (
-              <div key={k} className="setcmp__how-side">
-                <span className="setcmp__badge">{k}</span>
-                <ul className="setcmp__piece-fx">
-                  {r.checks.length === 0 && <li className="muted">Nothing to flag.</li>}
-                  {r.checks.map((c, i) => (
-                    <li key={i} className={c.tone === 'ok' || c.tone === 'tip' ? 'is-on' : 'is-off'}>
-                      <span aria-hidden="true">{c.tone === 'ok' ? '✓' : c.tone === 'tip' ? '•' : '!'}</span> {c.text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <Slide key={`checks-${k}`} title={`Cortado’s checks · ${k}`}>
+                <div className="setcmp__how-side">
+                  <span className="setcmp__badge">{k}</span>
+                  <ul className="setcmp__piece-fx">
+                    {r.checks.length === 0 && <li className="muted">Nothing to flag.</li>}
+                    {r.checks.map((c, i) => (
+                      <li key={i} className={c.tone === 'ok' || c.tone === 'tip' ? 'is-on' : 'is-off'}>
+                        <span aria-hidden="true">{c.tone === 'ok' ? '✓' : c.tone === 'tip' ? '•' : '!'}</span> {c.text}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Slide>
             ))}
-          </PairTabs>
+          </Results>
         </>
       )}
     </>
@@ -379,69 +405,74 @@ function CompareEspers({ list }) {
       {A && B && (
         <>
           <Verdict {...verdict} />
-          <Table
-            rows={[
-              { label: 'Arc type', a: A.c.arcType ?? '—', b: B.c.arcType ?? '—' },
-              { label: 'Faction', a: A.c.faction ?? '—', b: B.c.faction ?? '—' },
-              { label: 'Banner', a: bannerShort(A.av), b: bannerShort(B.av) },
-              {
-                label: 'Team usage',
-                a: `${Math.round((A.teams.length / most) * 100)}%`,
-                b: `${Math.round((B.teams.length / most) * 100)}%`,
-                win: A.teams.length > B.teams.length ? 'A' : B.teams.length > A.teams.length ? 'B' : null,
-              },
-              { label: 'Gear', a: gear(A), b: gear(B) },
-              {
-                label: 'Best team',
-                a: A.teams[0] ? names(A.teams[0].members.filter((x) => x !== A.c.id)) : '—',
-                b: B.teams[0] ? names(B.teams[0].members.filter((x) => x !== B.c.id)) : '—',
-              },
-            ]}
-          />
-          {A.side && B.side && (
-            <>
-              <h5 className="setcmp__chart-title">Lv 80, best build, in combat</h5>
+          <Results label="Esper results">
+            <Slide key="profile" title="Profile">
               <Table
-                rows={numRows(
-                  ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%'].map((k) => ({
-                    k,
-                    label: k === 'DMG%' ? 'DMG bonus' : k,
-                    a: A.side.inCombat[k],
-                    b: B.side.inCombat[k],
-                  })),
-                )}
+                rows={[
+                  { label: 'Arc type', a: A.c.arcType ?? '—', b: B.c.arcType ?? '—' },
+                  { label: 'Faction', a: A.c.faction ?? '—', b: B.c.faction ?? '—' },
+                  { label: 'Banner', a: bannerShort(A.av), b: bannerShort(B.av) },
+                  {
+                    label: 'Team usage',
+                    a: `${Math.round((A.teams.length / most) * 100)}%`,
+                    b: `${Math.round((B.teams.length / most) * 100)}%`,
+                    win: A.teams.length > B.teams.length ? 'A' : B.teams.length > A.teams.length ? 'B' : null,
+                  },
+                  { label: 'Gear', a: gear(A), b: gear(B) },
+                  {
+                    label: 'Best team',
+                    a: A.teams[0] ? names(A.teams[0].members.filter((x) => x !== A.c.id)) : '—',
+                    b: B.teams[0] ? names(B.teams[0].members.filter((x) => x !== B.c.id)) : '—',
+                  },
+                ]}
               />
-            </>
-          )}
-          <h5 className="setcmp__chart-title">Crucible stages</h5>
-          <Table
-            rows={CRUCIBLE.stages.map((st) => {
-              const sa = stageText(st, A.c.element);
-              const sb = stageText(st, B.c.element);
-              const t = (v) => (v > 0 ? 'Hits its weakness' : v < 0 ? 'Resisted' : 'Neutral');
-              return { label: st.name, a: t(sa), b: t(sb), win: sa > sb ? 'A' : sb > sa ? 'B' : null };
-            })}
-          />
-          <h5 className="setcmp__chart-title">Together</h5>
-          <ul className="setcmp__piece-fx cmp__together">
-            <li className={together.length ? 'is-on' : 'is-off'}>
-              <span aria-hidden="true">{together.length ? '✓' : '✕'}</span>{' '}
-              {together.length
-                ? `In ${together.length} community team${together.length > 1 ? 's' : ''} together`
-                : 'Not in a community team together'}
-            </li>
-            <li className={areNeighbours(A.c.element, B.c.element) ? 'is-on' : 'is-off'}>
-              <span aria-hidden="true">{areNeighbours(A.c.element, B.c.element) ? '✓' : '✕'}</span>{' '}
-              {areNeighbours(A.c.element, B.c.element)
-                ? 'Their elements sit side by side on the Esper Cycle, so they react'
-                : 'Their elements don’t react with each other'}
-            </li>
-            {A.c.faction && A.c.faction === B.c.faction && (
-              <li className="is-on">
-                <span aria-hidden="true">✓</span> Same faction: {A.c.faction}
-              </li>
+            </Slide>
+            {A.side && B.side && (
+              <Slide key="stats" title="Lv 80, best build, in combat">
+                <Table
+                  rows={numRows(
+                    ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%'].map((k) => ({
+                      k,
+                      label: k === 'DMG%' ? 'DMG bonus' : k,
+                      a: A.side.inCombat[k],
+                      b: B.side.inCombat[k],
+                    })),
+                  )}
+                />
+              </Slide>
             )}
-          </ul>
+            <Slide key="stages" title="Crucible stages">
+              <Table
+                rows={CRUCIBLE.stages.map((st) => {
+                  const sa = stageText(st, A.c.element);
+                  const sb = stageText(st, B.c.element);
+                  const t = (v) => (v > 0 ? 'Hits its weakness' : v < 0 ? 'Resisted' : 'Neutral');
+                  return { label: st.name, a: t(sa), b: t(sb), win: sa > sb ? 'A' : sb > sa ? 'B' : null };
+                })}
+              />
+            </Slide>
+            <Slide key="together" title="Together">
+              <ul className="setcmp__piece-fx cmp__together">
+                <li className={together.length ? 'is-on' : 'is-off'}>
+                  <span aria-hidden="true">{together.length ? '✓' : '✕'}</span>{' '}
+                  {together.length
+                    ? `In ${together.length} community team${together.length > 1 ? 's' : ''} together`
+                    : 'Not in a community team together'}
+                </li>
+                <li className={areNeighbours(A.c.element, B.c.element) ? 'is-on' : 'is-off'}>
+                  <span aria-hidden="true">{areNeighbours(A.c.element, B.c.element) ? '✓' : '✕'}</span>{' '}
+                  {areNeighbours(A.c.element, B.c.element)
+                    ? 'Their elements sit side by side on the Esper Cycle, so they react'
+                    : 'Their elements don’t react with each other'}
+                </li>
+                {A.c.faction && A.c.faction === B.c.faction && (
+                  <li className="is-on">
+                    <span aria-hidden="true">✓</span> Same faction: {A.c.faction}
+                  </li>
+                )}
+              </ul>
+            </Slide>
+          </Results>
         </>
       )}
     </>
@@ -550,30 +581,31 @@ function CompareBuilds({ list }) {
       {A?.side && B?.side && (
         <>
           <Verdict {...verdict} />
-          <h5 className="setcmp__chart-title">In combat, at full stacks</h5>
-          <Table
-            rows={numRows(
-              ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored', 'RES ignored'].map((k) => ({
-                k,
-                label: k === 'DMG%' ? 'DMG bonus' : k,
-                a: A.side.inCombat[k],
-                b: B.side.inCombat[k],
-              })),
-            )}
-          />
-          <h5 className="setcmp__chart-title">What each build gives {first(c)}</h5>
-          <PairTabs label="Build">
+          <Results label="Build results">
+            <Slide key="combat" title="In combat, at full stacks">
+              <Table
+                rows={numRows(
+                  ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored', 'RES ignored'].map((k) => ({
+                    k,
+                    label: k === 'DMG%' ? 'DMG bonus' : k,
+                    a: A.side.inCombat[k],
+                    b: B.side.inCombat[k],
+                  })),
+                )}
+              />
+            </Slide>
             {[
               ['A', A],
               ['B', B],
             ].map(([k, x]) => (
-              <HowItWorks
-                key={k}
-                k={k}
-                s={{ ...x.side, mix: x.src.picks.mix, helped: x.side.squadList.map((e) => ({ ...e, who: [] })) }}
-              />
+              <Slide key={`gives-${k}`} title={`What build ${k} gives ${first(c)}`}>
+                <HowItWorks
+                  k={k}
+                  s={{ ...x.side, mix: x.src.picks.mix, helped: x.side.squadList.map((e) => ({ ...e, who: [] })) }}
+                />
+              </Slide>
             ))}
-          </PairTabs>
+          </Results>
           <p className="muted small">The guides’ builds use their best S-rank stats. Your build uses your own rolls.</p>
         </>
       )}
