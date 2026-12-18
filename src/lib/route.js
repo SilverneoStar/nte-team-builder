@@ -37,6 +37,8 @@ export function parseHash(hash) {
   if (h === 'collection') return { view: 'tools', tool: 'collection', characterId: null };
   if (h === 'cartridge-checker') return { view: 'tools', tool: 'cartridges', characterId: null };
   if (h === 'pull-calculator') return { view: 'tools', tool: 'pulls', characterId: null };
+  // #compare: Tools' Compare (two teams, Espers or builds).
+  if (h === 'compare') return { view: 'tools', tool: 'compare', characterId: null };
   // #pull-simulator: Tools' Pull simulator (roll for fun).
   if (h === 'pull-simulator') return { view: 'tools', tool: 'sim', characterId: null };
   // #worth-pulling: Tools' Worth pulling (banner and Esper advice).

@@ -11,9 +11,13 @@
 //   4-piece, the Esper's passives and chosen Awakenings, read from their text
 //   at full stacks (lib/buffText.js). Buffs for some hits count at half.
 // - Damage: ATK × crit × (1 + DMG%) × DEF ignored × RES ignored, relative between sides.
-// - Fit: 40 from the guides' ranking of the Arc and set, 60 from Damage
-//   (Damage Espers) or from squad buffs (Buff and Survival Espers).
+// - Fit: 0–100 from what the gear gives, not from guide rankings: 40 from
+//   what it does for this Esper (effectFit: how many of its effects turn on,
+//   weighted by what their role uses), 60 from Damage (Damage Espers) or from
+//   team buffs and Damage (Buff and Survival Espers). Team buffs count by how
+//   many teammates they help, when a team is picked.
 import { ARCS, ARC_BY_ID, RECOMMENDED } from '../data/arcs.js';
+import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ARC_PASSIVES } from '../data/arcPassives.js';
 import { AWAKENINGS } from '../data/awakenings.js';
 import { bestBuild } from '../data/bestBuild.js';
@@ -22,6 +26,83 @@ import { CARTRIDGE_BY_ID, cartridgesFor } from '../data/gear.js';
 import { PASSIVES } from '../data/passives.js';
 import { parseBuffs } from './buffText.js';
 import { computeStats } from './statCalc.js';
+
+const cap = (x) => `${x[0].toUpperCase()}${x.slice(1)}`;
+const DAMAGE_STATS = new Set(['ATK%', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored', 'RES ignored']);
+
+/** Whether a team buff helps this Esper. */
+export function helps(e, c) {
+  if (!c) return false;
+  if (e.el && e.el !== c.element) return false;
+  if (DAMAGE_STATS.has(e.stat)) return c.roles.includes('Damage') || e.stat === 'ATK%';
+  return true;
+}
+
+// How much each stat matters to a role (1 = core).
+const USE = {
+  Damage: { 'ATK%': 1, 'CRIT Rate': 1, 'CRIT DMG': 1, 'DMG%': 1, 'DEF ignored': 1, 'RES ignored': 1, 'HP%': 0.2 },
+  Buff: { 'ATK%': 0.6, 'HP%': 0.4, 'CRIT Rate': 0.3, 'CRIT DMG': 0.3, 'DMG%': 0.3 },
+  Survival: { 'HP%': 1, 'ATK%': 0.4, 'DMG%': 0.2, 'CRIT Rate': 0.2, 'CRIT DMG': 0.2 },
+};
+
+/**
+ * How well a side's gear works for the Esper, 0–1 for the Arc, the set and
+ * overall: each effect that turns on counts by how much the role uses its stat
+ * (team buffs by how many teammates they help); effects that stay off count 0.
+ */
+export function effectFit(side, character, team = []) {
+  const role = character.roles[0] ?? 'Damage';
+  const mates = team.map((id) => CHARACTER_BY_ID[id]).filter(Boolean);
+  const value = (e) => {
+    if (!e.on) return 0;
+    let v = USE[role]?.[e.stat] ?? 0.2;
+    if (e.squad) v = Math.max(v, mates.length ? mates.filter((m) => helps(e, m)).length / mates.length : 0.7);
+    return e.part ? v * 0.75 : v;
+  };
+  const piece = (slot) => {
+    const list = side.effects.filter((e) => e.slot === slot && !e.other && e.stat);
+    if (!list.length) return side.effects.some((e) => e.slot === slot) ? 0.5 : 0;
+    const vals = list.map(value).sort((x, y) => y - x);
+    return Math.min(1, vals[0] * 0.7 + (vals.slice(1).reduce((t, v) => t + v, 0) / Math.max(1, vals.length - 1)) * 0.3);
+  };
+  const arc = piece('arc');
+  const set = piece('set');
+  return { arc, set, all: 0.5 * arc + 0.5 * set };
+}
+
+const NICE = { 'ATK%': 'ATK', 'DMG%': 'DMG', 'HP%': 'HP' };
+const listText = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+
+/**
+ * What a Cartridge set's 4-piece is for, in one plain line: who it suits,
+ * what the wearer gets and what the team gets. E.g. "For Psyche Espers. The
+ * wearer gets DMG." Sets whose effect isn't a stat (shields, healing) use their text.
+ */
+export function cartPurpose(id) {
+  const c = CARTRIDGE_BY_ID[id];
+  if (!c) return null;
+  const list = parseBuffs([c.four]);
+  const el = list.find((e) => e.el)?.el ?? c.two.match(/^(\w+) DMG/)?.[1]?.toLowerCase();
+  const isEl = el && ELEMENT_BY_ID[el];
+  const team = list.filter((e) => e.squad);
+  const own = [...new Set(list.filter((e) => !e.squad).map((e) => (e.res ? 'RES ignore' : (NICE[e.stat] ?? e.stat))))];
+  const tank = /shield|heal/i.test(c.four) || (own.length === 1 && own[0] === 'HP');
+  if (!list.length)
+    return `${isEl ? `For ${ELEMENT_BY_ID[el].name} Espers. ` : tank ? 'For Survival Espers. ' : ''}${c.four.split('. ')[0].replace(/\.$/, '')}.`;
+  const parts = [
+    own.length && `The wearer gets ${listText(own)}`,
+    team.length && `the whole team gets ${listText([...new Set(team.map((e) => NICE[e.stat] ?? e.stat))])}`,
+  ].filter(Boolean);
+  const text = `${parts.join(', and ').replace(/^the/, 'The')}.`;
+  const who = isEl
+    ? `${ELEMENT_BY_ID[el].name} Espers`
+    : team.length && !own.length
+      ? 'Buff Espers'
+      : tank
+        ? 'Survival Espers'
+        : null;
+  return `${who ? `For ${who}. ` : ''}${text}`;
+}
 
 const mixScale = (mix) => 1 + (Math.min(5, Math.max(1, mix || 1)) - 1) / 4;
 
@@ -67,19 +148,32 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
   };
   const combat = { 'ATK%': 0, 'CRIT Rate': 0, 'CRIT DMG': 0, 'DMG%': 0, 'DEF ignored': 0, 'RES ignored': 0, 'HP%': 0 };
   const squad = { 'ATK%': 0, 'CRIT DMG': 0, 'DMG%': 0 };
+  // Every team buff this side gives, for the team view: [{ stat, value, el, from }].
+  const squadList = [];
   const effects = [];
   const nice = { 'ATK%': 'ATK', 'DMG%': 'DMG', 'HP%': 'HP' };
-  const cap = (x) => `${x[0].toUpperCase()}${x.slice(1)}`;
   const apply = (list, label, set) => {
     for (const e of list) {
       const why = e.el && e.el !== el ? `${cap(e.el)} hits only` : null;
       const ok = !why;
       if (ok) combat[e.stat] += e.part ? e.value / 2 : e.value;
       if (e.squad && e.stat in squad) squad[e.stat] += e.value;
+      if (e.squad) squadList.push({ ...e, from: label(e) });
       const text = e.res
         ? `ignores ${e.value}%${e.el ? ` ${cap(e.el)}` : ''} RES`
         : `${nice[e.stat] ?? e.stat} +${e.value}%${e.el ? ` (${cap(e.el)})` : ''}`;
-      effects.push({ set, text: `${label(e)}: ${text}${e.squad ? ' · team' : ''}`, on: ok, why, part: e.part });
+      effects.push({
+        set,
+        slot: set,
+        stat: e.stat,
+        value: e.value,
+        squad: e.squad,
+        el: e.el,
+        text: `${label(e)}: ${text}${e.squad ? ' · team' : ''}`,
+        on: ok,
+        why,
+        part: e.part,
+      });
     }
   };
 
@@ -91,13 +185,16 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
       value: Math.round(b.value * k * 10) / 10,
     }));
     apply(list, () => `${a.name} M${mix}`, 'arc');
-    if (!list.length) effects.push({ set: 'arc', text: `${a.name}: ${a.passive}`, on: true, other: true });
+    if (!list.length) effects.push({ set: 'arc', slot: 'arc', text: `${a.name}: ${a.passive}`, on: true, other: true });
   }
   const c = CARTRIDGE_BY_ID[build.cartridge];
   if (c) {
     // Street Boxer's always-on CRIT Rate is already on the Attributes screen;
     // its text's first +14% stands for the conditional second one.
-    apply(parseBuffs([c.four]), () => `${c.name} 4-pc`, 'set');
+    const four = parseBuffs([c.four]);
+    apply(four, () => `${c.name} 4-pc`, 'set');
+    if (!four.length)
+      effects.push({ set: 'set', slot: 'set', text: `${c.name} 4-pc: ${c.four}`, on: true, other: true });
   }
   apply(kitList, (e) => `${character.name}’s ${e.from}`, 'kit');
 
@@ -135,10 +232,15 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
       'RES ignored': combat['RES ignored'],
     },
     squad,
+    squadList,
     effects,
     output,
   };
 }
+
+/** One side on its own (for comparing two whole builds): picks { arc, mix, cartridge }, own = a saved build or null. */
+export const gearSide = (character, picks, awakened = [], own = null) =>
+  sideOf(character, picks, kitList(character, awakened), own);
 
 /** The Esper's own buffs: passives and the chosen Awakenings (ids like 'A1'). */
 export function kitList(character, awakened = []) {
@@ -153,27 +255,31 @@ export function kitList(character, awakened = []) {
   return out;
 }
 
-const recPoints = (ra, rs) =>
-  (ra === 0 ? 22 : ra === 1 ? 18 : ra > 1 ? 14 : 6) + (rs === 0 ? 18 : rs === 1 ? 14 : rs > 1 ? 11 : 4);
-
-/** Both sides, scored against each other. Null when either can't be built. */
-export function compareGear(character, A0, B0, awakened = [], own = null) {
+/**
+ * Both sides, scored against each other. Null when either can't be built.
+ * team: the teammates' ids, so team buffs count by who they help.
+ */
+export function compareGear(character, A0, B0, awakened = [], own = null, team = []) {
   const kit = kitList(character, awakened);
   const A = sideOf(character, A0, kit, own);
   const B = sideOf(character, B0, kit, own);
   if (!A || !B) return null;
   const damage = character.roles.includes('Damage');
+  const mates = team.map((id) => CHARACTER_BY_ID[id]).filter(Boolean);
   const best = Math.max(A.output, B.output);
-  const sq = (s) => s.squad['ATK%'] + s.squad['CRIT DMG'] + s.squad['DMG%'];
+  const share = (e) => (mates.length ? mates.filter((m) => helps(e, m)).length / mates.length : 1);
+  const sq = (s) => s.squadList.reduce((t, e) => t + e.value * share(e), 0);
   const sqBest = Math.max(sq(A), sq(B));
   for (const s of [A, B]) {
-    const rec = recPoints(s.rankArc, s.rankSet);
+    s.effectFit = effectFit(s, character, team);
+    s.helped = s.squadList.map((e) => ({ ...e, who: mates.filter((m) => helps(e, m)).map((m) => m.id) }));
+    const does = 40 * s.effectFit.all;
     const out = damage
       ? 60 * (s.output / best) ** 4
       : sqBest > 0
         ? 40 * (sq(s) / sqBest) + 20 * (s.output / best) ** 4
         : 60 * (s.output / best) ** 4;
-    s.fit = Math.round(rec + out);
+    s.fit = Math.round(does + out);
   }
   return { A, B, gain: (B.output / A.output - 1) * 100, damage };
 }

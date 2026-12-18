@@ -4,8 +4,11 @@ import { ARCS, ARC_BY_ID } from '../data/arcs.js';
 import { AWAKENINGS } from '../data/awakenings.js';
 import { CARTRIDGES, CARTRIDGE_BY_ID, cartridgesFor } from '../data/gear.js';
 import { useShowBeta } from '../lib/betaInfo.js';
-import { compareGear, rankedArcs } from '../lib/gearCompare.js';
+import { cartPurpose, compareGear, rankedArcs } from '../lib/gearCompare.js';
 import { loadMyBuilds } from '../lib/myBuilds.js';
+import { ARC_PASSIVES } from '../data/arcPassives.js';
+import { CHARACTER_BY_ID } from '../data/characters.js';
+import { PRESETS } from '../data/presets.js';
 
 // Tools page: two Arc + Cartridge set picks on one Esper, side by side.
 // How it scores is in lib/gearCompare.js.
@@ -82,7 +85,121 @@ function Picker({ label, value, onChange, character, showBeta }) {
   );
 }
 
-const rankText = (r) => (r === 0 ? '#1 pick' : r > 0 ? `#${r + 1} pick` : 'Not in the guides');
+const first = (c) => c.name.split(' ')[0];
+const NICE = { 'ATK%': 'ATK', 'DMG%': 'DMG', 'HP%': 'HP' };
+// A team buff in a few words, e.g. "ATK +15%".
+const buffText = (e) => `${e.res ? 'RES ignored' : (NICE[e.stat] ?? e.stat)} +${e.value}%`;
+
+// A and B side by side; on phones, one at a time with A / B tabs. Also used by the Compare tool.
+export function PairTabs({ label, children }) {
+  const [side, setSide] = useState('A');
+  return (
+    <>
+      <div className="setcmp__pairtabs" role="tablist" aria-label={label}>
+        {['A', 'B'].map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={side === k} onClick={() => setSide(k)}>
+            <span className="setcmp__badge">{k}</span> {label}
+          </button>
+        ))}
+      </div>
+      <div className={`setcmp__how is-show-${side}`}>{children}</div>
+    </>
+  );
+}
+
+// One piece of a side (Arc or Cartridge set): what it's for, and what turns on for the Esper.
+function Piece({ title, extra, purpose, lines, effects }) {
+  return (
+    <div className="setcmp__piece">
+      <b className="setcmp__piece-name">{title}</b>
+      {extra && <span className="muted small">{extra}</span>}
+      {purpose && <p className="setcmp__purpose">{purpose}</p>}
+      {lines.length > 0 && (
+        <details className="setcmp__gametext">
+          <summary>Game text</summary>
+          {lines.map((l, i) => (
+            <p key={i} className="setcmp__piece-text">
+              {l}
+            </p>
+          ))}
+        </details>
+      )}
+      {effects.length > 0 && (
+        <ul className="setcmp__piece-fx">
+          {effects.map((e, i) => (
+            <li key={i} className={e.on ? 'is-on' : 'is-off'}>
+              <span aria-hidden="true">{e.on ? '✓' : '✕'}</span> {e.text.replace(/^[^:]+:\s*/, '')}
+              {e.part && <em> · only some hits</em>}
+              {!e.on && e.why && <em> · {e.why}</em>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// What one side gives: the Arc, the Cartridge set, then the team. Also used by the Compare tool.
+export function HowItWorks({ k, s, mates = [] }) {
+  const a = ARC_BY_ID[s.arc];
+  const c = CARTRIDGE_BY_ID[s.cartridge];
+  const fx = (slot) => s.effects.filter((e) => e.slot === slot && !e.other);
+  // The same buff from one source in steps shows as one line.
+  const helped = [];
+  for (const e of s.helped ?? []) {
+    const same = helped.find((h) => h.from === e.from && h.stat === e.stat && h.el === e.el);
+    if (same) same.value += e.value;
+    else helped.push({ ...e });
+  }
+  return (
+    <div className="setcmp__how-side">
+      <span className="setcmp__badge">{k}</span>
+      {a && (
+        <Piece
+          title={a.name}
+          extra={`${a.rarity} ${a.type} Arc · M${s.mix ?? 1}`}
+          purpose={
+            a.signature && CHARACTER_BY_ID[a.signature] ? `${first(CHARACTER_BY_ID[a.signature])}’s signature.` : null
+          }
+          lines={ARC_PASSIVES[a.id]?.text ?? [a.passive]}
+          effects={fx('arc')}
+        />
+      )}
+      {c && (
+        <Piece
+          title={c.name}
+          extra={`Cartridge set · 2-piece: ${c.two}`}
+          purpose={cartPurpose(c.id)}
+          lines={[c.four]}
+          effects={fx('set')}
+        />
+      )}
+      <div className="setcmp__team">
+        <b>For the team</b>
+        {!helped.length ? (
+          <p className="muted small">No team buffs from this side.</p>
+        ) : (
+          <ul>
+            {helped.map((e, i) => (
+              <li key={i}>
+                <span>
+                  {buffText(e)} <em>· {e.from.replace(/ (M\d|4-pc)$/, '')}</em>
+                </span>
+                <span className="setcmp__who">
+                  {mates.length
+                    ? e.who.length
+                      ? `helps ${e.who.map((id) => first(CHARACTER_BY_ID[id])).join(', ')}`
+                      : 'no one in this team uses it'
+                    : 'helps the team'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
 
 // Compare two gear setups side by side.
 export default function GearCompare({ character: c }) {
@@ -102,11 +219,21 @@ export default function GearCompare({ character: c }) {
   });
   const list = AWAKENINGS[c.id] ?? [];
   const [awakened, setAwakened] = useState(() => (mine?.awakeningOrder ?? []).slice(0, awakenLevel(c.id)));
+  // The teammates team buffs are counted for: one of the community teams with this Esper, or none.
+  const teams = useMemo(
+    () =>
+      PRESETS.filter((p) => p.members.includes(c.id))
+        .map((p) => p.members.filter((id) => id !== c.id && CHARACTER_BY_ID[id]))
+        .filter((t) => t.length),
+    [c.id],
+  );
+  const [teamIx, setTeamIx] = useState(0);
+  const mates = useMemo(() => teams[teamIx] ?? [], [teams, teamIx]);
   const canUseMine = !!(mine?.pieces?.length || mine?.cartStats?.main?.stat);
   const [useMine, setUseMine] = useState(canUseMine);
   const res = useMemo(
-    () => compareGear(c, A, B, awakened, useMine && canUseMine ? mine : null),
-    [c, A, B, awakened, useMine, canUseMine, mine],
+    () => compareGear(c, A, B, awakened, useMine && canUseMine ? mine : null, mates),
+    [c, A, B, awakened, useMine, canUseMine, mine, mates],
   );
 
   let verdict = null;
@@ -120,20 +247,22 @@ export default function GearCompare({ character: c }) {
         : { win: d > 0 ? 'B' : 'A', text: `${d > 0 ? 'B' : 'A'} fits ${c.name} better`, sub: out };
   }
   const rows = res
-    ? ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored', 'RES ignored'].map((k) => {
-        const va = res.A.inCombat[k] ?? 0;
-        const vb = res.B.inCombat[k] ?? 0;
-        return { k, va, vb, max: Math.max(va, vb, k === 'CRIT Rate' ? 100 : 30) };
-      })
+    ? ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored', 'RES ignored']
+        .map((k) => {
+          const va = res.A.inCombat[k] ?? 0;
+          const vb = res.B.inCombat[k] ?? 0;
+          return { k, va, vb, max: Math.max(va, vb, k === 'CRIT Rate' ? 100 : 30) };
+        })
+        .filter((r) => r.va || r.vb)
     : [];
 
   return (
     <section className="setcmp setcmp--bare">
       <p className="muted small">
         {useMine && canUseMine
-          ? `Both sides use your ${c.name} build’s Cartridge and module stats (from My build): on a side with your set, your build as it is; on the other, your rolls moved onto that set’s Console layout.`
-          : 'Each side is the best build for its picks: the suggested Console layout for that Cartridge set and the recommended stats at their best S-rank values, so the difference comes from the Arc and set.'}{' '}
-        {c.name}’s passives and the Awakenings below count on both sides.
+          ? 'Your build’s Cartridge and module stats on both sides'
+          : 'The best build for each side’s picks (suggested Console layout, best S-rank stats)'}
+        , so the difference comes from the Arc and set.
       </p>
       {canUseMine ? (
         <label className="setcmp__mine">
@@ -161,6 +290,19 @@ export default function GearCompare({ character: c }) {
             </label>
           ))}
         </fieldset>
+      )}
+      {teams.length > 0 && (
+        <label className="setcmp__field setcmp__teampick">
+          <span>Team</span>
+          <select value={teamIx} onChange={(e) => setTeamIx(Number(e.target.value))}>
+            {teams.map((t, i) => (
+              <option key={i} value={i}>
+                With {t.map((id) => first(CHARACTER_BY_ID[id])).join(', ')}
+              </option>
+            ))}
+            <option value={-1}>No team (team buffs count in full)</option>
+          </select>
+        </label>
       )}
       <div className="setcmp__picks">
         <Picker label="A" value={A} character={c} showBeta={showBeta} onChange={(v) => setPair({ A: v, B })} />
@@ -197,25 +339,13 @@ export default function GearCompare({ character: c }) {
                     <dd>{k === 'A' ? '100' : (100 + res.gain).toFixed(1)}</dd>
                   </div>
                   <div>
-                    <dt>Arc</dt>
-                    <dd>{rankText(s.rankArc)}</dd>
+                    <dt title={`How much of what the gear does turns on for ${c.name}`}>Gear fit</dt>
+                    <dd>{Math.round(s.effectFit.all * 100)}%</dd>
                   </div>
-                  <div>
-                    <dt>Cartridge set</dt>
-                    <dd>{rankText(s.rankSet)}</dd>
-                  </div>
-                  {s.squad['ATK%'] + s.squad['CRIT DMG'] + s.squad['DMG%'] > 0 && (
+                  {s.helped.length > 0 && (
                     <div>
-                      <dt>Team buff</dt>
-                      <dd>
-                        {[
-                          s.squad['ATK%'] && `ATK +${s.squad['ATK%']}%`,
-                          s.squad['CRIT DMG'] && `CRIT DMG +${s.squad['CRIT DMG']}%`,
-                          s.squad['DMG%'] && `DMG +${s.squad['DMG%']}%`,
-                        ]
-                          .filter(Boolean)
-                          .join(', ')}
-                      </dd>
+                      <dt>Team buffs</dt>
+                      <dd>{[...new Set(s.helped.map((e) => e.from))].length}</dd>
                     </div>
                   )}
                 </dl>
@@ -245,34 +375,30 @@ export default function GearCompare({ character: c }) {
               </div>
             ))}
           </div>
-          <details className="setcmp__effects">
-            <summary>What each side turns on</summary>
-            {[
-              ['A', res.A.effects.filter((e) => e.set !== 'kit')],
-              ['B', res.B.effects.filter((e) => e.set !== 'kit')],
-              [`${c.name} (both sides)`, res.A.effects.filter((e) => e.set === 'kit')],
-            ].map(([k, l]) => (
-              <ul key={k}>
-                <li className="setcmp__effects-head">
-                  {k.length === 1 ? <span className="setcmp__badge">{k}</span> : <b>{k}</b>}
-                </li>
-                {k.length > 1 && !l.length && (
-                  <li className="is-off">Nothing in their passives or chosen Awakenings this comparison counts.</li>
-                )}
-                {l.map((e, i) => (
-                  <li key={i} className={e.on ? 'is-on' : 'is-off'}>
-                    <span aria-hidden="true">{e.on ? '✓' : '✕'}</span> {e.text}
-                    {e.part && <em> · counted at half, only some hits</em>}
-                    {!e.on && e.why && <em> · {e.why}</em>}
-                  </li>
-                ))}
+          <h5 className="setcmp__chart-title">What each side gives</h5>
+          <PairTabs label="Side">
+            <HowItWorks k="A" s={{ ...res.A, mix: A.mix }} mates={mates} />
+            <HowItWorks k="B" s={{ ...res.B, mix: B.mix }} mates={mates} />
+          </PairTabs>
+          {res.A.effects.some((e) => e.set === 'kit') && (
+            <details className="setcmp__effects">
+              <summary>{c.name}’s own buffs (both sides)</summary>
+              <ul>
+                {res.A.effects
+                  .filter((e) => e.set === 'kit')
+                  .map((e, i) => (
+                    <li key={i} className={e.on ? 'is-on' : 'is-off'}>
+                      <span aria-hidden="true">{e.on ? '✓' : '✕'}</span> {e.text}
+                      {e.part && <em> · only some hits</em>}
+                      {!e.on && e.why && <em> · {e.why}</em>}
+                    </li>
+                  ))}
               </ul>
-            ))}
-          </details>
+            </details>
+          )}
           <p className="muted small">
-            Fit: 40 from where the Arc and set sit in the guides, 60 from{' '}
-            {res.damage ? 'Damage in combat' : 'team buffs (40) and Damage (20)'}. Buffs are at full stacks; Arc
-            passives grow by a quarter per extra copy (M5 doubles them), so real fights land a bit lower for both.
+            Fit: 40 from what the gear does for {c.name}, 60 from{' '}
+            {res.damage ? 'Damage in combat' : 'team buffs (40) and Damage (20)'}. Buffs at full stacks.
           </p>
         </>
       )}

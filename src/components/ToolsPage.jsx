@@ -4,6 +4,7 @@ import { CHARACTER_CONSOLE } from '../data/console.js';
 import { useShowBeta } from '../lib/betaInfo.js';
 import { navigate } from '../lib/route.js';
 import GearCompare from './GearCompare.jsx';
+import CompareTool from './CompareTool.jsx';
 import MatchaPeek from './MatchaPeek.jsx';
 import Portrait from './Portrait.jsx';
 import ToolSwitch from './ToolSwitch.jsx';
@@ -42,10 +43,13 @@ export default function ToolsPage({ characterId, tool }) {
                     ? 'pull-simulator'
                     : tool === 'worth'
                       ? 'worth-pulling'
-                      : 'tools'
+                      : tool === 'compare'
+                        ? 'compare'
+                        : 'tools'
           }
         />
       </header>
+      {tool === 'compare' && <CompareTool />}
       {tool === 'collection' && <EsperCollection />}
       {tool === 'worth' && <EsperCollection key="worth" mode="pulls" />}
       {tool === 'cartridges' && <CartridgeChecker />}
