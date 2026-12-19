@@ -1,4 +1,4 @@
-// Full passive text for every S-rank Arc, keyed by Arc id.
+// Full passive text for every Arc, keyed by Arc id.
 // `text` is the effect with a single copy (M1); `max` lists the values that
 // change when the Arc is fully mixed (M5). Everything else stays the same.
 // Sources (Oct 2026): GameWith Arc pages (Default and max mixing), Icy Veins
@@ -245,5 +245,140 @@ export const ARC_PASSIVES = {
       'The wearer’s Chaos Esper Ability DMG against the marked enemy +20%. When the marked enemy takes Break DMG, the Black Tome deals Chaos Esper Ability DMG equal to 200% of the wearer’s ATK.',
     ],
     max: 'Break Intensity +88; DMG vs marked enemy +36%; Black Tome hit 320% ATK.',
+  },
+  // A and B-rank Arcs (added Dec 2026): effects and the M1 → M5 values from the
+  // Arc lists on allthings.how and Game8 (they agree), and Failing You, Heavy in
+  // My Heart from GameTrek. Passive names are left out where no source gives them.
+  'a-time-will-come': {
+    text: [
+      "When the team has at least 3 different Esper types, the wearer’s ATK +10%, DEF +10% and HP +10%.",
+    ],
+    max: "ATK, DEF and HP +18% each.",
+  },
+  'call-of-the-twisted-city': {
+    text: [
+      "After the wearer casts a Redirect Skill, Healing Bonus +12% for 10s. Doesn’t stack.",
+    ],
+    max: "Healing Bonus +20%.",
+  },
+  'clear-skies': {
+    text: [
+      "Anima DMG dealt by the wearer’s Redirect Skill and Ultimate +20%.",
+    ],
+    max: "Anima DMG +35%.",
+  },
+  'cosmos-daze-wild-reverie': {
+    text: [
+      "After the wearer casts a Support Skill, DMG +18% for 10s (once every 20s).",
+    ],
+    max: "DMG +30%.",
+  },
+  'drawn-blade': {
+    text: [
+      "Each Parry Attack deals extra Incantation DMG equal to 2% of the wearer’s ATK.",
+    ],
+    max: "Extra Incantation DMG equal to 3.2% of ATK.",
+  },
+  'failing-you-heavy-in-my-heart': {
+    name: "Spider Knowledge Collector",
+    text: [
+      "When the wearer deals damage with a Basic Attack, they gain 1 stack of Spider Knowledge (up to 8, once every 0.5s).",
+      "When the wearer casts their Ultimate, all stacks are consumed: the whole team’s ATK +1% per stack for 10s, up to 8 stacks.",
+      "With all 8 stacks consumed, the whole team’s ATK +2% more.",
+    ],
+    max: "ATK +1.6% per stack, and +3.2% more at 8 stacks.",
+  },
+  'mind-royale': {
+    text: [
+      "Casting a Redirect Skill restores 10 Ultimate Energy (once every 20s).",
+    ],
+    max: "Restores 18 Ultimate Energy.",
+  },
+  'oraora': {
+    text: [
+      "Each Basic Attack hit gives Basic Attack DMG +2%, up to 10 stacks (each timed on its own).",
+    ],
+    max: "Basic Attack DMG +3.6% per stack.",
+  },
+  'shiny-days': {
+    text: [
+      "Break Intensity +48.",
+      "DMG +10% against Broken enemies.",
+    ],
+    max: "Break Intensity +84, DMG +18% against Broken enemies.",
+  },
+  'the-fools-spring': {
+    text: [
+      "ATK +18% while the wearer has a Shield.",
+    ],
+    max: "ATK +30%.",
+  },
+  'the-forgotten': {
+    text: [
+      "ATK +20% while the wearer is above 50% HP.",
+      "DEF +20% while the wearer is at or below 50% HP.",
+    ],
+    max: "ATK +36% / DEF +36%.",
+  },
+  'the-good-the-bad-the-bitter': {
+    text: [
+      "When the wearer takes damage, DEF +26% for 10s (once every 20s).",
+    ],
+    max: "DEF +46%.",
+  },
+  'the-great-thief': {
+    text: [
+      "When the team has 3 or more Espers of one type, allies of that type get Break Intensity +70.",
+    ],
+    max: "Break Intensity +126.",
+  },
+  'time-bandit': {
+    text: [
+      "After the wearer casts a Redirect Skill, Break Intensity +90 for 10s. Also summons Picky to open nearby locks.",
+    ],
+    max: "Break Intensity +162.",
+  },
+  'umbrella': {
+    text: [
+      "HP +10%.",
+      "While the wearer is above 50% HP, Shields they give are 10% stronger.",
+    ],
+    max: "HP +18%, Shields 18% stronger.",
+  },
+  'watch-your-heads': {
+    text: [
+      "ATK +10% and Lakshana DMG +10% against enemies with Remora or Stain.",
+    ],
+    max: "ATK +18%, Lakshana DMG +18%.",
+  },
+  'be-happy': {
+    text: [
+      "Defeating an enemy restores 12% of the wearer’s HP (once every 20s).",
+    ],
+    max: "Restores 20% HP.",
+  },
+  'dangerous-game': {
+    text: [
+      "When the wearer reduces an enemy’s Break, Break Intensity +60 for 10s (once every 20s).",
+    ],
+    max: "Break Intensity +84.",
+  },
+  'first-step-to-success': {
+    text: [
+      "After the wearer casts a Redirect Skill, ATK +12% for 10s (once every 20s).",
+    ],
+    max: "ATK +16%.",
+  },
+  'real-music': {
+    text: [
+      "Redirect Skill DMG +12%.",
+    ],
+    max: "Redirect Skill DMG +16%.",
+  },
+  'us': {
+    text: [
+      "Basic Attack DMG +12%.",
+    ],
+    max: "Basic Attack DMG +16%.",
   },
 };

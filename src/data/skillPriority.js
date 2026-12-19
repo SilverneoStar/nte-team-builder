@@ -24,6 +24,10 @@ export const SKILL_PRIORITY = {
   aurelia: p('B > U > S = P', 'Her Basic Attacks are her main damage.'),
   baicang: p('S > U > B > P', 'His Skill is his second main source of damage.'),
   blackbird: p('U = B > S > P', 'As an attacker; as a support, level her Skill first.', ['As support', 'S > U > B > P']),
+  // Chiz and Akane: ntebuild.com build guides (read Dec 2026); for Akane, allthings.how agrees
+  // (Rhythm Wave first, then Stringblade). Other guides differ, so treat these as a starting point.
+  chiz: p('S > U > B > P', 'Her Skill (Pink Paws Priority Principle) carries her Grain damage, then her Ultimate.'),
+  akane: p('S > B > U > P', 'Rhythm Wave sets up Overtone for her Stringblade Basic Attacks, then her Ultimate.'),
   chaos: p('B > U > S > P', 'His Final Verdict Basic Attack does a big chunk of his damage.'),
   daffodill: p('S > U > B > P', 'Her Skill does most of her Break.'),
   // Nitsa: 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026).

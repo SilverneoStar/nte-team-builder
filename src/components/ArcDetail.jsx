@@ -94,7 +94,7 @@ export default function ArcDetail({ arc: a, onClose }) {
       {full && (
         <section className="arc-passive" aria-label="Passive">
           <span className="arc-passive__label">
-            Passive · {full.name}
+            Passive{full.name ? ` · ${full.name}` : ''}
             {full.unconfirmed && (
               <span className="est-tag" title="From a translated pre-release source; likely real but not confirmed yet">
                 Unconfirmed
