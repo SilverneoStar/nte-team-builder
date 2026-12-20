@@ -10,6 +10,7 @@ export const TEAM_LAYOUTS = [
   { id: 'row', label: '1 × 4', hint: 'Wide' },
   { id: 'grid', label: '2 × 2', hint: 'Tall · Instagram 4:5' },
   { id: 'side', label: '2 × 2', hint: 'Side by side' },
+  { id: 'simple', label: 'Simplified', hint: 'Wide · card binder' },
 ];
 
 /**

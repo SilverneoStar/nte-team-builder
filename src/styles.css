@@ -5350,6 +5350,15 @@ th[aria-sort='descending'] .th-btn {
 .layout-pick {
   flex-wrap: wrap;
 }
+/* Simplified: four foil cards, outlined like trading cards. */
+.layout-pick__icon--simple {
+  grid-template-columns: repeat(4, 6px);
+}
+.layout-pick__icon--simple i {
+  height: 9px;
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
 
 /* Card shape choice (Wide or Instagram 4:5) in the export dialog */
 .format-pick {

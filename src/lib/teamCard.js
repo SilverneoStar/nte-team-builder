@@ -80,7 +80,7 @@ const STAT_SHORT = {
 };
 
 /** Cortado's face screen (mascot drawn at x, y, size) with a synergy rank letter. */
-function rankFace(ctx, rank, x, y, size) {
+export function rankFace(ctx, rank, x, y, size) {
   const k = size / 64;
   ctx.save();
   ctx.translate(x, y);
@@ -835,6 +835,8 @@ function gearTiles(ctx, x, y, w, o) {
  * layout: 'row' (1x4, default) or 'grid' (2x2).
  */
 export async function renderTeamCard(team, { base = '/', layout = 'row', scale = 2 } = {}) {
+  // The simplified card (trading cards in a binder) has its own file, loaded only when picked.
+  if (layout === 'simple') return (await import('./teamCardSimple.js')).renderSimpleCard(team, { base, scale });
   await loadLinkArt(base);
   const side = layout === 'side';
   const grid = layout === 'grid' || side;
