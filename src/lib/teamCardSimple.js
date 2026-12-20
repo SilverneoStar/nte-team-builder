@@ -182,7 +182,31 @@ function tradingCard(ctx, x, y, w, h, c, { art, elIcon, roleIcon, lo, ace }) {
     sticker(ctx, 'ACE', x + 22, y + 66, -10, { fill: PINK, fg: '#fff', font: `900 13px ${HEAD}`, h: 22, padX: 10 });
 }
 
-/** A card back: the member's Arc, Cartridge set and main stat. */
+/** Wraps text into at most `lines` lines of `w`, the last one cut with "…" if needed. */
+function wrapLines(ctx, text, w, lines) {
+  const out = [];
+  let cur = '';
+  for (const word of text.split(' ')) {
+    const t = cur ? `${cur} ${word}` : word;
+    if (ctx.measureText(t).width <= w || !cur) cur = t;
+    else {
+      out.push(cur);
+      cur = word;
+    }
+  }
+  if (cur) out.push(cur);
+  if (out.length > lines) out.splice(lines - 1, out.length, out.slice(lines - 1).join(' '));
+  return out.map((l) => {
+    let t = l;
+    while (t.length > 1 && ctx.measureText(t).width > w) t = `${t.slice(0, -2)}…`;
+    return t;
+  });
+}
+
+// Rarity colours for the Arc tile's edge.
+const RARITY_EDGE = { S: '#f3c14e', A: '#c08cff', B: '#5fb4ff' };
+
+/** A card back: the Arc as a framed foil tile, the Cartridge set as a round badge, then the main stat. */
 function cardBack(ctx, x, y, w, h, c, n, { lo, arcArt, cartIcon }) {
   ctx.fillStyle = '#1e1018';
   roundRect(ctx, x, y, w, h, 12);
@@ -207,33 +231,76 @@ function cardBack(ctx, x, y, w, h, c, n, { lo, arcArt, cartIcon }) {
   ctx.setLineDash([]);
   const arc = lo.arc && ARC_BY_ID[lo.arc];
   const cart = lo.cartridge && CARTRIDGE_BY_ID[lo.cartridge];
-  const rows = [
-    { label: 'ARC', icon: arcArt, value: arc?.name ?? 'None', sig: arc?.signature === c.id },
-    { label: 'CARTRIDGE', icon: cartIcon, value: cart?.name ?? 'None' },
-    { label: 'MAIN', value: lo.cartStats?.main?.stat ?? 'Not set' },
-  ];
-  rows.forEach((r, i) => {
-    const ry = y + 60 + i * 26;
-    ctx.fillStyle = SOFT;
-    ctx.font = `700 9.5px ${MONO}`;
-    spaced(ctx, r.label, x + 13, ry, 0.8);
-    let tx = x + 84;
-    if (r.icon) {
-      ctx.save();
-      roundRect(ctx, tx, ry - 17, 24, 24, 4);
-      ctx.clip();
-      ctx.drawImage(r.icon, tx, ry - 17, 24, 24);
-      ctx.restore();
-      tx += 30;
-    }
-    ctx.fillStyle = '#f0e3ea';
-    const vw = fitText(ctx, r.value, tx, ry, x + w - 13 - tx - (r.sig ? 14 : 0), 11.5, 9, 400, MONO);
-    if (r.sig) {
-      ctx.fillStyle = '#7ee2a8';
-      ctx.font = `700 12px ${MONO}`;
-      ctx.fillText('✓', tx + vw + 5, ry);
-    }
-  });
+  // Arc tile: a small foil-edged card with the Arc's art.
+  const S = 58;
+  const ax = x + 13;
+  const ay = y + 46;
+  ctx.fillStyle = arc ? foil(ctx, ax, ay, S, S) : 'rgba(255,255,255,0.08)';
+  roundRect(ctx, ax, ay, S, S, 8);
+  ctx.fill();
+  ctx.save();
+  roundRect(ctx, ax + 3, ay + 3, S - 6, S - 6, 6);
+  ctx.clip();
+  ctx.fillStyle = '#2a1522';
+  ctx.fillRect(ax + 3, ay + 3, S - 6, S - 6);
+  if (arcArt) ctx.drawImage(arcArt, ax + 3, ay + 3, S - 6, S - 6);
+  ctx.restore();
+  if (arc?.rarity) {
+    ctx.strokeStyle = RARITY_EDGE[arc.rarity] ?? '#ccc';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, ax + 3, ay + 3, S - 6, S - 6, 6);
+    ctx.stroke();
+  }
+  if (arc && arc.signature === c.id) {
+    ctx.fillStyle = '#2fbf71';
+    roundRect(ctx, ax + S / 2 - 15, ay + S - 8, 30, 13, 3);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = `700 8.5px ${MONO}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('SIG', ax + S / 2, ay + S + 1.5);
+    ctx.textAlign = 'left';
+  }
+  const tx = ax + S + 12;
+  const tw = x + w - 13 - tx;
+  ctx.fillStyle = SOFT;
+  ctx.font = `700 9.5px ${MONO}`;
+  spaced(ctx, 'ARC', tx, ay + 11, 0.8);
+  ctx.fillStyle = '#fff';
+  ctx.font = `700 13px ${BODY}`;
+  wrapLines(ctx, arc?.name ?? 'No Arc', tw, 2).forEach((l, i) => ctx.fillText(l, tx, ay + 29 + i * 15));
+  if (arc) {
+    ctx.fillStyle = '#cdb7c3';
+    ctx.font = `500 10px ${MONO}`;
+    ctx.fillText(`${arc.rarity}-Rank${arc.type ? ` · ${arc.type}` : ''}`, tx, ay + 58);
+  }
+  // Cartridge set: a round badge and its name.
+  const cy = ay + 70;
+  const D = 28;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(ax + D / 2 + 1, cy + D / 2, D / 2, 0, Math.PI * 2);
+  ctx.fillStyle = '#2a1522';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,141,187,0.6)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  if (cartIcon) {
+    ctx.clip();
+    ctx.drawImage(cartIcon, ax + 4, cy + 3, D - 6, D - 6);
+  }
+  ctx.restore();
+  ctx.fillStyle = '#fff';
+  fitText(ctx, cart?.name ?? 'No Cartridge set', ax + D + 11, cy + 13, x + w - 13 - (ax + D + 11), 12, 9.5, 700, BODY);
+  ctx.fillStyle = '#cdb7c3';
+  ctx.font = `500 10px ${MONO}`;
+  ctx.fillText('CARTRIDGE SET', ax + D + 11, cy + 27);
+  // Main stat.
+  ctx.fillStyle = SOFT;
+  ctx.font = `700 9.5px ${MONO}`;
+  spaced(ctx, 'MAIN', ax, cy + 50, 0.8);
+  ctx.fillStyle = '#f0e3ea';
+  fitText(ctx, lo.cartStats?.main?.stat ?? 'Not set', ax + 44, cy + 50, x + w - 13 - ax - 44, 11.5, 9, 400, MONO);
 }
 
 /** A rounded pink panel with a spaced heading and a content callback. */
@@ -367,19 +434,19 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
   const cw = (W - 104 - gap * 3) / 4;
   members.forEach((c, i) => {
     const x = 52 + i * (cw + gap);
-    tradingCard(ctx, x, 142, cw, 278, c, {
+    tradingCard(ctx, x, 140, cw, 276, c, {
       art: arts[i],
       elIcon: c && elIcons[c.element],
       roleIcon: c && roleIcons[c.roles?.[0]],
       lo: los[i] ?? {},
       ace: i === 0 && c,
     });
-    cardBack(ctx, x, 438, cw, 130, c, i + 1, { lo: los[i] ?? {}, arcArt: arcArts[i], cartIcon: cartIcons[i] });
+    cardBack(ctx, x, 428, cw, 172, c, i + 1, { lo: los[i] ?? {}, arcArt: arcArts[i], cartIcon: cartIcons[i] });
   });
 
   // Reactions, elements, roles.
   const unit = (W - 104 - 40) / 3.6;
-  panel(ctx, 52, 600, unit * 1.6, 54, 'REACTIONS', (x, y) => {
+  panel(ctx, 52, 612, unit * 1.6, 52, 'REACTIONS', (x, y) => {
     let cx = x;
     const list = [...(analysis.trios ?? []), ...(analysis.reactions ?? [])];
     if (!list.length) {
@@ -391,7 +458,7 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
       if (cx < 52 + unit * 1.6 - 80) cx = chip(ctx, r.name, cx, y);
     });
   });
-  panel(ctx, 52 + unit * 1.6 + 20, 600, unit, 54, 'ELEMENTS', (x, y) => {
+  panel(ctx, 52 + unit * 1.6 + 20, 612, unit, 52, 'ELEMENTS', (x, y) => {
     let cx = x;
     ctx.font = `500 12.5px ${MONO}`;
     [...els].forEach(([e, n]) => {
@@ -405,7 +472,7 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
       cx += ctx.measureText(t).width + 14;
     });
   });
-  panel(ctx, 52 + unit * 2.6 + 40, 600, unit, 54, 'ROLES', (x, y) => {
+  panel(ctx, 52 + unit * 2.6 + 40, 612, unit, 52, 'ROLES', (x, y) => {
     ctx.fillStyle = '#f3e6ec';
     ctx.font = `500 12.5px ${MONO}`;
     const t = Object.entries(analysis.roleCounts ?? {})
