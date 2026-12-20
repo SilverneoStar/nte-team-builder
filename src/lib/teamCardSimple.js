@@ -3,8 +3,9 @@
 // the bottom. Same data as the other layouts, drawn at 1288×725.
 import { loadImage } from './loadImage.js';
 import { loadArcArt } from './arcPlayer.js';
-import { portraitPath } from './portraits.js';
-import { BODY, MONO, ensureFonts, rankFace, roundRect } from './teamCard.js';
+import { faceY, portraitPath } from './portraits.js';
+import { BODY, DISPLAY, MONO, OPAQUE_PORTRAITS, ensureFonts, fadedSides, rankFace, roundRect } from './teamCard.js';
+import { setPortraitShadow } from './arcPattern.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
 import { ARC_BY_ID } from '../data/arcs.js';
@@ -19,7 +20,23 @@ const W = 1288;
 const H = 725;
 const PINK = '#ff5f9e';
 const SOFT = '#ff8dbb';
-const HEAD = '"Inter Display", Inter, "IBM Plex Sans", system-ui, sans-serif';
+// The site loads Inter only in italic, so names use IBM Plex Sans and the title the display face.
+const HEAD = BODY;
+const SILVER = '#d3d6dc';
+const SILVER_D = '#8e939c';
+
+/** A brushed silver sweep for rims and hairlines across a box. */
+function silver(ctx, x, y, w, h) {
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  [
+    [0, '#f2f4f7'],
+    [0.3, '#8e939c'],
+    [0.5, '#e3e6ea'],
+    [0.75, '#6c717a'],
+    [1, '#c9cdd4'],
+  ].forEach(([o, c]) => g.addColorStop(o, c));
+  return g;
+}
 
 /** Text with letter spacing where the browser supports it; returns the width. */
 function spaced(ctx, text, x, y, px) {
@@ -91,7 +108,7 @@ function tradingCard(ctx, x, y, w, h, c, { art, elIcon, roleIcon, lo, ace }) {
   ctx.fillStyle = 'rgba(255,255,255,0.04)';
   roundRect(ctx, x, y, w, h, 14);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.strokeStyle = 'rgba(211,214,220,0.22)';
   ctx.lineWidth = 1;
   ctx.stroke();
   const fx = x + 8;
@@ -99,12 +116,12 @@ function tradingCard(ctx, x, y, w, h, c, { art, elIcon, roleIcon, lo, ace }) {
   const fw = w - 16;
   const fh = h - 16;
   if (!c) {
-    ctx.strokeStyle = 'rgba(255,95,158,0.35)';
+    ctx.strokeStyle = 'rgba(211,214,220,0.35)';
     ctx.setLineDash([6, 5]);
     roundRect(ctx, fx, fy, fw, fh, 12);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#a98b9a';
+    ctx.fillStyle = SILVER_D;
     ctx.font = `600 15px ${BODY}`;
     ctx.textAlign = 'center';
     ctx.fillText('Open slot', fx + fw / 2, fy + fh / 2);
@@ -119,6 +136,11 @@ function tradingCard(ctx, x, y, w, h, c, { art, elIcon, roleIcon, lo, ace }) {
   roundRect(ctx, fx, fy, fw, fh, 12);
   ctx.fill();
   ctx.restore();
+  // A silver rim around the foil.
+  ctx.strokeStyle = silver(ctx, fx, fy, fw, fh);
+  ctx.lineWidth = 1.6;
+  roundRect(ctx, fx + 0.8, fy + 0.8, fw - 1.6, fh - 1.6, 11.5);
+  ctx.stroke();
   const ix = fx + 6;
   const iy = fy + 6;
   const iw = fw - 12;
@@ -126,16 +148,25 @@ function tradingCard(ctx, x, y, w, h, c, { art, elIcon, roleIcon, lo, ace }) {
   ctx.save();
   roundRect(ctx, ix, iy, iw, ih, 8);
   ctx.clip();
-  ctx.fillStyle = '#1d1119';
+  ctx.fillStyle = '#0f0f12';
   ctx.fillRect(ix, iy, iw, ih);
   // Art, covering the window, anchored near the top so faces stay in view.
   const ay = iy + 30;
   const ah = ih - 30 - 46;
   if (art) {
-    const s = Math.max(iw / art.width, ah / art.height);
-    const dw = art.width * s;
-    const dh = art.height * s;
-    ctx.drawImage(art, ix + (iw - dw) / 2, ay + (ah - dh) * 0.25, dw, dh);
+    // Like the site's wide frames: a band of the square portrait, zoomed out a
+    // little with its sides faded (transparent portraits), the face a little
+    // above the middle of the window.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ix, ay, iw, ah);
+    ctx.clip();
+    const opaque = OPAQUE_PORTRAITS.has(c.id);
+    const sz = Math.max(iw * (opaque ? 1 : 0.8), ah);
+    const top = Math.min(Math.max(faceY(c.id) * sz - ah * 0.42, 0), sz - ah);
+    setPortraitShadow(ctx, sz);
+    ctx.drawImage(opaque ? art : fadedSides(art), ix + (iw - sz) / 2, ay - top, sz, sz);
+    ctx.restore();
   }
   // Holo sheen across the art.
   const sheen = ctx.createLinearGradient(ix, ay, ix + iw, ay + ah);
@@ -146,41 +177,47 @@ function tradingCard(ctx, x, y, w, h, c, { art, elIcon, roleIcon, lo, ace }) {
   ctx.fillStyle = sheen;
   ctx.fillRect(ix, ay, iw, ah);
   // Name bar.
-  ctx.fillStyle = 'rgba(20,8,16,0.88)';
+  ctx.fillStyle = 'rgba(10,10,12,0.92)';
   ctx.fillRect(ix, iy, iw, 30);
+  ctx.fillStyle = silver(ctx, ix, iy + 29, iw, 1);
+  ctx.fillRect(ix, iy + 29, iw, 1);
   ctx.fillStyle = '#fff';
-  fitText(ctx, c.name, ix + 9, iy + 20, iw - 64, 15, 11, 800, HEAD);
+  fitText(ctx, c.name, ix + 10, iy + 20, iw - 64, 15, 11, 700, HEAD);
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#ffc2dc';
+  ctx.fillStyle = SILVER;
   ctx.font = `700 11px ${MONO}`;
   const rx = ix + iw - 9 - (elIcon ? 22 : 0);
   ctx.fillText(c.rarity ?? '', rx, iy + 19);
   ctx.textAlign = 'left';
   if (elIcon) ctx.drawImage(elIcon, ix + iw - 9 - 18, iy + 6, 18, 18);
-  // Type line.
+  // Type line: black with a silver hairline, role and element centred, Awakenings under them.
   const by = iy + ih - 46;
   const bg = ctx.createLinearGradient(0, by, 0, iy + ih);
-  bg.addColorStop(0, '#2a1522');
-  bg.addColorStop(1, '#1a0d15');
+  bg.addColorStop(0, '#18181c');
+  bg.addColorStop(1, '#0d0d10');
   ctx.fillStyle = bg;
   ctx.fillRect(ix, by, iw, 46);
-  ctx.fillStyle = PINK;
+  ctx.fillStyle = silver(ctx, ix, by, iw, 2);
   ctx.fillRect(ix, by, iw, 2);
-  let tx = ix + 9;
+  const el = ELEMENT_BY_ID[c.element]?.name ?? '';
+  const type = `${(c.roles?.[0] ?? '').toUpperCase()} · ${el.toUpperCase()}`;
+  ctx.font = `700 11px ${MONO}`;
+  const typeW = ctx.measureText(type).width + type.length * 0.7 + (roleIcon ? 19 : 0);
+  let tx = ix + (iw - typeW) / 2;
   if (roleIcon) {
     ctx.drawImage(roleIcon, tx, by + 9, 14, 14);
     tx += 19;
   }
-  ctx.fillStyle = '#ffd0e3';
-  ctx.font = `700 11px ${MONO}`;
-  const el = ELEMENT_BY_ID[c.element]?.name ?? '';
-  spaced(ctx, `${(c.roles?.[0] ?? '').toUpperCase()} · ${el.toUpperCase()}`, tx, by + 20, 0.7);
-  ctx.fillStyle = '#cdb7c3';
+  ctx.fillStyle = '#eef0f3';
+  spaced(ctx, type, tx, by + 20, 0.7);
+  ctx.fillStyle = SILVER_D;
   ctx.font = `500 10.5px ${BODY}`;
-  ctx.fillText(`A${lo.awakenings?.length ?? 0}${lo.level ? ` · Lv ${lo.level}` : ''}`, ix + 9, by + 37);
+  ctx.textAlign = 'center';
+  ctx.fillText(`A${lo.awakenings?.length ?? 0}${lo.level ? ` · Lv ${lo.level}` : ''}`, ix + iw / 2, by + 37);
+  ctx.textAlign = 'left';
   ctx.restore();
   if (ace)
-    sticker(ctx, 'ACE', x + 22, y + 66, -10, { fill: PINK, fg: '#fff', font: `900 13px ${HEAD}`, h: 22, padX: 10 });
+    sticker(ctx, 'ACE', x + 22, y + 66, -10, { fill: PINK, fg: '#fff', font: `800 15px ${DISPLAY}`, h: 22, padX: 10 });
 }
 
 /** Wraps text into at most `lines` lines of `w`, the last one cut with "…" if needed. */
@@ -206,96 +243,95 @@ function wrapLines(ctx, text, w, lines) {
 
 /** A card back: the Arc in the Arc player style, the Cartridge set as a round badge, then the main stat. */
 function cardBack(ctx, x, y, w, h, c, n, { lo, arcArt, cartIcon }) {
-  ctx.fillStyle = '#1e1018';
+  ctx.fillStyle = '#111114';
   roundRect(ctx, x, y, w, h, 12);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,95,158,0.35)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = silver(ctx, x, y, w, h);
+  ctx.lineWidth = 1.2;
   ctx.stroke();
   if (!c) return;
   ctx.fillStyle = '#fff';
-  fitText(ctx, c.name, x + 13, y + 27, w - 90, 17, 12, 800, HEAD);
-  ctx.fillStyle = '#ff9cc6';
+  fitText(ctx, c.name, x + 14, y + 27, w - 92, 17, 12, 700, HEAD);
+  ctx.fillStyle = SILVER_D;
   ctx.font = `600 10px ${MONO}`;
   ctx.textAlign = 'right';
-  ctx.fillText(`CARD 0${n}`, x + w - 13, y + 26);
+  ctx.fillText(`CARD 0${n}`, x + w - 14, y + 26);
   ctx.textAlign = 'left';
-  ctx.strokeStyle = 'rgba(255,95,158,0.4)';
+  ctx.strokeStyle = 'rgba(211,214,220,0.3)';
   ctx.setLineDash([4, 3]);
   ctx.beginPath();
-  ctx.moveTo(x + 13, y + 37);
-  ctx.lineTo(x + w - 13, y + 37);
+  ctx.moveTo(x + 14, y + 37);
+  ctx.lineTo(x + w - 14, y + 37);
   ctx.stroke();
   ctx.setLineDash([]);
   const arc = lo.arc && ARC_BY_ID[lo.arc];
   const cart = lo.cartridge && CARTRIDGE_BY_ID[lo.cartridge];
-  // Arc in the site's Arc player style (case and disc, from loadArcArt).
+  // Two columns: pictures on the left (centred on one line), words on the right (one left edge).
   const S = 72;
-  const ax = x + 9;
-  const ay = y + 41;
+  const ax = x + 8;
+  const ay = y + 42;
+  const mid = ax + S / 2;
+  const tx = ax + S + 10;
+  const tw = x + w - 14 - tx;
   if (arcArt) ctx.drawImage(arcArt, ax, ay, S, S);
   else {
     ctx.fillStyle = 'rgba(255,255,255,0.08)';
     roundRect(ctx, ax + 4, ay + 4, S - 8, S - 8, 8);
     ctx.fill();
   }
-  const tx = ax + S + 10;
-  const tw = x + w - 13 - tx;
-  ctx.fillStyle = SOFT;
+  // The Arc's words, centred on the picture's height.
+  ctx.font = `700 13px ${BODY}`;
+  const lines = wrapLines(ctx, arc?.name ?? 'No Arc', tw, 2);
+  const blockH = 11 + lines.length * 15 + (arc ? 18 : 0);
+  const top = ay + (S - blockH) / 2;
+  ctx.fillStyle = SILVER;
   ctx.font = `700 9.5px ${MONO}`;
-  spaced(ctx, 'ARC', tx, ay + 11, 0.8);
+  spaced(ctx, 'ARC', tx, top + 8, 0.8);
   ctx.fillStyle = '#fff';
   ctx.font = `700 13px ${BODY}`;
-  wrapLines(ctx, arc?.name ?? 'No Arc', tw, 2).forEach((l, i) => ctx.fillText(l, tx, ay + 29 + i * 15));
+  lines.forEach((l, i) => ctx.fillText(l, tx, top + 25 + i * 15));
   if (arc)
     tagPills(
       ctx,
       [
-        { text: `${arc.rarity}-RANK`, color: { S: '#f3c14e', A: '#c08cff', B: '#5fb4ff' }[arc.rarity] ?? '#cdb7c3' },
-        ...(arc.type ? [{ text: arc.type.toUpperCase(), color: '#cdb7c3' }] : []),
+        { text: `${arc.rarity}-RANK`, color: { S: '#f3c14e', A: '#c08cff', B: '#5fb4ff' }[arc.rarity] ?? SILVER },
+        ...(arc.type ? [{ text: arc.type.toUpperCase(), color: SILVER }] : []),
         ...(arc.signature === c.id ? [{ text: 'SIG', color: '#2fbf71', filled: true }] : []),
       ],
       tx,
-      ay + 58,
+      top + 25 + lines.length * 15 + 4,
       tw,
     );
-  // Cartridge set: a round badge and its name.
-  const cy = ay + 76;
-  const D = 28;
+  // Cartridge set: a round badge under the Arc, its name in the words column.
+  const D = 30;
+  const cy = ay + S + 6;
   ctx.save();
   ctx.beginPath();
-  ctx.arc(ax + 4 + D / 2 + 1, cy + D / 2, D / 2, 0, Math.PI * 2);
-  ctx.fillStyle = '#2a1522';
+  ctx.arc(mid, cy + D / 2, D / 2, 0, Math.PI * 2);
+  ctx.fillStyle = '#1a1a1e';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,141,187,0.6)';
+  ctx.strokeStyle = silver(ctx, mid - D / 2, cy, D, D);
   ctx.lineWidth = 1.5;
   ctx.stroke();
   if (cartIcon) {
     ctx.clip();
-    ctx.drawImage(cartIcon, ax + 8, cy + 3, D - 6, D - 6);
+    ctx.drawImage(cartIcon, mid - D / 2 + 4, cy + 4, D - 8, D - 8);
   }
   ctx.restore();
-  ctx.fillStyle = '#fff';
-  fitText(
-    ctx,
-    cart?.name ?? 'No Cartridge set',
-    ax + 4 + D + 11,
-    cy + 13,
-    x + w - 13 - (ax + 4 + D + 11),
-    12,
-    9.5,
-    700,
-    BODY,
-  );
-  ctx.fillStyle = '#cdb7c3';
-  ctx.font = `500 10px ${MONO}`;
-  ctx.fillText('CARTRIDGE SET', ax + 4 + D + 11, cy + 27);
-  // Main stat.
-  ctx.fillStyle = SOFT;
+  ctx.fillStyle = SILVER;
   ctx.font = `700 9.5px ${MONO}`;
-  spaced(ctx, 'MAIN', ax + 4, cy + 47, 0.8);
-  ctx.fillStyle = '#f0e3ea';
-  fitText(ctx, lo.cartStats?.main?.stat ?? 'Not set', ax + 48, cy + 47, x + w - 13 - ax - 48, 11.5, 9, 400, MONO);
+  spaced(ctx, 'CARTRIDGE SET', tx, cy + 10, 0.8);
+  ctx.fillStyle = '#fff';
+  fitText(ctx, cart?.name ?? 'None', tx, cy + 26, tw, 12.5, 9.5, 700, BODY);
+  // Main stat on its own line, label under the badge, value in the words column.
+  const my = cy + D + 15;
+  ctx.fillStyle = SILVER;
+  ctx.font = `700 9.5px ${MONO}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('MAIN', mid, my);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#eef0f3';
+  fitText(ctx, lo.cartStats?.main?.stat ?? 'Not set', tx, my, tw, 11.5, 9, 500, MONO);
 }
 
 /** Small tag pills in a row from (x, baseline y); `tags` are { text, color, filled }. */
@@ -323,13 +359,13 @@ function tagPills(ctx, tags, x, y, maxW) {
 
 /** A rounded pink panel with a spaced heading and a content callback. */
 function panel(ctx, x, y, w, h, title, draw) {
-  ctx.fillStyle = 'rgba(255,95,158,0.07)';
+  ctx.fillStyle = '#111114';
   roundRect(ctx, x, y, w, h, 12);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,95,158,0.35)';
+  ctx.strokeStyle = silver(ctx, x, y, w, h);
   ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.fillStyle = SOFT;
+  ctx.fillStyle = SILVER;
   ctx.font = `700 10px ${BODY}`;
   spaced(ctx, title, x + 15, y + 20, 2.8);
   draw(x + 15, y + 42);
@@ -343,7 +379,7 @@ function chip(ctx, text, x, y) {
   ctx.lineWidth = 1;
   roundRect(ctx, x, y - 14, w, 20, 10);
   ctx.stroke();
-  ctx.fillStyle = '#ffc2dc';
+  ctx.fillStyle = '#ffffff';
   ctx.fillText(text, x + 9, y);
   return x + w + 8;
 }
@@ -383,20 +419,20 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  // Binder page: dark leather with a pink glow, stitched edge.
-  ctx.fillStyle = '#150b12';
+  // Binder page: black leather with a soft pink glow, silver stitching.
+  ctx.fillStyle = '#0d0c0f';
   ctx.fillRect(0, 0, W, H);
   const g1 = ctx.createRadialGradient(W * 0.8, 0, 0, W * 0.8, 0, 800);
-  g1.addColorStop(0, 'rgba(150,40,100,0.42)');
+  g1.addColorStop(0, 'rgba(150,40,100,0.26)');
   g1.addColorStop(1, 'rgba(150,40,100,0)');
   ctx.fillStyle = g1;
   ctx.fillRect(0, 0, W, H);
   const g2 = ctx.createRadialGradient(0, H, 0, 0, H, 600);
-  g2.addColorStop(0, 'rgba(120,80,255,0.16)');
+  g2.addColorStop(0, 'rgba(200,205,215,0.07)');
   g2.addColorStop(1, 'rgba(120,80,255,0)');
   ctx.fillStyle = g2;
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(255,95,158,0.45)';
+  ctx.strokeStyle = 'rgba(211,214,220,0.4)';
   ctx.lineWidth = 2;
   ctx.setLineDash([7, 6]);
   roundRect(ctx, 12, 12, W - 24, H - 24, 18);
@@ -405,7 +441,7 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
 
   // Header.
   ctx.font = `600 11px ${BODY}`;
-  ctx.fillStyle = '#c7a9b8';
+  ctx.fillStyle = SILVER_D;
   const kw = spaced(ctx, 'NEVERNESS TO EVERNESS · ESPER CARD BINDER · ', 52, 51, 3.5);
   ctx.fillStyle = SOFT;
   ctx.font = `700 11px ${BODY}`;
@@ -418,15 +454,22 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
     : '';
   ctx.font = `italic 400 17px ${BODY}`;
   const lw = ctx.measureText(line).width;
-  ctx.fillStyle = '#e3c7d4';
+  ctx.fillStyle = SILVER;
   ctx.textAlign = 'right';
-  ctx.fillText(line, W - 372, 101);
+  ctx.fillText(line, W - 372, 104);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff';
-  ctx.save();
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '-1.5px';
-  fitText(ctx, team.name || 'Untitled team', 50, 104, Math.max(260, W - 372 - lw - 80), 54, 32, 900, HEAD);
-  ctx.restore();
+  fitText(
+    ctx,
+    (team.name || 'Untitled team').toUpperCase(),
+    50,
+    104,
+    Math.max(260, W - 372 - lw - 80),
+    58,
+    32,
+    800,
+    DISPLAY,
+  );
   sticker(ctx, 'HOLO RARE', W - 232, 72, 5, {
     fill: (x, y, w, h) => {
       const g = ctx.createLinearGradient(x, y, x + w, y + h);
@@ -434,7 +477,7 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
       return g;
     },
     fg: '#2a0d1b',
-    font: `900 24px ${HEAD}`,
+    font: `800 28px ${DISPLAY}`,
     h: 52,
     padX: 18,
     small: syn ? `SYNERGY ${syn.rank} · ${syn.score}` : reaction ? reaction.toUpperCase() : 'TEAM PAGE',
@@ -444,7 +487,7 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
     ctx.drawImage(mascot, W - 120, 34, 78, 78);
     if (syn) rankFace(ctx, syn.rank, W - 120, 34, 78);
   }
-  ctx.fillStyle = 'rgba(255,95,158,0.3)';
+  ctx.fillStyle = silver(ctx, 50, 126, W - 100, 1);
   ctx.fillRect(50, 126, W - 100, 1);
 
   // Cards and their backs.
@@ -468,7 +511,7 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
     let cx = x;
     const list = [...(analysis.trios ?? []), ...(analysis.reactions ?? [])];
     if (!list.length) {
-      ctx.fillStyle = '#f3e6ec';
+      ctx.fillStyle = '#eef0f3';
       ctx.font = `500 12.5px ${MONO}`;
       ctx.fillText('No reactions yet', cx, y);
     }
@@ -477,21 +520,27 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
     });
   });
   panel(ctx, 52 + unit * 1.6 + 20, 612, unit, 52, 'ELEMENTS', (x, y) => {
-    let cx = x;
+    // ×n only when there's more than one; tighter spacing if it still won't fit.
+    const items = [...els].map(([e, n]) => [e, `${ELEMENT_BY_ID[e]?.name ?? e}${n > 1 ? ` ×${n}` : ''}`]);
     ctx.font = `500 12.5px ${MONO}`;
-    [...els].forEach(([e, n]) => {
+    const room = unit - 30;
+    let gapX = 14;
+    const total = (g) => items.reduce((t, [e, txt]) => t + (elIcons[e] ? 23 : 0) + ctx.measureText(txt).width + g, -g);
+    while (gapX > 6 && total(gapX) > room) gapX -= 2;
+    if (total(gapX) > room) ctx.font = `500 11px ${MONO}`;
+    let cx = x;
+    items.forEach(([e, t]) => {
       if (elIcons[e]) {
         ctx.drawImage(elIcons[e], cx, y - 14, 18, 18);
-        cx += 24;
+        cx += 23;
       }
-      ctx.fillStyle = '#f3e6ec';
-      const t = `${ELEMENT_BY_ID[e]?.name ?? e} ×${n}`;
+      ctx.fillStyle = '#eef0f3';
       ctx.fillText(t, cx, y);
-      cx += ctx.measureText(t).width + 14;
+      cx += ctx.measureText(t).width + gapX;
     });
   });
   panel(ctx, 52 + unit * 2.6 + 40, 612, unit, 52, 'ROLES', (x, y) => {
-    ctx.fillStyle = '#f3e6ec';
+    ctx.fillStyle = '#eef0f3';
     ctx.font = `500 12.5px ${MONO}`;
     const t = Object.entries(analysis.roleCounts ?? {})
       .filter(([, n]) => n)
@@ -509,7 +558,7 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
     ctx.drawImage(matcha, 82 - mw, H - 21 - mh, mw, mh);
   }
   ctx.font = `400 10.5px ${BODY}`;
-  ctx.fillStyle = '#a98b9a';
+  ctx.fillStyle = SILVER_D;
   ctx.fillText(
     'Made with the NTE Team Builder · fan-made, unofficial · art © Hotta Studio / Perfect World Games · SilverStarneo',
     88,

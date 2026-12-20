@@ -179,10 +179,10 @@ export function metalStrip(ctx, x, y, w, h, color, vertical = false) {
  * The art fills the frame width and is cropped from the top.
  */
 // Portraits painted on their own background (no transparency): always fill the frame.
-const OPAQUE_PORTRAITS = new Set(['blackbird']);
+export const OPAQUE_PORTRAITS = new Set(['blackbird']);
 const faded = new WeakMap();
 /** The portrait with its left and right edges faded out (cached per image). */
-function fadedSides(img) {
+export function fadedSides(img) {
   if (!faded.has(img)) {
     const n = img.naturalWidth || img.width;
     const c = document.createElement('canvas');
