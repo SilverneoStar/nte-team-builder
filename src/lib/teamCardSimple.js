@@ -239,16 +239,6 @@ function cardBack(ctx, x, y, w, h, c, n, { lo, arcArt, cartIcon }) {
     roundRect(ctx, ax + 4, ay + 4, S - 8, S - 8, 8);
     ctx.fill();
   }
-  if (arc && arc.signature === c.id) {
-    ctx.fillStyle = '#2fbf71';
-    roundRect(ctx, ax + S / 2 - 15, ay + S - 8, 30, 13, 3);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = `700 8.5px ${MONO}`;
-    ctx.textAlign = 'center';
-    ctx.fillText('SIG', ax + S / 2, ay + S + 1.5);
-    ctx.textAlign = 'left';
-  }
   const tx = ax + S + 10;
   const tw = x + w - 13 - tx;
   ctx.fillStyle = SOFT;
@@ -257,11 +247,18 @@ function cardBack(ctx, x, y, w, h, c, n, { lo, arcArt, cartIcon }) {
   ctx.fillStyle = '#fff';
   ctx.font = `700 13px ${BODY}`;
   wrapLines(ctx, arc?.name ?? 'No Arc', tw, 2).forEach((l, i) => ctx.fillText(l, tx, ay + 29 + i * 15));
-  if (arc) {
-    ctx.fillStyle = '#cdb7c3';
-    ctx.font = `500 10px ${MONO}`;
-    ctx.fillText(`${arc.rarity}-Rank${arc.type ? ` · ${arc.type}` : ''}`, tx, ay + 58);
-  }
+  if (arc)
+    tagPills(
+      ctx,
+      [
+        { text: `${arc.rarity}-RANK`, color: { S: '#f3c14e', A: '#c08cff', B: '#5fb4ff' }[arc.rarity] ?? '#cdb7c3' },
+        ...(arc.type ? [{ text: arc.type.toUpperCase(), color: '#cdb7c3' }] : []),
+        ...(arc.signature === c.id ? [{ text: 'SIG', color: '#2fbf71', filled: true }] : []),
+      ],
+      tx,
+      ay + 58,
+      tw,
+    );
   // Cartridge set: a round badge and its name.
   const cy = ay + 76;
   const D = 28;
@@ -299,6 +296,29 @@ function cardBack(ctx, x, y, w, h, c, n, { lo, arcArt, cartIcon }) {
   spaced(ctx, 'MAIN', ax + 4, cy + 47, 0.8);
   ctx.fillStyle = '#f0e3ea';
   fitText(ctx, lo.cartStats?.main?.stat ?? 'Not set', ax + 48, cy + 47, x + w - 13 - ax - 48, 11.5, 9, 400, MONO);
+}
+
+/** Small tag pills in a row from (x, baseline y); `tags` are { text, color, filled }. */
+function tagPills(ctx, tags, x, y, maxW) {
+  ctx.font = `700 9.5px ${MONO}`;
+  let cx = x;
+  tags.forEach((t) => {
+    const w = ctx.measureText(t.text).width + 12;
+    if (cx + w > x + maxW) return;
+    roundRect(ctx, cx, y - 10, w, 15, 4);
+    if (t.filled) {
+      ctx.fillStyle = t.color;
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+    } else {
+      ctx.strokeStyle = t.color;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = t.color;
+    }
+    ctx.fillText(t.text, cx + 6, y + 1);
+    cx += w + 5;
+  });
 }
 
 /** A rounded pink panel with a spaced heading and a content callback. */
