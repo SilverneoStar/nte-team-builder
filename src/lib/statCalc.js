@@ -1,15 +1,25 @@
 // A character's stats at a level, with an Arc, Cartridge and Console equipped.
+// The manual version of these steps is in the "Stat calculation" guide.
 //
-// Base HP, ATK and DEF come from the game's level tables (data/levelStats.js);
-// every Esper starts at CRIT Rate 5% and CRIT DMG 50%. Gear then adds:
-//   ATK = (character ATK + Arc ATK) × (1 + ATK%) + flat ATK
-//   HP  = character HP × (1 + HP%) + flat HP
-//   DEF = character DEF × (1 + DEF%) + flat DEF
-// and everything else (CRIT, DMG bonuses, Intensity) is added as is. The Arc's
-// ATK is taken at max level. Bonuses that need a condition (Arc passives,
-// 4-piece set effects) aren't counted; the game's Attributes screen leaves
-// Arc passives out too. Checked against in-game Lacrimosa screens with and
-// without an Arc (Nov 2026).
+//   1. Base: HP, ATK and DEF from the game's level tables (data/levelStats.js);
+//      every Esper starts at CRIT Rate 5% and CRIT DMG 50%. With "ability
+//      bonus" ticked, the character's own bare bonuses are added
+//      (data/maxStats.js ABILITY_BONUS).
+//   2. Bonuses: the Arc's secondary stat, the Cartridge main and sub stats,
+//      every Console module's stats (only sub slots unlocked at its level),
+//      the Esper's module type bonus, and the Cartridge set's 2-piece (and a
+//      4-piece that's a plain stat) once enough pieces are placed.
+//   3. Totals:
+//        ATK = floor((character ATK + Arc ATK) × (1 + ATK%) + flat ATK)
+//        HP  = floor(character HP × (1 + HP%) + flat HP)
+//        DEF = floor(character DEF × (1 + DEF%) + flat DEF)
+//        CRIT Rate, CRIT DMG, element DMG%, DMG%, Cycle and Break Intensity:
+//          base + bonuses, to 2 decimals.
+//
+// The Arc's ATK is taken at max level. Bonuses that need a condition (Arc
+// passives, 4-piece effects that trigger in combat) aren't counted; the game's
+// Attributes screen leaves Arc passives out too. Checked against in-game
+// Lacrimosa screens with and without an Arc (Nov 2026).
 import { ARC_BY_ID } from '../data/arcs.js';
 import { bonusStats } from '../data/gear.js';
 import { consoleStats } from '../data/console.js';
