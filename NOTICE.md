@@ -12,6 +12,8 @@ Achievement names, tiers and categories are factual game information compiled fr
 
 Character names, elements, roles, ranks and reaction rules are factual information compiled from publicly available community resources and in-game observation. No game files have been extracted, decompiled or redistributed. Console grid layouts, module shapes, Cartridge set shape requirements and character module bonuses are factual game information as published by the [Icy Veins NTE Console Tool](https://www.icy-veins.com/neverness-to-everness/console-tool); the planner itself is this project's own code. Recommended endgame stats, Cartridge stat priorities and recommended Cartridge sets are factual build guidance as published in community character build guides (October 2026).
 
+Every source, and the files that use it, is listed in [SOURCES.md](SOURCES.md), so information from any one source can be changed or removed on request.
+
 ## Artwork
 
 | Content | Source | Terms |
