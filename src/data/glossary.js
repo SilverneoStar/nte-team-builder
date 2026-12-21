@@ -36,6 +36,9 @@ export const GLOSSARY = [
     term: 'Cycle Intensity',
     category: 'Esper Cycle',
     text: 'A stat that increases the damage dealt by reactions such as Blossom buds or Nova.',
+    calc: [
+      '0 + flat bonuses from Console module sub stats (10–50 each), the Arc and Cartridge.',
+    ],
   },
   {
     term: 'Instant Cycle',
@@ -649,40 +652,99 @@ export const GLOSSARY = [
     text: 'A Cartridge has 1 main stat and 4 sub stats; a module has 2 main stats (flat ATK and HP) and 4 sub stats. Sub stats switch on at levels 5, 10, 15 and 20.',
   },
 
-  // Stats
+  // Stats. `calc`: how the Attributes screen (and this site) works the stat out, shown under "How it's worked out".
+  {
+    term: 'Stat calculation',
+    also: 'How stats add up',
+    category: 'Stats',
+    text: 'The Attributes screen adds stats in three steps: the Esper’s base at their level, then every always-on gear bonus, then one formula per stat. This site follows the same steps.',
+    calc: [
+      'Base: HP, ATK and DEF for the Esper’s level, with the Arc’s ATK (at max level) added to base ATK. Every Esper starts at CRIT Rate 5% and CRIT DMG 50%.',
+      'Gear: the Arc’s secondary stat, the Cartridge main and sub stats, each Console module’s ATK and HP plus the sub stats unlocked at its level, the Esper’s bonus for each module of their shape type, and the Cartridge set’s 2-piece once two marked modules are placed.',
+      'Percent bonuses (ATK%, HP%, DEF%) multiply the base, and flat ones are added after. HP, ATK and DEF drop the fraction.',
+      'Passives counted: the Esper’s module bonus, and 4-piece set effects that are a plain stat (Street Boxer’s CRIT Rate +14%).',
+      'Not counted (they only work in combat or need a condition): Arc passives, 4-piece effects with a trigger, and team buffs. The game’s screen leaves them out too.',
+    ],
+    related: ['ATK', 'HP', 'DEF', 'CRIT Rate', 'CRIT DMG'],
+  },
+  {
+    term: 'HP',
+    category: 'Stats',
+    text: 'An Esper’s health.',
+    calc: [
+      'Level HP × (1 + HP%) + flat HP, fraction dropped.',
+      'HP%: Cartridge and Console sub stats (2–9% each) and sets like Thea’s Night Tavern (+10%). Flat HP: each Console module’s HP main (100–1,200) and HP sub stats.',
+    ],
+  },
+  {
+    term: 'ATK',
+    category: 'Stats',
+    text: 'Raises the damage of most attacks.',
+    calc: [
+      '(Level ATK + the Arc’s ATK) × (1 + ATK%) + flat ATK, fraction dropped.',
+      'ATK%: Cartridge and Console sub stats (2–9% each), Arc secondary stats and some Esper module bonuses. Flat ATK: each Console module’s ATK main (10–90) and ATK sub stats (10–50).',
+    ],
+  },
+  {
+    term: 'DEF',
+    category: 'Stats',
+    text: 'Lowers the damage an Esper takes.',
+    calc: [
+      'Level DEF × (1 + DEF%) + flat DEF, fraction dropped.',
+      'DEF%: Cartridge and Console sub stats and some Esper module bonuses. Flat DEF: Console module sub stats (10–50).',
+    ],
+  },
   {
     term: 'CRIT Rate',
     category: 'Stats',
     text: 'The chance for a hit to be a critical hit. Anything above 100% is wasted.',
     related: ['CRIT DMG'],
+    calc: [
+      '5% + every CRIT Rate bonus: the Arc’s secondary stat, the Cartridge main and sub stats, Console module sub stats, the Esper’s module bonus, and Cartridge set bonuses (Street Boxer’s 4-piece +14% counts, since it’s always on).',
+    ],
   },
   {
     term: 'CRIT DMG',
     category: 'Stats',
     text: 'How much extra damage a critical hit deals. Usually raised once CRIT Rate is high enough.',
+    calc: [
+      '50% + every CRIT DMG bonus: the Arc’s secondary stat, the Cartridge main and sub stats, Console module sub stats, the Esper’s module bonus, and Cartridge set bonuses.',
+    ],
   },
   {
     term: 'Element DMG Bonus',
     also: 'e.g. Chaos DMG Bonus',
     category: 'Stats',
     text: 'Increases damage of one element only. A common Cartridge main stat for damage dealers of that element.',
+    calc: [
+      '0% + bonuses for that element only: the Arc’s secondary stat, the Cartridge main and sub stats, Console module sub stats, the Esper’s module bonus, and Cartridge set bonuses (like Street Boxer’s Lakshana DMG +10%).',
+    ],
   },
   {
     term: 'Universal DMG Bonus',
     also: 'DMG%',
     category: 'Stats',
     text: 'Increases all damage a character deals, whatever the element.',
+    calc: [
+      '0% + every DMG% bonus from the same gear. The screen shows it apart from element DMG, and in combat the two add together.',
+    ],
   },
   {
     term: 'Break Intensity',
     category: 'Stats',
     text: 'Raises how much a character’s hits fill enemies’ break bars and how hard breaks hit.',
     related: ['Break'],
+    calc: [
+      '0 + flat bonuses from Console module sub stats (10–50 each), the Arc and Cartridge.',
+    ],
   },
   {
     term: 'Charge Efficiency',
     category: 'Stats',
     text: 'How quickly a character refills Ultimate energy. Higher values mean Ultimates come up more often.',
+    calc: [
+      '100% + bonuses from the Arc, Cartridge, Console and Cartridge sets (Speedy Hedgehog’s 2-piece +12%).',
+    ],
   },
   {
     term: 'Healing Bonus',

@@ -62,8 +62,8 @@ export default function GlossaryPage() {
       (e) =>
         (category === 'all' || e.category === category) &&
         (!q ||
-          [e.term, e.also, e.text, ...(e.who ?? []).map((id) => CHARACTER_BY_ID[id]?.name)].some((s) =>
-            s?.toLowerCase().includes(q),
+          [e.term, e.also, e.text, ...(e.calc ?? []), ...(e.who ?? []).map((id) => CHARACTER_BY_ID[id]?.name)].some(
+            (s) => s?.toLowerCase().includes(q),
           )),
     );
     return GLOSSARY_CATEGORIES.map((cat) => ({
@@ -214,6 +214,16 @@ export default function GlossaryPage() {
                   <dd>
                     {e.text}
                     {e.related && <span className="gloss__related"> See also: {e.related.join(', ')}.</span>}
+                    {e.calc && (
+                      <details className="gloss__more">
+                        <summary>How it’s worked out</summary>
+                        <ol>
+                          {e.calc.map((t) => (
+                            <li key={t}>{t}</li>
+                          ))}
+                        </ol>
+                      </details>
+                    )}
                   </dd>
                 </div>
               ))}

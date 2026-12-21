@@ -2217,6 +2217,26 @@ th[aria-sort='descending'] .th-btn {
 .gloss__related {
   font-style: italic;
 }
+/* "How it's worked out": a stat's calculation, folded under its entry. */
+.gloss__more {
+  margin-top: 8px;
+}
+.gloss__more > summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.gloss__more[open] > summary {
+  color: var(--fg);
+}
+.gloss__more ol {
+  margin: 6px 0 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+}
 
 /* ---------- Loadout editor ---------- */
 .hint {
