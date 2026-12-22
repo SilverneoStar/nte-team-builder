@@ -17370,3 +17370,327 @@ th[aria-sort='descending'] .th-btn {
     gap: 0;
   }
 }
+
+/* ---- Backdrop refinements: a neon glow behind the bands, a vignette at
+   the edges, a light sheen along each band, and fine grain. ---- */
+.backdrop::before,
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.backdrop::before {
+  background:
+    radial-gradient(45% 40% at 88% 8%, rgba(232, 72, 140, 0.16), transparent 70%),
+    radial-gradient(40% 35% at 8% 70%, rgba(120, 70, 220, 0.12), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.42) 100%);
+}
+.backdrop::after {
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 180px 180px;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
+.backdrop span {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 45%, rgba(0, 0, 0, 0.12) 100%),
+    var(--band-fill);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 170, 210, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+:root[data-theme='light'] .backdrop::before {
+  background:
+    radial-gradient(45% 40% at 88% 8%, rgba(232, 72, 140, 0.1), transparent 70%),
+    radial-gradient(40% 35% at 8% 70%, rgba(140, 100, 230, 0.07), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(120, 30, 70, 0.05) 100%);
+}
+:root[data-theme='light'] .backdrop::after {
+  opacity: 0.045;
+  mix-blend-mode: multiply;
+}
+:root[data-theme='light'] .backdrop span {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, transparent 50%, rgba(150, 30, 80, 0.03) 100%),
+    var(--band-fill);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(150, 30, 80, 0.06);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .backdrop::before {
+    background:
+      radial-gradient(45% 40% at 88% 8%, rgba(232, 72, 140, 0.1), transparent 70%),
+      radial-gradient(40% 35% at 8% 70%, rgba(140, 100, 230, 0.07), transparent 70%),
+      radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(120, 30, 70, 0.05) 100%);
+  }
+  :root:not([data-theme='dark']) .backdrop::after {
+    opacity: 0.045;
+    mix-blend-mode: multiply;
+  }
+}
+
+/* ---- More contrast and definition: deeper bands with crisper edges, firmer
+   borders and a soft lift under the main containers. ---- */
+.backdrop span {
+  --band-fill: rgba(214, 69, 127, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(150, 30, 80, 0.12), 0 4px 14px -6px rgba(150, 30, 80, 0.12);
+}
+.backdrop__press--shade { background: rgba(150, 30, 80, 0.14) !important; }
+:root { --line: #c3cad8; }
+.analysis, .checks, .share, .card {
+  box-shadow: 0 1px 2px rgba(20, 20, 40, 0.06), 0 6px 16px -6px rgba(120, 30, 70, 0.14);
+}
+:root[data-theme='dark'] .backdrop span {
+  --band-fill: rgba(194, 24, 91, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 170, 210, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 0 22px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme='dark'] .backdrop__press--shade { background: rgba(0, 0, 0, 0.42) !important; }
+:root[data-theme='dark'] .backdrop__press--lip { background: rgba(255, 150, 196, 0.22) !important; }
+:root[data-theme='dark'] { --line: #3a4258; }
+:root[data-theme='dark'] .analysis, :root[data-theme='dark'] .checks, :root[data-theme='dark'] .share, :root[data-theme='dark'] .card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 22px -8px rgba(0, 0, 0, 0.7);
+}
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme='light']) .backdrop span {
+  --band-fill: rgba(194, 24, 91, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 170, 210, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 0 22px rgba(0, 0, 0, 0.45);
+}
+:root:not([data-theme='light']) .backdrop__press--shade { background: rgba(0, 0, 0, 0.42) !important; }
+:root:not([data-theme='light']) .backdrop__press--lip { background: rgba(255, 150, 196, 0.22) !important; }
+:root:not([data-theme='light']) { --line: #3a4258; }
+:root:not([data-theme='light']) .analysis, :root:not([data-theme='light']) .checks, :root:not([data-theme='light']) .share, :root:not([data-theme='light']) .card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 22px -8px rgba(0, 0, 0, 0.7);
+}
+}
+
+/* ---- Light theme: matcha-green bands on coffee creme (instead of pink on white). ---- */
+:root[data-theme='light'] {
+  --bg: #f3eadb;
+  --surface: #fbf6ec;
+  --surface-2: #efe4d1;
+  --line: #d6c7ab;
+  --band-fill: rgba(86, 140, 74, 0.16);
+  --band-line: rgba(70, 120, 60, 0.2);
+  --arc-base: #fbf6ec;
+}
+:root[data-theme='light'] body { background: var(--bg); }
+:root[data-theme='light'] .backdrop span {
+  --band-fill: rgba(86, 140, 74, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 252, 244, 0.65) 0%, transparent 50%, rgba(50, 90, 40, 0.04) 100%),
+    var(--band-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.9), inset 0 -1px 0 rgba(50, 90, 40, 0.14), 0 4px 14px -6px rgba(60, 80, 40, 0.16);
+}
+:root[data-theme='light'] .backdrop span::after { border-color: rgba(70, 120, 60, 0.2); }
+:root[data-theme='light'] .backdrop__press { background: rgba(40, 90, 40, 0.07) !important; }
+:root[data-theme='light'] .backdrop__press--shade { background: rgba(40, 90, 40, 0.16) !important; }
+:root[data-theme='light'] .backdrop__press--lip { background: rgba(255, 252, 244, 0.7) !important; }
+:root[data-theme='light'] .backdrop::before {
+  background:
+    radial-gradient(45% 40% at 88% 8%, rgba(120, 170, 90, 0.16), transparent 70%),
+    radial-gradient(40% 35% at 8% 70%, rgba(180, 140, 90, 0.12), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(90, 60, 30, 0.07) 100%);
+}
+:root[data-theme='light'] .analysis, :root[data-theme='light'] .checks, :root[data-theme='light'] .share, :root[data-theme='light'] .card {
+  box-shadow: 0 1px 2px rgba(70, 50, 20, 0.07), 0 6px 16px -6px rgba(70, 50, 20, 0.16);
+}
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) {
+  --bg: #f3eadb;
+  --surface: #fbf6ec;
+  --surface-2: #efe4d1;
+  --line: #d6c7ab;
+  --band-fill: rgba(86, 140, 74, 0.16);
+  --band-line: rgba(70, 120, 60, 0.2);
+  --arc-base: #fbf6ec;
+}
+:root:not([data-theme='dark']) body { background: var(--bg); }
+:root:not([data-theme='dark']) .backdrop span {
+  --band-fill: rgba(86, 140, 74, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 252, 244, 0.65) 0%, transparent 50%, rgba(50, 90, 40, 0.04) 100%),
+    var(--band-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.9), inset 0 -1px 0 rgba(50, 90, 40, 0.14), 0 4px 14px -6px rgba(60, 80, 40, 0.16);
+}
+:root:not([data-theme='dark']) .backdrop span::after { border-color: rgba(70, 120, 60, 0.2); }
+:root:not([data-theme='dark']) .backdrop__press { background: rgba(40, 90, 40, 0.07) !important; }
+:root:not([data-theme='dark']) .backdrop__press--shade { background: rgba(40, 90, 40, 0.16) !important; }
+:root:not([data-theme='dark']) .backdrop__press--lip { background: rgba(255, 252, 244, 0.7) !important; }
+:root:not([data-theme='dark']) .backdrop::before {
+  background:
+    radial-gradient(45% 40% at 88% 8%, rgba(120, 170, 90, 0.16), transparent 70%),
+    radial-gradient(40% 35% at 8% 70%, rgba(180, 140, 90, 0.12), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(90, 60, 30, 0.07) 100%);
+}
+:root:not([data-theme='dark']) .analysis, :root:not([data-theme='dark']) .checks, :root:not([data-theme='dark']) .share, :root:not([data-theme='dark']) .card {
+  box-shadow: 0 1px 2px rgba(70, 50, 20, 0.07), 0 6px 16px -6px rgba(70, 50, 20, 0.16);
+}
+}
+
+/* ---- Light theme: the creme fades to white down the page and inside the main
+   panels, with darker outlines for contrast. ---- */
+:root[data-theme='light'] { --line: #bba98a; --frame-line: #b09d7c; }
+:root[data-theme='light'] .backdrop {
+  background: linear-gradient(170deg, #f1e4cd 0%, #f7efe2 40%, #fcf9f3 70%, #ffffff 100%);
+}
+:root[data-theme='light'] .analysis, :root[data-theme='light'] .checks, :root[data-theme='light'] .share {
+  background: linear-gradient(180deg, #f8f0e2 0%, #fefcf8 60%, #ffffff 100%);
+  border-color: #bba98a;
+}
+:root[data-theme='light'] .backdrop span {
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.9), inset 0 -1px 0 rgba(50, 90, 40, 0.28), 0 0 0 1px rgba(60, 100, 45, 0.14), 0 4px 14px -6px rgba(60, 80, 40, 0.18);
+}
+:root[data-theme='light'] .backdrop span::after { border-color: rgba(60, 105, 50, 0.32); }
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) { --line: #bba98a; --frame-line: #b09d7c; }
+:root:not([data-theme='dark']) .backdrop {
+  background: linear-gradient(170deg, #f1e4cd 0%, #f7efe2 40%, #fcf9f3 70%, #ffffff 100%);
+}
+:root:not([data-theme='dark']) .analysis, :root:not([data-theme='dark']) .checks, :root:not([data-theme='dark']) .share {
+  background: linear-gradient(180deg, #f8f0e2 0%, #fefcf8 60%, #ffffff 100%);
+  border-color: #bba98a;
+}
+:root:not([data-theme='dark']) .backdrop span {
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.9), inset 0 -1px 0 rgba(50, 90, 40, 0.28), 0 0 0 1px rgba(60, 100, 45, 0.14), 0 4px 14px -6px rgba(60, 80, 40, 0.18);
+}
+:root:not([data-theme='dark']) .backdrop span::after { border-color: rgba(60, 105, 50, 0.32); }
+}
+
+/* ---- Light theme fixes: greyed-out roster cards stay solid (only their contents fade),
+   so the background no longer shows through them; the blue
+   accent becomes a deep matcha green to suit the creme. ---- */
+:root[data-theme='light'] .card:disabled { opacity: 1; }
+:root[data-theme='light'] .card:disabled > * { opacity: 0.5; }
+:root[data-theme='light'] { --accent: #2f6b3a; --on-accent: #ffffff; }
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) .card:disabled { opacity: 1; }
+:root:not([data-theme='dark']) .card:disabled > * { opacity: 0.5; }
+:root:not([data-theme='dark']) { --accent: #2f6b3a; --on-accent: #ffffff; }
+}
+
+/* ---- Light theme colour plan (60-30-10): 60% creme-to-white, 30% matcha green
+   for the structure (nav, tabs, headings, filters), 10% raspberry pink, the complement of green and the site's own pink. ---- */
+:root[data-theme='light'] {
+  --g-deep: #2f6b3a;
+  --g-mid: #5a8a4c;
+  --g-soft: #dde7cf;
+  --accent: #c2185b;
+  --on-accent: #ffffff;
+}
+/* 30%: matcha green carries the structure */
+:root[data-theme='light'] .nav { background: var(--g-soft); box-shadow: inset 0 0 0 1px rgba(47, 107, 58, 0.18); }
+:root[data-theme='light'] .nav__link { color: #3d5a3f; }
+:root[data-theme='light'] .nav__link:hover { color: var(--g-deep); }
+:root[data-theme='light'] .nav__link[aria-current='page'] { background: var(--g-deep); color: #ffffff; box-shadow: 0 2px 6px -2px rgba(47, 107, 58, 0.5); }
+:root[data-theme='light'] .tab[aria-selected='true'] { background: var(--g-deep); border-color: var(--g-deep); color: #ffffff; }
+:root[data-theme='light'] .section-title { color: var(--g-deep); }
+:root[data-theme='light'] .cfilter__btn { background: #1d3a24; border-color: #2f6b3a; }
+:root[data-theme='light'] .cfilter__btn[aria-pressed='true'] { background: #183020; border-color: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
+:root[data-theme='light'] .btn:hover:not(:disabled) { border-color: var(--g-mid); }
+/* 10%: the accent, opposite green on the colour wheel, for the few things that should pop */
+:root[data-theme='light'] .btn--primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+:root[data-theme='light'] .btn--primary:hover:not(:disabled) { background: #a3134c; border-color: #a3134c; }
+:root[data-theme='light'] .card--in { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 4px 12px -6px rgba(194, 24, 91, 0.35); background: color-mix(in srgb, var(--accent) 6%, #fffdf8); }
+:root[data-theme='light'] .tab--add { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) {
+  --g-deep: #2f6b3a;
+  --g-mid: #5a8a4c;
+  --g-soft: #dde7cf;
+  --accent: #c2185b;
+  --on-accent: #ffffff;
+}
+/* 30%: matcha green carries the structure */
+:root:not([data-theme='dark']) .nav { background: var(--g-soft); box-shadow: inset 0 0 0 1px rgba(47, 107, 58, 0.18); }
+:root:not([data-theme='dark']) .nav__link { color: #3d5a3f; }
+:root:not([data-theme='dark']) .nav__link:hover { color: var(--g-deep); }
+:root:not([data-theme='dark']) .nav__link[aria-current='page'] { background: var(--g-deep); color: #ffffff; box-shadow: 0 2px 6px -2px rgba(47, 107, 58, 0.5); }
+:root:not([data-theme='dark']) .tab[aria-selected='true'] { background: var(--g-deep); border-color: var(--g-deep); color: #ffffff; }
+:root:not([data-theme='dark']) .section-title { color: var(--g-deep); }
+:root:not([data-theme='dark']) .cfilter__btn { background: #1d3a24; border-color: #2f6b3a; }
+:root:not([data-theme='dark']) .cfilter__btn[aria-pressed='true'] { background: #183020; border-color: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
+:root:not([data-theme='dark']) .btn:hover:not(:disabled) { border-color: var(--g-mid); }
+/* 10%: the accent, opposite green on the colour wheel, for the few things that should pop */
+:root:not([data-theme='dark']) .btn--primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+:root:not([data-theme='dark']) .btn--primary:hover:not(:disabled) { background: #a3134c; border-color: #a3134c; }
+:root:not([data-theme='dark']) .card--in { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 4px 12px -6px rgba(194, 24, 91, 0.35); background: color-mix(in srgb, var(--accent) 6%, #fffdf8); }
+:root:not([data-theme='dark']) .tab--add { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+}
+
+/* ---- Light theme palette from Taygedo (official NTE character design): cream like his
+   pixel face for the page (60%), his CRT-screen teal for the structure (30%), his orange
+   jacket for the few things that should pop (10%); teal and orange sit opposite each
+   other on the colour wheel. ---- */
+:root[data-theme='light'] {
+  --bg: #f4ead8;
+  --surface: #fdf8ee;
+  --surface-2: #f0e5d1;
+  --line: #c9b896;
+  --arc-base: #fdf8ee;
+  --g-deep: #17707a;
+  --g-mid: #2f9aa5;
+  --g-soft: #d5eef0;
+  --accent: #e8622a;
+  --on-accent: #ffffff;
+  --band-fill: rgba(47, 170, 182, 0.14);
+}
+:root[data-theme='light'] .backdrop { background: linear-gradient(170deg, #f2e3c8 0%, #f8efe0 40%, #fdfaf4 70%, #ffffff 100%); }
+:root[data-theme='light'] .backdrop span {
+  --band-fill: rgba(47, 170, 182, 0.14);
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.6) 0%, transparent 50%, rgba(20, 80, 90, 0.05) 100%), var(--band-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.9), inset 0 -1px 0 rgba(23, 112, 122, 0.3), 0 0 0 1px rgba(23, 112, 122, 0.14), 0 4px 14px -6px rgba(40, 60, 70, 0.18);
+}
+:root[data-theme='light'] .backdrop span::after { border-color: rgba(23, 112, 122, 0.3); }
+:root[data-theme='light'] .backdrop__press { background: rgba(23, 90, 100, 0.07) !important; }
+:root[data-theme='light'] .backdrop__press--shade { background: rgba(23, 90, 100, 0.18) !important; }
+:root[data-theme='light'] .backdrop__press--lip { background: rgba(255, 253, 248, 0.7) !important; }
+:root[data-theme='light'] .backdrop::before {
+  background:
+    radial-gradient(45% 40% at 88% 8%, rgba(232, 98, 42, 0.12), transparent 70%),
+    radial-gradient(40% 35% at 8% 70%, rgba(47, 170, 182, 0.14), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(60, 50, 40, 0.07) 100%);
+}
+:root[data-theme='light'] .analysis, :root[data-theme='light'] .checks, :root[data-theme='light'] .share { background: linear-gradient(180deg, #fbf2e2 0%, #fefcf8 60%, #ffffff 100%); border-color: #c9b896; }
+:root[data-theme='light'] .nav { background: var(--g-soft); box-shadow: inset 0 0 0 1px rgba(23, 112, 122, 0.22); }
+:root[data-theme='light'] .nav__link { color: #2c5a60; }
+:root[data-theme='light'] .cfilter__btn { background: #2b3036; border-color: #17707a; }
+:root[data-theme='light'] .cfilter__btn[aria-pressed='true'] { background: #1f2328; border-color: #7fd8e0; box-shadow: 0 0 0 2px var(--accent); }
+:root[data-theme='light'] .card--in { background: color-mix(in srgb, var(--accent) 7%, #fffdf8); }
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) {
+  --bg: #f4ead8;
+  --surface: #fdf8ee;
+  --surface-2: #f0e5d1;
+  --line: #c9b896;
+  --arc-base: #fdf8ee;
+  --g-deep: #17707a;
+  --g-mid: #2f9aa5;
+  --g-soft: #d5eef0;
+  --accent: #e8622a;
+  --on-accent: #ffffff;
+  --band-fill: rgba(47, 170, 182, 0.14);
+}
+:root:not([data-theme='dark']) .backdrop { background: linear-gradient(170deg, #f2e3c8 0%, #f8efe0 40%, #fdfaf4 70%, #ffffff 100%); }
+:root:not([data-theme='dark']) .backdrop span {
+  --band-fill: rgba(47, 170, 182, 0.14);
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.6) 0%, transparent 50%, rgba(20, 80, 90, 0.05) 100%), var(--band-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.9), inset 0 -1px 0 rgba(23, 112, 122, 0.3), 0 0 0 1px rgba(23, 112, 122, 0.14), 0 4px 14px -6px rgba(40, 60, 70, 0.18);
+}
+:root:not([data-theme='dark']) .backdrop span::after { border-color: rgba(23, 112, 122, 0.3); }
+:root:not([data-theme='dark']) .backdrop__press { background: rgba(23, 90, 100, 0.07) !important; }
+:root:not([data-theme='dark']) .backdrop__press--shade { background: rgba(23, 90, 100, 0.18) !important; }
+:root:not([data-theme='dark']) .backdrop__press--lip { background: rgba(255, 253, 248, 0.7) !important; }
+:root:not([data-theme='dark']) .backdrop::before {
+  background:
+    radial-gradient(45% 40% at 88% 8%, rgba(232, 98, 42, 0.12), transparent 70%),
+    radial-gradient(40% 35% at 8% 70%, rgba(47, 170, 182, 0.14), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(60, 50, 40, 0.07) 100%);
+}
+:root:not([data-theme='dark']) .analysis, :root:not([data-theme='dark']) .checks, :root:not([data-theme='dark']) .share { background: linear-gradient(180deg, #fbf2e2 0%, #fefcf8 60%, #ffffff 100%); border-color: #c9b896; }
+:root:not([data-theme='dark']) .nav { background: var(--g-soft); box-shadow: inset 0 0 0 1px rgba(23, 112, 122, 0.22); }
+:root:not([data-theme='dark']) .nav__link { color: #2c5a60; }
+:root:not([data-theme='dark']) .cfilter__btn { background: #2b3036; border-color: #17707a; }
+:root:not([data-theme='dark']) .cfilter__btn[aria-pressed='true'] { background: #1f2328; border-color: #7fd8e0; box-shadow: 0 0 0 2px var(--accent); }
+:root:not([data-theme='dark']) .card--in { background: color-mix(in srgb, var(--accent) 7%, #fffdf8); }
+}

@@ -12,6 +12,7 @@ Every outside source this site's information comes from, and exactly which files
 | Official preview streams, recap images and patch notes (1.3 to 1.6) | Versions, dates, new characters, skills, ascension materials, glossary places | `src/data/news.js`, `src/data/characters.js`, `src/data/skills.js`, `src/data/ascension.js`, `src/data/arcs.js` (banner names), `src/data/glossary.js` |
 | Official art and icons | Character portraits, element, role, Arc type, Cartridge and material icons | `public/characters/`, `public/icons/`, `src/lib/portraits.js` |
 | Official soundtrack on YouTube | Tea Room music (played in YouTube's own player, nothing copied) | `public/music/playlist.txt`, `src/components/MusicRoom.jsx` |
+| Taygedo's official design, from the official NTE character introduction image ([ntevmg.perfectworld.com](https://ntevmg.perfectworld.com/webops/nte/Taygedo_EN-951x480.jpg)) | The light theme's colours: his cream pixel face (page), CRT-screen teal (nav, tabs, headings, bands), orange jacket (accent) and charcoal TV body (filters). Only colours were taken; no picture is used | `src/styles.css` (light theme palette from Taygedo block) |
 
 ## Community sites and guides
 
