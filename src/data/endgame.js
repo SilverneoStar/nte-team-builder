@@ -113,7 +113,9 @@ export const ENDGAME = {
   // Nitsa: 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026); Shadow Creed from
   // players' notes. Checked against Icy Veins, Inven Global, Mobalytics,
   // NTEBuild and GamingonPhone (Dec 22-23, 2026): all pick Devil's Blood with a
-  // CRIT Rate main stat; they differ on DMG % against ATK %.
+  // CRIT Rate main stat; they differ on DMG % against ATK %. Set comparison:
+  // Reinx's damage sheet (Dec 23, 2026), recalculated for this site with the same
+  // CRIT cap and 2-block ATK bonus for every set.
   nitsa: {
     slug: 'nitsa',
     endgame: { critRate: '95% ~ 100%', critDmg: '106% ~ 120%' },
@@ -124,7 +126,9 @@ export const ENDGAME = {
       'CRIT Rate 97–100% with e8=Q# or Marching Beyond Time, 95–100% with Fluff of Fearlessness, 67–74% with an Arc without CRIT Rate.',
       'Use a CRIT DMG main stat instead once CRIT Rate is capped, which A2 or e8=Q# at R5 makes easy.',
       'Skip Psyche and Mental DMG main stats: her damage is split between the two, and CRIT raises both.',
-      'Shadow Creed 2-piece with all 2-block modules is on par with Devil’s Blood, sometimes stronger depending on how invested she is. Quiet Manor is an option if you prefer a boost to her Mental DMG, though in players’ tests all 2-block modules beat it even without a set bonus.',
+      'Shadow Creed 2-piece with all 2-block modules is on par with Devil’s Blood, sometimes stronger depending on how invested she is. It doesn’t need Nova: on enemies without Nova it is 7–9% ahead in the same calcs.',
+      'As main DPS the three sets are about equal: within 2% of each other in Reinx’s calcs (perfect stats, full Quiet Manor stacks, Nova active for Devil’s Blood). Wear the one with your best rolls.',
+      'As sub-DPS use Devil’s Blood or Shadow Creed: Quiet Manor is about 6–8% behind them there, because more of her damage is Psyche. Some players’ tests also put it below all 2-block modules as main DPS.',
     ],
   },
   ellie: {

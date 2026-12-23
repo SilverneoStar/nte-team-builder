@@ -7,12 +7,12 @@
 // Far Side of the Moon.
 
 export const ARC_PASSIVES = {
-  // e8=Q#: release text (Icy Veins, NTEBuild, Dec 23, 2026); fully mixed Crit
-  // DMG from TopUpLive's guide, the rest not published yet.
+  // e8=Q#: release text (Icy Veins, NTEBuild, Dec 23, 2026); fully mixed
+  // values from Icy Veins' Arc list; Reinx's sheet and TopUpLive agree on DMG and Crit DMG.
   'e8-q': {
     name: 'Lone Pawn',
     text: ['Crit Rate +10%.', 'The wearer’s Mental DMG +16% and Psyche DMG +16%.', 'When the wearer deals Mental DMG, their Crit DMG +48% for 25s.'],
-    max: 'Crit DMG +96% (from one guide; the other values aren’t published yet).',
+    max: 'Crit Rate +20%; Mental DMG +32% and Psyche DMG +32%; Crit DMG +96%.',
   },
   // The Flower Theater: preview values, matching in LDShop's guide and
   // miishyagames’ pre-release guide on X (Dec 2026). Not out until Jan 13, 2027.
