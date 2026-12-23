@@ -6,6 +6,8 @@ import { PASSIVES } from '../data/passives.js';
 import BetaHidden from './BetaHidden.jsx';
 import { isBeta, useShowBeta } from '../lib/betaInfo.js';
 import StatText from './StatText.jsx';
+import SkillOrder from './SkillOrder.jsx';
+import { SKILL_PRIORITY } from '../data/skillPriority.js';
 import SkillIcon, { SkillIconCredit } from './SkillIcon.jsx';
 import { fmt } from '../lib/format.js';
 
@@ -52,6 +54,14 @@ export default function SkillsSection({ character }) {
         <h3 id="skills-title" className="mini-title">
           Combat skills <span>max Lv {SKILL_MAX}</span>
         </h3>
+        {SKILL_PRIORITY[character.id] && (
+          <div className="awaken-order">
+            <p className="awaken-order__title">
+              Level-up priority <span>which skills to raise first</span>
+            </p>
+            <SkillOrder character={character} />
+          </div>
+        )}
         <ol className="skill-list">
           {data.combat.map((sk) => (
             <li key={sk.type}>

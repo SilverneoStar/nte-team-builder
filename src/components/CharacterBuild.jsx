@@ -20,6 +20,8 @@ import StatText from './StatText.jsx';
 import GearStats from './GearStats.jsx';
 import CommunityAlt from './CommunityAlt.jsx';
 import { SkillIconCredit } from './SkillIcon.jsx';
+import SkillOrder from './SkillOrder.jsx';
+import { SKILL_PRIORITY } from '../data/skillPriority.js';
 import AwakenChip from './AwakenChip.jsx';
 
 const ACCESS = { limited: 'Limited', paid: 'Paid', pass: 'Battle pass', free: 'F2P', banner: 'Arc banners' };
@@ -212,6 +214,13 @@ export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
               .
             </span>
           </p>
+        </>
+      )}
+
+      {SKILL_PRIORITY[c.id] && (
+        <>
+          <h4 className="micro-title">Skill level-up priority</h4>
+          <SkillOrder character={c} />
         </>
       )}
 
