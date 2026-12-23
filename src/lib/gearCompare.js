@@ -6,8 +6,8 @@
 //
 // Numbers:
 // - Attributes screen: lib/statCalc.js (Lv 80, with the Esper's own bonuses).
-// - In combat: plus the Arc passive (S-rank text at Mixing 1; each extra copy
-//   adds a quarter, so a full Mix doubles it, the usual pattern), the set's
+// - In combat: plus the Arc passive at its Mixing tier (its own fully mixed
+//   values, data/arcMix.js: from 1.3 to 2 times the single copy), the set's
 //   4-piece, the Esper's passives and chosen Awakenings, read from their text
 //   at full stacks (lib/buffText.js). Buffs for some hits count at half.
 // - Damage: ATK × crit × (1 + DMG%) × DEF ignored × RES ignored, relative between sides.
@@ -19,6 +19,7 @@
 import { ARCS, ARC_BY_ID, RECOMMENDED } from '../data/arcs.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ARC_PASSIVES } from '../data/arcPassives.js';
+import { arcTextAt, mixFallback } from '../data/arcMix.js';
 import { AWAKENINGS } from '../data/awakenings.js';
 import { bestBuild } from '../data/bestBuild.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
@@ -104,8 +105,6 @@ export function cartPurpose(id) {
   return `${who ? `For ${who}. ` : ''}${text}`;
 }
 
-const mixScale = (mix) => 1 + (Math.min(5, Math.max(1, mix || 1)) - 1) / 4;
-
 /** Arc picks in the guides' order: signature first, then the recommended list. */
 export function rankedArcs(character) {
   const sig = ARCS.find((a) => a.signature === character.id)?.id;
@@ -179,11 +178,10 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
 
   const a = ARC_BY_ID[build.arc];
   if (a) {
-    const k = mixScale(mix);
-    const list = parseBuffs(ARC_PASSIVES[a.id]?.text ?? [a.passive]).map((b) => ({
-      ...b,
-      value: Math.round(b.value * k * 10) / 10,
-    }));
+    const base = ARC_PASSIVES[a.id]?.text ?? [a.passive];
+    const text = arcTextAt(a.id, base, mix);
+    const k = text ? 1 : mixFallback(mix);
+    const list = parseBuffs(text ?? base).map((b) => ({ ...b, value: Math.round(b.value * k * 10) / 10 }));
     apply(list, () => `${a.name} M${mix}`, 'arc');
     if (!list.length) effects.push({ set: 'arc', slot: 'arc', text: `${a.name}: ${a.passive}`, on: true, other: true });
   }

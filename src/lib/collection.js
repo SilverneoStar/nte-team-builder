@@ -1,5 +1,7 @@
 // Which Espers the player has recruited or wants, kept in this browser only, and
 // which missing ones would add the most to their account (as on the ZZZ builder).
+import { AWAKENINGS, RESONANCES } from '../data/awakenings.js';
+import { AWAKENING_ORDER } from '../data/awakeningOrder.js';
 import { CHARACTERS, CHARACTER_BY_ID, acquisition } from '../data/characters.js';
 import { availability, availabilityWeight } from './availability.js';
 import { strengthOf } from './meta.js';
@@ -441,6 +443,18 @@ export function pullValue(e, owned = null) {
   };
 }
 
+/** What the next copy is for: the next Awakening in the guides' order that isn't on yet, with its effect. */
+function nextAwakening(id, d, build) {
+  const order = AWAKENING_ORDER[id]?.order;
+  if (!order || d >= 6) return null;
+  // The player's own picks when My build lists them all; otherwise assume they followed the order.
+  const on = build?.awakenings?.length === d ? new Set(build.awakenings) : new Set(order.slice(0, d));
+  const aw = AWAKENINGS[id]?.find((x) => x.id === order.find((o) => !on.has(o)));
+  if (!aw) return null;
+  const r = RESONANCES[id]?.find((x) => x.at === d + 1);
+  return `Next in the guides’ order: ${aw.id} ${aw.name}. ${aw.effect}${r ? ` It also turns on ${r.id} ${r.name}: ${r.effect}` : ''}`;
+}
+
 /**
  * Pull value for another copy of an Esper you have: what the next Awakening
  * typically adds, how strong they are and how rare their banner is. Your copies
@@ -511,7 +525,8 @@ export function copyValue(e) {
         : d + 1 === 6
           ? 'A sixth Awakening completes them (A6), often a big step.'
           : 'Each copy unlocks an Awakening of your choice. The first ones usually add the most.',
-    ],
+      nextAwakening(e.character.id, d, build),
+    ].filter(Boolean),
     parts,
     copy: true,
   };

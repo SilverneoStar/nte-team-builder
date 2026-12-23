@@ -24,15 +24,22 @@ function stacksOf(text) {
 export function parseBuffs(texts) {
   const out = [];
   for (const block of texts.filter(Boolean)) {
-    for (const raw of String(block).split(/(?<=[.;])\s+(?=[A-Z])/)) {
+    // "…the whole team’s CRIT DMG +16%, and the wearer gains +32%": the wearer's part is only theirs.
+    const parts = String(block)
+      .split(/(?<=[.;])\s+(?=[A-Z])/)
+      .flatMap((x) => {
+        const cut = x.search(/,? and (?:the wearer|they)(?:’s|'s)?\s/);
+        return cut > 0 && /allies|team/i.test(x.slice(0, cut)) ? [{ s: x.slice(0, cut), all: x }, { s: x.slice(cut), all: x }] : [{ s: x, all: x }];
+      });
+    for (const { s: raw, all } of parts) {
       const s = raw.trim();
       if (!s || /(taken|received|enemy's DMG|enemies deal)/i.test(s)) continue;
       const squad =
-        /(all allies|whole team|the team’s|the team's|team’s|team's|all squad|all party|every ally|allies’|allies')/i.test(
+        /(all allies|all team members|all other team members|whole team|the team’s|the team's|team’s|team's|all squad|all party|every ally|allies’|allies')/i.test(
           s,
         );
-      const multi = /(each|per stack|stacks?|every)/i.test(s);
-      const k = multi ? stacksOf(s) : 1;
+      const multi = /(each|per stack|stacks?|every)/i.test(all);
+      const k = multi ? stacksOf(all) : 1;
       const part = MOVES.test(s.replace(/after (casting|using|the wearer casts|landing)[^,.;]*/gi, ''));
       const push = (stat, value, extra = {}) =>
         value > 0 && out.push({ stat, value: Math.round(value * k * 10) / 10, squad, note: s, ...extra });
@@ -47,17 +54,23 @@ export function parseBuffs(texts) {
       take(new RegExp(`ignores? (?:another )?([\\d.]+)% (${ELS}) RES(?:; ([\\d.]+)% for \\d+s)?`, 'gi'), (m) =>
         push('RES ignored', Math.max(n(m[1]), m[3] ? n(m[3]) : 0) / k, { el: m[2].toLowerCase(), res: true }),
       );
-      take(/ignores? (?:another )?([\d.]+)% (?:of )?(?:enemy |the enemy's |enemy’s )?DEF/gi, (m) =>
+      take(new RegExp(`ignores? (?:another )?([\\d.]+)% of (?:enemy|the enemy['’]s) (${ELS}) RES`, 'gi'), (m) =>
+        push('RES ignored', n(m[1]) / k, { el: m[2].toLowerCase(), res: true }),
+      );
+      take(/ignores? (?:another )?([\d.]+)% (?:of )?(?:enemy |the enemy['’]s |enemy['’]s )?DEF/gi, (m) =>
         push('DEF ignored', n(m[1]) / k),
       );
-      take(new RegExp(`(${ELS}) DMG(?: Bonus)? \\+([\\d.]+)%|\\+([\\d.]+)% (${ELS}) DMG`, 'gi'), (m) =>
+      // "…and the wearer ignores another 10% for 20s": the DEF named just before.
+      if (/DEF/.test(all)) take(/ignores? another ([\d.]+)%(?! \w* ?RES)/gi, (m) => push('DEF ignored', n(m[1]) / k));
+      take(new RegExp(`(${ELS}) (?:Esper Ability )?DMG(?: Bonus)?(?: (?:from|dealt by|against) [^+.;]*?)? \\+([\\d.]+)%|\\+([\\d.]+)% (${ELS}) DMG`, 'gi'), (m) =>
         push('DMG%', n(m[2] ?? m[3]), { el: (m[1] ?? m[4]).toLowerCase(), part }),
       );
       take(/Crit(?:ical)? Rate (?:\+|by )([\d.]+)%|\+([\d.]+)% Crit(?:ical)? Rate/gi, (m) =>
         push('CRIT Rate', n(m[1] ?? m[2])),
       );
       take(/Crit(?:ical)? DMG (?:\+|by )([\d.]+)%|\+([\d.]+)% Crit(?:ical)? DMG/gi, (m) =>
-        push('CRIT DMG', n(m[1] ?? m[2])),
+        // "Ultimate CRIT DMG +22%" only covers those hits.
+        push('CRIT DMG', n(m[1] ?? m[2]), { part: /(Skill|Ultimate|Basic Attack)\s*$/.test(m.at(-1).slice(0, m.at(-2))) }),
       );
       take(/(?:^|[^\w])ATK (?:\+|by )([\d.]+)%|\+([\d.]+)% ATK/g, (m) => push('ATK%', n(m[1] ?? m[2])));
       take(/Max HP (?:\+|by )([\d.]+)%|(?:^|[^\w])HP (?:\+|by )([\d.]+)%/g, (m) => push('HP%', n(m[1] ?? m[2])));
