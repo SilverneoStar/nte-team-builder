@@ -651,7 +651,7 @@ export const GLOSSARY = [
   {
     term: 'Set bonus',
     category: 'Gear',
-    text: 'A Cartridge set’s effect, unlocked when 2 and then 4 modules on the Console use one of that set’s four shapes.',
+    text: 'A Cartridge set’s effect, unlocked when 2 and then all 4 of that set’s module shapes are on the Console. Each shape counts once: a second module of the same shape doesn’t help.',
     related: ['Cartridge', 'Module'],
   },
   {

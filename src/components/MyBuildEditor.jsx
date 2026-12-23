@@ -239,7 +239,7 @@ export default function MyBuildEditor({ character: c, activeTeam, onShare }) {
             {prog && (
               <span className="muted small">
                 {build.cartridge && <CartridgeIcon id={build.cartridge} size={16} />}{' '}
-                {CARTRIDGE_BY_ID[build.cartridge].name}: {Math.min(prog.count, 4)} / 4 set modules
+                {CARTRIDGE_BY_ID[build.cartridge].name}: {Math.min(prog.count, 4)} / 4 set shapes
               </span>
             )}
             <a className="btn btn--quiet console-summary__link" href={`#console-${c.id}`}>
@@ -284,7 +284,12 @@ export default function MyBuildEditor({ character: c, activeTeam, onShare }) {
       <p className="mini-title mybuild__sub">
         Awakenings unlocked{' '}
         <span>
-          A{level} · {level === 0 ? (c.id === 'zero' ? 'none yet' : 'one copy') : `${level} ${awakenUnit(c.id)}${level > 1 ? 's' : ''}`}
+          A{level} ·{' '}
+          {level === 0
+            ? c.id === 'zero'
+              ? 'none yet'
+              : 'one copy'
+            : `${level} ${awakenUnit(c.id)}${level > 1 ? 's' : ''}`}
         </span>
       </p>
       <AwakenLevel id={c.id} name={c.name} />

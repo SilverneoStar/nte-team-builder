@@ -1,7 +1,8 @@
 // Console: a 5x5 grid per character with some cells blocked. Modules (Type II,
 // III, IV = 2, 3, 4 cells) fill the free cells. A Cartridge set's bonus turns on
-// when 2 / 4 placed modules use one of that set's 4 shapes, and each character
-// gets a bonus per module of one Type.
+// when 2 / all 4 of that set's shapes are placed (one module of each; repeats of
+// a shape don't count, checked in-game by the project owner, Dec 24, 2026), and
+// each character gets a bonus per module of one Type.
 // Source (Oct 2026): game data as compiled for the Icy Veins NTE Console Tool
 // (grid layouts, shapes, set shape requirements, specialisations).
 
@@ -128,17 +129,15 @@ export function occupancy(pieces) {
   return grid;
 }
 
-/** Set progress: how many placed modules count toward the cartridge's set. */
+/**
+ * Set progress: how many of the Cartridge's four shapes are on the Console.
+ * A second module of the same shape doesn't count again.
+ */
 export function setProgress(cartridgeId, pieces) {
   const shapes = SET_SHAPES[cartridgeId] ?? [];
   const perShape = Object.fromEntries(shapes.map((s) => [s, 0]));
-  let count = 0;
-  for (const p of pieces) {
-    if (p.shape in perShape) {
-      perShape[p.shape] += 1;
-      count += 1;
-    }
-  }
+  for (const p of pieces) if (p.shape in perShape) perShape[p.shape] += 1;
+  const count = shapes.filter((s) => perShape[s] > 0).length;
   return { shapes, perShape, count, two: count >= 2, four: count >= 4 };
 }
 

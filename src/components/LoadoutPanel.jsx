@@ -83,7 +83,13 @@ export default function LoadoutPanel({ character: c, loadout, teamLoadouts = {},
                   type="button"
                   className="stepper__btn"
                   aria-pressed={loadout.dupes === n}
-                  title={n === 0 ? (c.id === 'zero' ? 'No Mind Shards' : 'No duplicates: one copy') : `${n} ${awakenUnit(c.id)}${n > 1 ? 's' : ''}`}
+                  title={
+                    n === 0
+                      ? c.id === 'zero'
+                        ? 'No Mind Shards'
+                        : 'No duplicates: one copy'
+                      : `${n} ${awakenUnit(c.id)}${n > 1 ? 's' : ''}`
+                  }
                   onClick={() => dispatch({ type: 'setDupes', charId: c.id, dupes: n })}
                 >
                   {n === 0 ? '0' : `+${n}`}
@@ -375,7 +381,7 @@ export default function LoadoutPanel({ character: c, loadout, teamLoadouts = {},
                         </span>
                         {cart && (
                           <span className="muted small">
-                            {cart.name}: {Math.min(setProgress(cart.id, loadout.console).count, 4)} / 4 set modules
+                            {cart.name}: {Math.min(setProgress(cart.id, loadout.console).count, 4)} / 4 set shapes
                           </span>
                         )}
                         {sb && sb.count > 0 && (

@@ -18,6 +18,7 @@
 //   team buffs and Damage (Buff and Survival Espers). Team buffs count by how
 //   many teammates they help, when a team is picked.
 import { ARCS, ARC_BY_ID, RECOMMENDED } from '../data/arcs.js';
+import { setProgress } from '../data/console.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ARC_PASSIVES } from '../data/arcPassives.js';
 import { arcTextAt, mixFallback } from '../data/arcMix.js';
@@ -36,9 +37,6 @@ const DAMAGE_STATS = new Set(['ATK%', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF igno
 // Espers whose damage is split between their own element and Mental: a buff to
 // one of the two counts for half their hits.
 const SPLIT = { nitsa: ['psyche', 'mental'] };
-
-// Suggested layouts that give up the 4-piece for more bonus modules (Nitsa's ten Type II).
-const TWO_PIECE = { nitsa: ['shadow-creed'] };
 
 /** Cartridge main stats that change an Esper's own damage, for the pickers. */
 export const damageMains = (character) => [
@@ -213,7 +211,9 @@ function sideOf(character, { arc, mix = 1, cartridge, main }, kitList, own) {
   if (c) {
     // Street Boxer's always-on CRIT Rate is already on the Attributes screen;
     // its text's first +14% stands for the conditional second one.
-    const has4 = !(TWO_PIECE[character.id] ?? []).includes(c.id);
+    // All 2-block layouts, and own builds still missing a shape, only have the 2-piece or less.
+    const prog = setProgress(c.id, build.pieces ?? []);
+    const has4 = !build.pieces?.length || prog.four;
     const four = has4 ? parseBuffs([c.four]) : [];
     apply(four, () => `${c.name} 4-pc`, 'set');
     if (!has4)
