@@ -101,8 +101,8 @@ export default function CartridgeChecker() {
     saveThresholds(next);
   };
   const builds = useMemo(() => allMyBuilds(), []);
-  // A sub stat can't repeat, or match the Cartridge's main stat.
-  const used = new Set([...form.subs.map((x) => x.stat), form.kind === 'cartridge' ? form.main : null].filter(Boolean));
+  // A sub stat can't repeat, but it can match the Cartridge's main stat.
+  const used = new Set(form.subs.map((x) => x.stat).filter(Boolean));
 
   return (
     <section className="tool dcheck" aria-label="Cartridge checker">
@@ -168,11 +168,9 @@ export default function CartridgeChecker() {
                   <span>Main stat</span>
                   <select value={form.main} onChange={(e) => setForm({ ...form, main: e.target.value })}>
                     <option value="">Pick one</option>
-                    {CARTRIDGE_MAIN_STATS.filter((s) => s === form.main || !form.subs.some((x) => x.stat === s)).map(
-                      (s) => (
-                        <option key={s}>{s}</option>
-                      ),
-                    )}
+                    {CARTRIDGE_MAIN_STATS.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
                   </select>
                 </label>
               </>

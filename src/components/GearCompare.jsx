@@ -4,20 +4,20 @@ import { ARCS, ARC_BY_ID } from '../data/arcs.js';
 import { AWAKENINGS } from '../data/awakenings.js';
 import { CARTRIDGES, CARTRIDGE_BY_ID, cartridgesFor } from '../data/gear.js';
 import { useShowBeta } from '../lib/betaInfo.js';
-import { cartPurpose, compareGear, rankedArcs } from '../lib/gearCompare.js';
+import { cartPurpose, compareGear, critMainRule, damageMains, rankedArcs } from '../lib/gearCompare.js';
 import { loadMyBuilds } from '../lib/myBuilds.js';
 import { ARC_PASSIVES } from '../data/arcPassives.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { PRESETS } from '../data/presets.js';
 import Carousel from './Carousel.jsx';
 
-// Tools page: two Arc + Cartridge set picks on one Esper, side by side.
+// Tools page: two Arc + Cartridge set and main stat picks on one Esper, side by side.
 // How it scores is in lib/gearCompare.js.
 
 const fmt = (k, v) => (k === 'ATK' ? Math.round(v).toLocaleString('en') : `${Math.round(v * 10) / 10}%`);
 
-// Pick an Arc and Cartridges to compare.
-function Picker({ label, value, onChange, character, showBeta }) {
+// Pick an Arc, a Cartridge set and its main stat to compare.
+function Picker({ label, value, onChange, character, showBeta, own }) {
   const ranked = rankedArcs(character);
   const arcs = ARCS.filter((a) => a.type === character.arcType && (!a.upcoming || showBeta));
   const rest = arcs.filter((a) => !ranked.includes(a.id));
@@ -80,6 +80,17 @@ function Picker({ label, value, onChange, character, showBeta }) {
               </option>
             ))}
           </optgroup>
+        </select>
+      </label>
+      <label className="setcmp__field">
+        <span>Main stat</span>
+        <select value={value.main ?? ''} onChange={(e) => onChange({ ...value, main: e.target.value })}>
+          <option value="">{own ? 'My build’s' : 'Suggested'}</option>
+          {damageMains(character).map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
         </select>
       </label>
     </div>
@@ -161,7 +172,7 @@ export function HowItWorks({ k, s, mates = [] }) {
       {c && (
         <Piece
           title={c.name}
-          extra={`Cartridge set · 2-piece: ${c.two}`}
+          extra={`Cartridge set${s.main ? ` · Main stat: ${s.main}` : ''} · 2-piece: ${c.two}`}
           purpose={cartPurpose(c.id)}
           lines={[c.four]}
           effects={fx('set')}
@@ -229,6 +240,7 @@ export default function GearCompare({ character: c }) {
     [c, A, B, awakened, useMine, canUseMine, mine, mates],
   );
 
+  const crit = res ? critMainRule(res.A, res.B) : null;
   let verdict = null;
   if (res) {
     const d = res.B.fit - res.A.fit;
@@ -255,7 +267,7 @@ export default function GearCompare({ character: c }) {
         {useMine && canUseMine
           ? 'Your build’s Cartridge and module stats on both sides'
           : 'The best build for each side’s picks (suggested Console layout, best S-rank stats)'}
-        , so the difference comes from the Arc and set.
+        , so the difference comes from the Arc, the set and its main stat.
       </p>
       {canUseMine ? (
         <label className="setcmp__mine">
@@ -298,12 +310,33 @@ export default function GearCompare({ character: c }) {
         </label>
       )}
       <div className="setcmp__picks">
-        <Picker label="A" value={A} character={c} showBeta={showBeta} onChange={(v) => setPair({ A: v, B })} />
+        <Picker
+          label="A"
+          value={A}
+          character={c}
+          showBeta={showBeta}
+          own={useMine && canUseMine}
+          onChange={(v) => setPair({ A: v, B })}
+        />
         <span className="setcmp__vs" aria-hidden="true">
           vs
         </span>
-        <Picker label="B" value={B} character={c} showBeta={showBeta} onChange={(v) => setPair({ A, B: v })} />
+        <Picker
+          label="B"
+          value={B}
+          character={c}
+          showBeta={showBeta}
+          own={useMine && canUseMine}
+          onChange={(v) => setPair({ A, B: v })}
+        />
       </div>
+      <button
+        type="button"
+        className="btn btn--quiet btn--small setcmp__crit"
+        onClick={() => setPair({ A: { ...A, main: 'CRIT Rate' }, B: { ...A, main: 'CRIT DMG' } })}
+      >
+        CRIT Rate or CRIT DMG main stat?
+      </button>
 
       {!res && <p className="muted small">This Esper has no Console data yet, so there’s nothing to compare.</p>}
       {res && (
@@ -312,6 +345,23 @@ export default function GearCompare({ character: c }) {
             <b>{verdict.text}</b>
             <span>{verdict.sub}</span>
           </div>
+          {crit && (
+            <p className="muted small">
+              CRIT DMG wins from about {crit.need}% CRIT Rate in combat without a CRIT Rate Cartridge. This setup has{' '}
+              {crit.have}%.
+            </p>
+          )}
+          {[
+            ['A', res.A],
+            ['B', res.B],
+          ].map(
+            ([k, s]) =>
+              s.critOver > 0 && (
+                <p key={k} className="muted small">
+                  {k} has {s.critOver}% CRIT Rate over the 100% cap, which does nothing.
+                </p>
+              ),
+          )}
           <div className="setcmp__kpis">
             {[
               ['A', res.A],

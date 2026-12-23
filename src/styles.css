@@ -14300,6 +14300,10 @@ th[aria-sort='descending'] .th-btn {
   grid-template-columns: 1fr 72px;
   gap: 8px;
 }
+.setcmp__crit {
+  display: block;
+  margin: 12px auto;
+}
 .setcmp__ms {
   max-width: 260px;
   margin: 0 0 12px;

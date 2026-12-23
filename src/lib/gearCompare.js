@@ -1,4 +1,4 @@
-// Compares two gear picks (an Arc at a mixing level + a Cartridge set) on one
+// Compares two gear picks (an Arc at a mixing level + a Cartridge set and main stat) on one
 // Esper, for the Tools page. Each side is the best build for its picks: the
 // suggested Console layout for that set and the recommended stats at their
 // best S-rank values (data/bestBuild.js), so the difference comes from the
@@ -8,7 +8,8 @@
 // - Attributes screen: lib/statCalc.js (Lv 80, with the Esper's own bonuses).
 // - In combat: plus the Arc passive at its Mixing tier (its own fully mixed
 //   values, data/arcMix.js: from 1.3 to 2 times the single copy), the set's
-//   4-piece, the Esper's passives and chosen Awakenings, read from their text
+//   4-piece, the Esper's passives, chosen Awakenings and their 3- and
+//   6-awakening bonuses, read from their text
 //   at full stacks (lib/buffText.js). Buffs for some hits count at half.
 // - Damage: ATK × crit × (1 + DMG%) × DEF ignored × RES ignored, relative between sides.
 // - Fit: 0–100 from what the gear gives, not from guide rankings: 40 from
@@ -20,8 +21,9 @@ import { ARCS, ARC_BY_ID, RECOMMENDED } from '../data/arcs.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ARC_PASSIVES } from '../data/arcPassives.js';
 import { arcTextAt, mixFallback } from '../data/arcMix.js';
-import { AWAKENINGS } from '../data/awakenings.js';
+import { AWAKENINGS, RESONANCES } from '../data/awakenings.js';
 import { bestBuild } from '../data/bestBuild.js';
+import { cartStatMax } from '../data/cartValues.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
 import { CARTRIDGE_BY_ID, cartridgesFor } from '../data/gear.js';
 import { PASSIVES } from '../data/passives.js';
@@ -30,6 +32,23 @@ import { computeStats } from './statCalc.js';
 
 const cap = (x) => `${x[0].toUpperCase()}${x.slice(1)}`;
 const DAMAGE_STATS = new Set(['ATK%', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored', 'RES ignored']);
+
+// Espers whose damage is split between their own element and Mental: a buff to
+// one of the two counts for half their hits.
+const SPLIT = { nitsa: ['psyche', 'mental'] };
+
+// Suggested layouts that give up the 4-piece for more bonus modules (Nitsa's ten Type II).
+const TWO_PIECE = { nitsa: ['shadow-creed'] };
+
+/** Cartridge main stats that change an Esper's own damage, for the pickers. */
+export const damageMains = (character) => [
+  'CRIT Rate',
+  'CRIT DMG',
+  'ATK%',
+  ...(SPLIT[character.id] ?? [character.element])
+    .filter(Boolean)
+    .map((e) => `${ELEMENT_BY_ID[e]?.name ?? cap(e)} DMG%`),
+];
 
 /** Whether a team buff helps this Esper. */
 export function helps(e, c) {
@@ -124,26 +143,30 @@ function withOwnRolls(build, own) {
   };
 }
 
-function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
+function sideOf(character, { arc, mix = 1, cartridge, main }, kitList, own) {
   const best = bestBuild(character, { cartridge, arc });
   if (!best) return null;
   // Your saved build as it is when this side matches its set; otherwise your rolls on this set's layout.
-  const build = !own
+  let build = !own
     ? best
     : own.cartridge === cartridge && own.pieces?.length
       ? { ...own, arc: best.arc }
       : withOwnRolls(best, own);
+  // A picked main stat replaces the build's; the sub stats stay, so only the main stat changes.
+  const cs = build.cartStats;
+  if (main && main !== cs?.main?.stat)
+    build = { ...build, cartStats: { subs: [], ...cs, main: { stat: main, value: cartStatMax('main', main) } } };
   const stats = computeStats(character, build, '80', { abilityBonus: true });
   if (!stats) return null;
-  const row = (s) => stats.rows.find((r) => r.stat === s)?.total ?? 0;
-  const elName = ELEMENT_BY_ID[character.element]?.name;
-  const el = character.element;
+  const row = (s) => stats.rows.find((r) => r.stat === s)?.total ?? stats.other.find((r) => r.stat === s)?.value ?? 0;
+  const els = SPLIT[character.id] ?? [character.element];
   const screen = {
     ATK: row('ATK'),
     HP: row('HP'),
     'CRIT Rate': row('CRIT Rate'),
     'CRIT DMG': row('CRIT DMG'),
-    'DMG%': row(`${elName} DMG%`) + row('DMG%'),
+    'DMG%':
+      row('DMG%') + els.reduce((t, e) => t + row(`${ELEMENT_BY_ID[e]?.name ?? cap(e ?? '')} DMG%`), 0) / els.length,
   };
   const combat = { 'ATK%': 0, 'CRIT Rate': 0, 'CRIT DMG': 0, 'DMG%': 0, 'DEF ignored': 0, 'RES ignored': 0, 'HP%': 0 };
   const squad = { 'ATK%': 0, 'CRIT DMG': 0, 'DMG%': 0 };
@@ -153,9 +176,10 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
   const nice = { 'ATK%': 'ATK', 'DMG%': 'DMG', 'HP%': 'HP' };
   const apply = (list, label, set) => {
     for (const e of list) {
-      const why = e.el && e.el !== el ? `${cap(e.el)} hits only` : null;
+      const why = e.el && !els.includes(e.el) ? `${cap(e.el)} hits only` : null;
       const ok = !why;
-      if (ok) combat[e.stat] += e.part ? e.value / 2 : e.value;
+      const part = e.part || (!!e.el && els.length > 1);
+      if (ok) combat[e.stat] += part ? e.value / 2 : e.value;
       if (e.squad && e.stat in squad) squad[e.stat] += e.value;
       if (e.squad) squadList.push({ ...e, from: label(e) });
       const text = e.res
@@ -171,7 +195,7 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
         text: `${label(e)}: ${text}${e.squad ? ' · team' : ''}`,
         on: ok,
         why,
-        part: e.part,
+        part,
       });
     }
   };
@@ -189,16 +213,26 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
   if (c) {
     // Street Boxer's always-on CRIT Rate is already on the Attributes screen;
     // its text's first +14% stands for the conditional second one.
-    const four = parseBuffs([c.four]);
+    const has4 = !(TWO_PIECE[character.id] ?? []).includes(c.id);
+    const four = has4 ? parseBuffs([c.four]) : [];
     apply(four, () => `${c.name} 4-pc`, 'set');
-    if (!four.length)
+    if (!has4)
+      effects.push({
+        set: 'set',
+        slot: 'set',
+        text: `${c.name}: 4-piece`,
+        on: false,
+        why: 'this layout uses the 2-piece only',
+      });
+    else if (!four.length)
       effects.push({ set: 'set', slot: 'set', text: `${c.name} 4-pc: ${c.four}`, on: true, other: true });
   }
   apply(kitList, (e) => `${character.name}’s ${e.from}`, 'kit');
 
   // In-combat ATK% adds on base ATK (character + Arc), like the screen's ATK%.
   const atk = screen.ATK + Math.round(((stats.rows.find((r) => r.stat === 'ATK')?.base ?? 0) * combat['ATK%']) / 100);
-  const cr = Math.min(100, screen['CRIT Rate'] + combat['CRIT Rate']);
+  const crRaw = screen['CRIT Rate'] + combat['CRIT Rate'];
+  const cr = Math.min(100, crRaw);
   const cd = screen['CRIT DMG'] + combat['CRIT DMG'];
   const dmgPct = screen['DMG%'] + combat['DMG%'];
   // DMG% shares a bucket with team buffs, so a typical +40% already in the
@@ -217,6 +251,8 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
   return {
     arc: build.arc,
     cartridge: build.cartridge,
+    main: build.cartStats?.main?.stat ?? null,
+    critOver: Math.max(0, Math.round((crRaw - 100) * 10) / 10),
     mix,
     rankArc: arcs.indexOf(build.arc),
     rankSet: sets.indexOf(build.cartridge),
@@ -236,7 +272,7 @@ function sideOf(character, { arc, mix = 1, cartridge }, kitList, own) {
   };
 }
 
-/** One side on its own (for comparing two whole builds): picks { arc, mix, cartridge }, own = a saved build or null. */
+/** One side on its own (for comparing two whole builds): picks { arc, mix, cartridge, main }, own = a saved build or null. */
 export const gearSide = (character, picks, awakened = [], own = null) =>
   sideOf(character, picks, kitList(character, awakened), own);
 
@@ -250,7 +286,31 @@ export function kitList(character, awakened = []) {
     if (awakened.includes(aw.id))
       out.push(...parseBuffs([aw.effect]).map((b) => ({ ...b, from: `${aw.id} ${aw.name}` })));
   }
+  for (const r of RESONANCES[character.id] ?? []) {
+    if (awakened.length >= r.at)
+      out.push(...parseBuffs([r.effect]).map((b) => ({ ...b, from: `${r.at} awakenings ${r.name}` })));
+  }
   return out;
+}
+
+/**
+ * CRIT Rate against CRIT DMG as the only difference: how much CRIT Rate the
+ * Esper needs before the Cartridge's main stat for CRIT DMG to win, and what
+ * they have. Null when anything else differs too.
+ */
+export function critMainRule(A, B) {
+  if (A.arc !== B.arc || A.mix !== B.mix || A.cartridge !== B.cartridge) return null;
+  const dmg = [A, B].find((s) => s.main === 'CRIT DMG');
+  const rate = [A, B].find((s) => s.main === 'CRIT Rate');
+  if (!dmg || !rate) return null;
+  const cd = dmg.inCombat['CRIT DMG'];
+  const dCd = cd - rate.inCombat['CRIT DMG'];
+  const dCr = rate.inCombat['CRIT Rate'] + rate.critOver - dmg.inCombat['CRIT Rate'] - dmg.critOver;
+  if (dCd <= 0 || dCr <= 0 || cd <= dCd) return null;
+  // Below the cap both stats count in full; past it, the CRIT Rate main stat only fills up to 100%.
+  const open = ((cd - dCd) * dCr) / dCd;
+  const need = open + dCr <= 100 ? open : 100 * (1 - dCd / cd);
+  return { need: Math.round(need), have: Math.round((dmg.inCombat['CRIT Rate'] + dmg.critOver) * 10) / 10 };
 }
 
 /**

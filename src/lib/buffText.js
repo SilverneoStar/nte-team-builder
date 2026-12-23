@@ -29,10 +29,16 @@ export function parseBuffs(texts) {
       .split(/(?<=[.;])\s+(?=[A-Z])/)
       .flatMap((x) => {
         const cut = x.search(/,? and (?:the wearer|they)(?:’s|'s)?\s/);
-        return cut > 0 && /allies|team/i.test(x.slice(0, cut)) ? [{ s: x.slice(0, cut), all: x }, { s: x.slice(cut), all: x }] : [{ s: x, all: x }];
+        return cut > 0 && /allies|team/i.test(x.slice(0, cut))
+          ? [
+              { s: x.slice(0, cut), all: x },
+              { s: x.slice(cut), all: x },
+            ]
+          : [{ s: x, all: x }];
       });
     for (const { s: raw, all } of parts) {
-      const s = raw.trim();
+      // "DMG +18%, rising to 36% against …": full stacks takes the higher one.
+      const s = raw.trim().replace(/\+[\d.]+%, rising to ([\d.]+)%/g, '+$1%');
       if (!s || /(taken|received|enemy's DMG|enemies deal)/i.test(s)) continue;
       const squad =
         /(all allies|all team members|all other team members|whole team|the team’s|the team's|team’s|team's|all squad|all party|every ally|allies’|allies')/i.test(
@@ -62,15 +68,21 @@ export function parseBuffs(texts) {
       );
       // "…and the wearer ignores another 10% for 20s": the DEF named just before.
       if (/DEF/.test(all)) take(/ignores? another ([\d.]+)%(?! \w* ?RES)/gi, (m) => push('DEF ignored', n(m[1]) / k));
-      take(new RegExp(`(${ELS}) (?:Esper Ability )?DMG(?: Bonus)?(?: (?:from|dealt by|against) [^+.;]*?)? \\+([\\d.]+)%|\\+([\\d.]+)% (${ELS}) DMG`, 'gi'), (m) =>
-        push('DMG%', n(m[2] ?? m[3]), { el: (m[1] ?? m[4]).toLowerCase(), part }),
+      take(
+        new RegExp(
+          `(${ELS}) (?:Esper Ability )?DMG(?: Bonus)?(?: (?:from|dealt by|against) [^+.;]*?)? \\+([\\d.]+)%|\\+([\\d.]+)% (${ELS}) DMG`,
+          'gi',
+        ),
+        (m) => push('DMG%', n(m[2] ?? m[3]), { el: (m[1] ?? m[4]).toLowerCase(), part }),
       );
       take(/Crit(?:ical)? Rate (?:\+|by )([\d.]+)%|\+([\d.]+)% Crit(?:ical)? Rate/gi, (m) =>
         push('CRIT Rate', n(m[1] ?? m[2])),
       );
       take(/Crit(?:ical)? DMG (?:\+|by )([\d.]+)%|\+([\d.]+)% Crit(?:ical)? DMG/gi, (m) =>
         // "Ultimate CRIT DMG +22%" only covers those hits.
-        push('CRIT DMG', n(m[1] ?? m[2]), { part: /(Skill|Ultimate|Basic Attack)\s*$/.test(m.at(-1).slice(0, m.at(-2))) }),
+        push('CRIT DMG', n(m[1] ?? m[2]), {
+          part: /final hits/i.test(s) || /(Skill|Ultimate|Basic Attack)\s*$/.test(m.at(-1).slice(0, m.at(-2))),
+        }),
       );
       take(/(?:^|[^\w])ATK (?:\+|by )([\d.]+)%|\+([\d.]+)% ATK/g, (m) => push('ATK%', n(m[1] ?? m[2])));
       take(/Max HP (?:\+|by )([\d.]+)%|(?:^|[^\w])HP (?:\+|by )([\d.]+)%/g, (m) => push('HP%', n(m[1] ?? m[2])));

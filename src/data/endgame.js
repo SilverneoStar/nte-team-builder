@@ -126,7 +126,7 @@ export const ENDGAME = {
     cartridges: ["Devil's Blood: Curse", 'Shadow Creed', 'Quiet Manor'],
     notes: [
       'CRIT Rate 97–100% with e8=Q# or Marching Beyond Time, 95–100% with Fluff of Fearlessness, 67–74% with an Arc without CRIT Rate.',
-      'Use a CRIT DMG main stat instead once CRIT Rate is capped, which A2 or e8=Q# at R5 makes easy.',
+      'Switch to a CRIT DMG main stat only when you have about 75–80% CRIT Rate in combat without a CRIT Rate Cartridge. With e8=Q# that takes A2 or Mixing 5, and CRIT Rate on nearly every module; below that, CRIT Rate does more damage. Compare gear on the Tools page checks your own build.',
       'Skip Psyche and Mental DMG main stats: her damage is split between the two, and CRIT raises both.',
       'Shadow Creed 2-piece with all 2-block modules is on par with Devil’s Blood, sometimes stronger depending on how invested she is. It doesn’t need Nova: on enemies without Nova it is 7–9% ahead in the same calcs.',
       'As main DPS the three sets are about equal: within 2% of each other in Reinx’s calcs (perfect stats, full Quiet Manor stacks, Nova active for Devil’s Blood). Wear the one with your best rolls.',
