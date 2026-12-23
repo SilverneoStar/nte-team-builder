@@ -10,6 +10,7 @@ export const ARC_MIX = {
   'contemplative-cat': [[2.5, 4.5]],
   'day-off': [[30, 50]],
   'dotted-horizon': [[28, 56], [2, 4]],
+  'e8-q': [[10, 20], [16, 32], [16, 32], [48, 96]],
   'echoes-on-hold': [[15, 30], [12, 20], [10, 20], [8, 20]],
   'eternal-waltz': [[20, 32], [10, 18]],
   'fluff-of-fearlessness': [[25, 45]],
