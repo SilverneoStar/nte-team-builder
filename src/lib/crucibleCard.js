@@ -1,6 +1,7 @@
 // Draws the reader's Hunter's Crucible card ("Your teams" on the Endgame tab):
 // one tile per boss they filled in, with the team, difficulty and score, and the
 // total across bosses. Same look as the farming cards (charcoal panels, silver frame).
+import { cardContext } from './cardTheme.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { CRUCIBLE } from '../data/crucible.js';
 import { portraitPath } from './portraits.js';
@@ -48,7 +49,7 @@ function circle(ctx, img, x, y, d, ring) {
 }
 
 /** Renders the card, or null when nothing is filled in. */
-export async function renderCrucibleCard(mine, { base = '/', scale = 2 } = {}) {
+export async function renderCrucibleCard(mine, { base = '/', scale = 2, theme = 'dark' } = {}) {
   const filled = filledStages(mine, CRUCIBLE.stages);
   if (!filled.length) return null;
   await Promise.all([ensureFonts(base), loadLinkArt(base)]);
@@ -66,7 +67,7 @@ export async function renderCrucibleCard(mine, { base = '/', scale = 2 } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * scale);
   canvas.height = Math.round(H * scale);
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = 'high';
   clipCard(ctx, W, H);

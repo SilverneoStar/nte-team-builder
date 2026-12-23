@@ -2,6 +2,7 @@
 // (fonts, frames, rank badges, Cortado) the other cards reuse. No libraries:
 // plain Canvas 2D, so the image looks the same in every browser and works
 // offline. Loaded only when an image is exported.
+import { cardContext, keepColors, kept } from './cardTheme.js';
 import { shortCandidates } from './textFit.js';
 import { loadImage } from './loadImage.js';
 // Export options moved to exportSettings.js; re-exported so older imports keep working.
@@ -80,7 +81,7 @@ const STAT_SHORT = {
 };
 
 /** Cortado's face screen (mascot drawn at x, y, size) with a synergy rank letter. */
-export function rankFace(ctx, rank, x, y, size) {
+export const rankFace = kept(function rankFace(ctx, rank, x, y, size) {
   const k = size / 64;
   ctx.save();
   ctx.translate(x, y);
@@ -115,7 +116,7 @@ export function rankFace(ctx, rank, x, y, size) {
     ctx.stroke(drop);
   }
   ctx.restore();
-}
+});
 
 // Cortado, the site mascot, as a little sticker on every exported card.
 export function drawMascot(ctx, img, x, y, size) {
@@ -141,7 +142,7 @@ export async function loadMetal(base) {
   return brushed;
 }
 // A metal strip.
-export function metalStrip(ctx, x, y, w, h, color, vertical = false) {
+export const metalStrip = kept(function metalStrip(ctx, x, y, w, h, color, vertical = false) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
@@ -171,7 +172,7 @@ export function metalStrip(ctx, x, y, w, h, color, vertical = false) {
   ctx.fillStyle = g;
   ctx.fillRect(x, y, w, h);
   ctx.restore();
-}
+});
 
 /**
  * Character portrait in a rounded frame (a circle when r is half the size):
@@ -291,6 +292,7 @@ function pressSymbols(ctx, img, x, y, w, h, i) {
   ctx.save();
   roundRect(ctx, x + 60, y, w - 120, h, h / 2);
   ctx.clip();
+  if (ctx.cardTheme === 'light') ctx.globalAlpha *= 0.4;
   for (const p of PRESS) {
     const t = tint(img, p.color);
     for (let sx = x + 60 + (PRESS_X[i % PRESS_X.length] % sw); sx < x + w; sx += sw) {
@@ -349,7 +351,7 @@ export function rolesWidth(ctx, roles, icons, { font, size = 20, gap = 6, sep = 
 }
 
 /** Gold module squares at grid cells [[row, col], …]. */
-export function goldCells(ctx, x, y, cells, size, gap) {
+export const goldCells = kept(function goldCells(ctx, x, y, cells, size, gap) {
   for (const [r, c] of cells) {
     const cx = x + c * (size + gap);
     const cy = y + r * (size + gap);
@@ -360,7 +362,7 @@ export function goldCells(ctx, x, y, cells, size, gap) {
     roundRect(ctx, cx, cy, size, size, Math.max(2, size * 0.18));
     ctx.fill();
   }
-}
+});
 
 /** Role icons for a character's roles: { role: img }. */
 export async function loadRoleIcons(base, roles) {
@@ -471,7 +473,12 @@ export function clipCard(ctx, w, h, radius = FRAME_RADIUS) {
 }
 
 // The silver frame.
-export function drawSilverFrame(ctx, w, h, { width = FRAME_WIDTH, radius = FRAME_RADIUS } = {}) {
+export const drawSilverFrame = kept(function drawSilverFrame(
+  ctx,
+  w,
+  h,
+  { width = FRAME_WIDTH, radius = FRAME_RADIUS } = {},
+) {
   const ring = () => {
     ctx.beginPath();
     roundRectPath(ctx, 0, 0, w, h, radius);
@@ -549,7 +556,7 @@ export function drawSilverFrame(ctx, w, h, { width = FRAME_WIDTH, radius = FRAME
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.restore();
-}
+});
 
 // Sub-path version of roundRect (no beginPath), so paths can be combined.
 function roundRectPath(ctx, x, y, w, h, r) {
@@ -671,8 +678,14 @@ async function awakeningIcons(characterId) {
  * (and the id beside it when there's room); taken ones are lit in the element
  * colour, the rest dimmed. Without an icon: the plain "A1" pill.
  */
-function awTile(ctx, px, py, w, h, id, on, el, icon, font) {
+const awTile = kept(function awTile(ctx, px, py, w, h, id, on, el, icon, font) {
   ctx.save();
+  if (ctx.cardTheme === 'light') {
+    // White icons need their dark tile on the light card.
+    ctx.fillStyle = '#26272e';
+    roundRect(ctx, px, py, w, h, 7);
+    ctx.fill();
+  }
   if (!icon) {
     ctx.fillStyle = on ? el : 'rgba(255, 255, 255, 0.06)';
     roundRect(ctx, px, py, w, h, 6);
@@ -709,7 +722,7 @@ function awTile(ctx, px, py, w, h, id, on, el, icon, font) {
     ctx.fillText(id, (ix + is + px + w) / 2, py + h / 2 + 1);
   }
   ctx.restore();
-}
+});
 
 // Member panel metrics per layout (offsets from the panel top).
 const METRICS = {
@@ -834,9 +847,9 @@ function gearTiles(ctx, x, y, w, o) {
  * team: { name, members, loadouts }; base: URL prefix for /characters/<id>.webp;
  * layout: 'row' (1x4, default) or 'grid' (2x2).
  */
-export async function renderTeamCard(team, { base = '/', layout = 'row', scale = 2 } = {}) {
+export async function renderTeamCard(team, { base = '/', layout = 'row', scale = 2, theme = 'dark' } = {}) {
   // The simplified card (trading cards in a binder) has its own file, loaded only when picked.
-  if (layout === 'simple') return (await import('./teamCardSimple.js')).renderSimpleCard(team, { base, scale });
+  if (layout === 'simple') return (await import('./teamCardSimple.js')).renderSimpleCard(team, { base, scale, theme });
   await loadLinkArt(base);
   const side = layout === 'side';
   const grid = layout === 'grid' || side;
@@ -899,7 +912,7 @@ export async function renderTeamCard(team, { base = '/', layout = 'row', scale =
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * scale);
   canvas.height = Math.round(H * scale);
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   // Best resampling when portraits are scaled onto the card.
   ctx.imageSmoothingEnabled = true;
@@ -1490,7 +1503,7 @@ export async function renderTeamCard(team, { base = '/', layout = 'row', scale =
   const Q = grid && !side ? 116 : side ? 112 : 92;
   const qx = W - PAD - Q;
   const qy = H - 18 - Q;
-  drawQR(ctx, qrText('team', code), qx, qy, Q);
+  keepColors(ctx, () => drawQR(ctx, qrText('team', code), qx, qy, Q));
   if (ctx.canvas.dataset) ctx.canvas.dataset.code = qrText('team', code);
   const RX = qx - 18; // right edge for the links and the printed code
   ctx.font = `500 12px ${BODY}`;
@@ -1525,7 +1538,7 @@ export async function renderTeamCard(team, { base = '/', layout = 'row', scale =
   const linksY = codeTop - codeSize - 10;
   const linksW = measureLinksLine(ctx, { font: linksFont, iconSize: 13, gap: 18 });
   let legalY = sideBySide ? H - 24 : linksY;
-  if (!sideBySide && PAD + legalW + 24 > RX - linksW) legalY = linksY - 18;
+  if (!sideBySide && PAD + legalW + 24 > RX - linksW) legalY = linksY - 26; // clear of the heart beside the site link
   ctx.fillStyle = C.muted;
   ctx.font = `500 12px ${BODY}`;
   ctx.fillText(LEGAL, PAD, legalY);

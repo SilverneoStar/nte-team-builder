@@ -1,6 +1,7 @@
 // The simplified team image: four Espers as holo trading cards in a binder
 // page, gear on the card backs below, and reactions, elements and roles at
 // the bottom. Same data as the other layouts, drawn at 1288×725.
+import { cardContext, keepColors, kept } from './cardTheme.js';
 import { loadImage } from './loadImage.js';
 import { loadArcArt } from './arcPlayer.js';
 import { faceY, portraitPath } from './portraits.js';
@@ -73,7 +74,7 @@ function foil(ctx, x, y, w, h) {
 }
 
 /** A tilted sticker with text, centred on (cx, cy). */
-function sticker(ctx, text, cx, cy, deg, { fill, fg, font, h, padX = 12, small, smallFont }) {
+const sticker = kept(function sticker(ctx, text, cx, cy, deg, { fill, fg, font, h, padX = 12, small, smallFont }) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate((deg * Math.PI) / 180);
@@ -100,7 +101,7 @@ function sticker(ctx, text, cx, cy, deg, { fill, fg, font, h, padX = 12, small, 
     spaced(ctx, small, -sw / 2, h / 2 - 8, 2);
   }
   ctx.restore();
-}
+});
 
 /** One trading card in its binder pocket. */
 function tradingCard(ctx, x, y, w, h, c, { art, elIcon, roleIcon, lo, ace }) {
@@ -132,7 +133,7 @@ function tradingCard(ctx, x, y, w, h, c, { art, elIcon, roleIcon, lo, ace }) {
   ctx.shadowColor = 'rgba(0,0,0,0.55)';
   ctx.shadowBlur = 22;
   ctx.shadowOffsetY = 12;
-  ctx.fillStyle = foil(ctx, fx, fy, fw, fh);
+  ctx.fillStyle = keepColors(ctx, () => foil(ctx, fx, fy, fw, fh));
   roundRect(ctx, fx, fy, fw, fh, 12);
   ctx.fill();
   ctx.restore();
@@ -384,7 +385,7 @@ function chip(ctx, text, x, y) {
   return x + w + 8;
 }
 
-export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
+export async function renderSimpleCard(team, { base = '/', scale = 2, theme = 'dark' } = {}) {
   await ensureFonts(base);
   if (document.fonts?.load) await document.fonts.load(`900 54px ${HEAD}`).catch(() => null);
   const members = team.members.map((id) => (id ? CHARACTER_BY_ID[id] : null));
@@ -414,7 +415,7 @@ export async function renderSimpleCard(team, { base = '/', scale = 2 } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * scale);
   canvas.height = Math.round(H * scale);
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';

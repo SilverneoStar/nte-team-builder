@@ -1,6 +1,7 @@
 // Draws a shareable "materials to farm" card for one character: everything
 // needed to ascend them to Lv 80 and max their skills, grouped by where each
 // material is farmed. Same look as the build card (charcoal panels, silver frame).
+import { cardContext } from './cardTheme.js';
 import { loadArcArt } from './arcPlayer.js';
 import { portraitPath } from './portraits.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
@@ -325,7 +326,7 @@ function drawSubs(ctx, subs, x, y, w, limit, label) {
 }
 
 /** Renders the farm card and returns the canvas (null without material data). */
-export async function renderFarmCard(character, { base = '/', scale = 2, format = 'wide' } = {}) {
+export async function renderFarmCard(character, { base = '/', scale = 2, format = 'wide', theme = 'dark' } = {}) {
   await loadLinkArt(base);
   const ig = format === 'ig';
   const W = ig ? IG_W : FARM_W;
@@ -386,7 +387,7 @@ export async function renderFarmCard(character, { base = '/', scale = 2, format 
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * scale);
   canvas.height = Math.round(H * scale);
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = 'high';
   clipCard(ctx, W, H);
@@ -580,7 +581,7 @@ function circleImage(ctx, img, x, y, d, ring) {
 }
 
 /** Renders the farming card for one Arc (Lv 20 → 80), or null without data. */
-export async function renderArcFarmCard(arc, { base = '/', scale = 2, format = 'wide' } = {}) {
+export async function renderArcFarmCard(arc, { base = '/', scale = 2, format = 'wide', theme = 'dark' } = {}) {
   await loadLinkArt(base);
   const ig = format === 'ig';
   const W = ig ? IG_W : FARM_W;
@@ -624,7 +625,7 @@ export async function renderArcFarmCard(arc, { base = '/', scale = 2, format = '
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * scale);
   canvas.height = Math.round(H * scale);
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = 'high';
   clipCard(ctx, W, H);

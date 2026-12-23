@@ -2,6 +2,7 @@
 // Character Guide screen: portrait on the left, a header strip with the
 // Console bonus, build stats / Arc / Cartridge panels, and a Console
 // Development panel with current and recommended modules plus the grid.
+import { cardContext, keepColors, kept } from './cardTheme.js';
 import { loadArcArt } from './arcPlayer.js';
 import { portraitPath } from './portraits.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
@@ -204,7 +205,9 @@ function moduleTile(ctx, x, y, size, shape, level) {
     ctx.fillStyle = K.pink;
     roundRect(ctx, x + size - bw - 3, y - 7, bw, 18, 9);
     ctx.fill();
-    ctx.fillStyle = '#fff';
+    keepColors(ctx, () => {
+      ctx.fillStyle = '#fff';
+    });
     ctx.textAlign = 'center';
     ctx.fillText(t, x + size - bw / 2 - 3, y + 6.5);
     ctx.textAlign = 'left';
@@ -426,7 +429,7 @@ function roundedPolygon(ctx, pts, radius) {
 
 // The 5x5 template: each module is one gold block, seams between modules,
 // blocked cells left as faint outlines.
-function consoleGrid(ctx, x, y, cell, layout, pieces) {
+const consoleGrid = kept(function consoleGrid(ctx, x, y, cell, layout, pieces) {
   const mask = maskOf(layout);
   const occ = occupancy(pieces);
   const gap = 5;
@@ -538,7 +541,7 @@ function consoleGrid(ctx, x, y, cell, layout, pieces) {
     ctx.stroke();
   });
   return CONSOLE_SIZE * cell + (CONSOLE_SIZE - 1) * gap;
-}
+});
 
 // A flat Awakening badge, like the game's Awakening screen: dark disc, thick
 // glowing ring in the element colour. `first` adds a stronger glow and a check badge.
@@ -558,7 +561,7 @@ export async function loadAwakeningIcons(characterId) {
  * One step of the awakening order: the orb with the game's awakening icon and a
  * small "A1" tag on its lower edge, or just the "A1" label when there's no icon.
  */
-export function drawAwakenStep(ctx, cx, cy, d, color, first, id, icon, tagScale = 0.25) {
+export const drawAwakenStep = kept(function drawAwakenStep(ctx, cx, cy, d, color, first, id, icon, tagScale = 0.25) {
   drawOrb(ctx, cx, cy, d / 2, color, first);
   ctx.save();
   ctx.textAlign = 'center';
@@ -588,10 +591,10 @@ export function drawAwakenStep(ctx, cx, cy, d, color, first, id, icon, tagScale 
   ctx.fillStyle = '#ffffff';
   ctx.fillText(id, cx, ty + h * 0.76);
   ctx.restore();
-}
+});
 
 // An awakening orb.
-export function drawOrb(ctx, cx, cy, r, color, first) {
+export const drawOrb = kept(function drawOrb(ctx, cx, cy, r, color, first) {
   const ring = Math.max(3, r * 0.17);
   ctx.save();
   // Outer glow
@@ -633,7 +636,7 @@ export function drawOrb(ctx, cx, cy, r, color, first) {
     ctx.lineTo(bx + br * 0.5, by - br * 0.35);
     ctx.stroke();
   }
-}
+});
 
 // Lighten (amt > 0) or darken (amt < 0) a #rrggbb colour.
 function shade(hex, amt) {
@@ -653,7 +656,7 @@ export const BUILD_IG_H = 1350;
  * format: 'wide' (1600 x 880) or 'ig' (1080 x 1350, Instagram 4:5): the same
  * panels, with the portrait and name across the top and the two columns below.
  */
-export async function renderBuildCard(build, { base = '/', scale = 2, format = 'wide' } = {}) {
+export async function renderBuildCard(build, { base = '/', scale = 2, format = 'wide', theme = 'dark' } = {}) {
   await loadLinkArt(base);
   const ig = format === 'ig';
   const W = ig ? BUILD_IG_W : BUILD_W;
@@ -689,7 +692,7 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * scale);
   canvas.height = Math.round(H * scale);
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = 'high';
   clipCard(ctx, W, H);
@@ -898,7 +901,7 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
   else ctx.fillText(build.source.toUpperCase(), RX + RW - MS - 14 - (qrCode ? QS + 14 : 0), PAD + 36);
   if (qrCode && !ig) {
     // QR code with the console code (lib/qr.js), between the label and Cortado.
-    drawQR(ctx, qrCode, RX + RW - MS - 14 - QS, HY + (84 - QS) / 2, QS);
+    keepColors(ctx, () => drawQR(ctx, qrCode, RX + RW - MS - 14 - QS, HY + (84 - QS) / 2, QS));
     ctx.font = `600 11px ${MONO}`;
     ctx.fillStyle = K.muted;
     ctx.fillText('SCAN OR UPLOAD', RX + RW - MS - 28 - QS, PAD + 58);
@@ -909,7 +912,7 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
     const Q = 96;
     const qx = mascotX - 16 - Q;
     const qy = PAD + 2;
-    drawQR(ctx, qrCode, qx, qy, Q);
+    keepColors(ctx, () => drawQR(ctx, qrCode, qx, qy, Q));
     ctx.font = `600 12px ${MONO}`;
     ctx.fillStyle = K.muted;
     ctx.fillText('SCAN, OR UPLOAD', qx - 12, qy + Q / 2 - 2);

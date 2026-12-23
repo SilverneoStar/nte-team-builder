@@ -2,6 +2,7 @@
 // the profile header. Four panels: Cartridges (best + alternative, with set
 // bonuses), Stats & Console (stat priority, module bonus, awakening order),
 // Arcs (best, then premium / battle pass / free picks) and Teams.
+import { cardContext } from './cardTheme.js';
 import { loadArcArt } from './arcPlayer.js';
 import { portraitPath } from './portraits.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
@@ -244,7 +245,7 @@ function outlined(ctx, text, x, y, font, fill, width = 6) {
 
 // ---------- card ----------
 
-export async function renderGuideCard(character, { base = '/', scale = 2 } = {}) {
+export async function renderGuideCard(character, { base = '/', scale = 2, theme = 'dark' } = {}) {
   await loadLinkArt(base);
   await ensureFonts(base);
   const c = character;
@@ -289,7 +290,7 @@ export async function renderGuideCard(character, { base = '/', scale = 2 } = {})
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * scale);
   canvas.height = Math.round(H * scale);
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = 'high';
   clipCard(ctx, W, H);

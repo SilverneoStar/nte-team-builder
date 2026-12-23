@@ -1,6 +1,7 @@
 // Character teams card: a tall (4:5) image for one character. Left column:
 // portrait and recommended build. Right column: the featured teams they're in,
 // with each team's reactions. Shared from the character page's "Featured in".
+import { cardContext } from './cardTheme.js';
 import { drawTagPills, loadTagMarks } from './cardTags.js';
 import { loadArcArt } from './arcPlayer.js';
 import { portraitPath } from './portraits.js';
@@ -152,7 +153,7 @@ function chip(ctx, x, y, text, { bg, fg, dots = [] }) {
 }
 
 // Draw the character image.
-export async function renderCharacterCard(character, { base = '/', scale = 2 } = {}) {
+export async function renderCharacterCard(character, { base = '/', scale = 2, theme = 'dark' } = {}) {
   await loadLinkArt(base);
   await ensureFonts(base);
   const c = character;
@@ -188,7 +189,7 @@ export async function renderCharacterCard(character, { base = '/', scale = 2 } =
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(CHAR_CARD_W * scale);
   canvas.height = Math.round(CHAR_CARD_H * scale);
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = 'high';
   clipCard(ctx, CHAR_CARD_W, CHAR_CARD_H);

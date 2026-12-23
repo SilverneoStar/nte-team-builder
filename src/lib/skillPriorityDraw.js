@@ -2,6 +2,7 @@
 // icons in priority order, with › between tiers and = inside a tier.
 import { SKILL_KEYS, SKILL_PRIORITY } from '../data/skillPriority.js';
 import { skillIconUrl } from './skillIcons.js';
+import { keepColors } from './cardTheme.js';
 import { loadImage } from './loadImage.js';
 
 const ICON_KEY = { B: 'basic', S: 'redirect', U: 'ultimate', P: 'support', X: 'p1' };
@@ -65,22 +66,25 @@ export function drawSkillPriority(ctx, tiers, icons, x, y, w, opts = {}) {
     }
     const mx = cx + slot / 2;
     const my = y + dd / 2;
-    ctx.beginPath();
-    ctx.arc(mx, my, dd / 2, 0, Math.PI * 2);
-    ctx.fillStyle = disc;
-    ctx.fill();
-    ctx.lineWidth = it.first ? 2.5 : 1.5;
-    ctx.strokeStyle = it.first ? accent : 'rgba(255,255,255,0.22)';
-    ctx.stroke();
-    const img = icons[it.k];
-    if (img) {
-      const s = dd * 0.74;
-      ctx.drawImage(img, mx - s / 2, my - s / 2, s, s);
-    } else {
-      ctx.fillStyle = color;
-      ctx.font = `800 ${Math.round(dd * 0.42)}px ${font}`;
-      ctx.fillText(it.k, mx, my + dd * 0.15);
-    }
+    // The icons are white, so their discs stay dark on the light cards too.
+    keepColors(ctx, () => {
+      ctx.beginPath();
+      ctx.arc(mx, my, dd / 2, 0, Math.PI * 2);
+      ctx.fillStyle = disc;
+      ctx.fill();
+      ctx.lineWidth = it.first ? 2.5 : 1.5;
+      ctx.strokeStyle = it.first ? accent : 'rgba(255,255,255,0.22)';
+      ctx.stroke();
+      const img = icons[it.k];
+      if (img) {
+        const s = dd * 0.74;
+        ctx.drawImage(img, mx - s / 2, my - s / 2, s, s);
+      } else {
+        ctx.fillStyle = color;
+        ctx.font = `800 ${Math.round(dd * 0.42)}px ${font}`;
+        ctx.fillText(it.k, mx, my + dd * 0.15);
+      }
+    });
     ctx.fillStyle = color;
     ctx.font = `${it.first ? 700 : 600} ${labelPx}px ${font}`;
     ctx.fillText(SHORT[it.k] ?? SKILL_KEYS[it.k], mx, y + dd + labelPx + 5);

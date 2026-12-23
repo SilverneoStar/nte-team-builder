@@ -1,6 +1,7 @@
 // The export dialog: previews a team image or card, with pickers for card type,
 // team layout and size, and Save / Copy / Share buttons.
 import { useEffect, useRef, useState } from 'react';
+import { CARD_THEMES } from '../lib/cardTheme.js';
 import { EXPORT_FORMATS, EXPORT_SIZES, TEAM_LAYOUTS, canvasToBlob } from '../lib/exportSettings.js';
 
 // The team image drawing code loads only when a team image is made.
@@ -28,6 +29,7 @@ const save = (key, v) => {
 const LAYOUT_KEY = 'nte-team-card-layout';
 const SCALE_KEY = 'nte-export-scale';
 const FORMAT_KEY = 'nte-card-format';
+const THEME_KEY = 'nte-card-theme';
 
 // Export sizes live in exportSettings.js; re-exported so older imports keep working.
 export { EXPORT_SIZES };
@@ -45,6 +47,7 @@ const slug = (name) =>
  * - `types` [{ id, label, title, suffix }] + `typeKey`: several cards to pick from
  *   (the pick is remembered under `typeKey`); `render` gets `opts.type`.
  * Every export has a size picker; `render` gets `opts.scale`.
+ * and a light or dark version; `render` gets `opts.theme`.
  * `formats` (or a type's `formats`): offer Wide / Instagram; `render` gets
  * `opts.format` ('wide' | 'ig'). A type's `post`: already Instagram-sized.
  */
@@ -83,6 +86,7 @@ export default function ExportDialog({
   const [scale, setScale] = useState(() =>
     Number(load(SCALE_KEY, (v) => EXPORT_SIZES.some((s) => String(s.scale) === v), '2')),
   );
+  const [theme, setTheme] = useState(() => load(THEME_KEY, (v) => CARD_THEMES.some((x) => x.id === v), 'dark'));
   const [url, setUrl] = useState(null);
   const [blob, setBlob] = useState(null);
   const [px, setPx] = useState(null);
@@ -90,14 +94,14 @@ export default function ExportDialog({
   const closeRef = useRef(null);
 
   const fileName = () =>
-    `${slug(label)}-${shownSuffix}${layout === 'grid' ? '-2x2' : layout === 'side' ? '-2x2-side' : ''}${format === 'ig' ? '-instagram' : ''}${scale === 2 ? '' : `-${scale}x`}.png`;
+    `${slug(label)}-${shownSuffix}${layout === 'grid' ? '-2x2' : layout === 'side' ? '-2x2-side' : ''}${format === 'ig' ? '-instagram' : ''}${theme === 'light' ? '-light' : ''}${scale === 2 ? '' : `-${scale}x`}.png`;
 
   useEffect(() => {
     let cancelled = false;
     let objectUrl;
     setUrl(null);
     setStatus('');
-    const opts = { base: BASE, scale, type, format };
+    const opts = { base: BASE, scale, type, format, theme };
     (render ? render(opts) : renderTeamCard(team, { ...opts, layout }))
       .then((canvas) => {
         if (!cancelled) setPx([canvas.width, canvas.height]);
@@ -118,7 +122,7 @@ export default function ExportDialog({
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [team, layout, scale, type, format]);
+  }, [team, layout, scale, type, format, theme]);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -159,6 +163,10 @@ export default function ExportDialog({
   const pickFormat = (id) => {
     setFormat(id);
     save(FORMAT_KEY, id);
+  };
+  const pickTheme = (id) => {
+    setTheme(id);
+    save(THEME_KEY, id);
   };
   const pickScale = (s) => {
     setScale(s);
@@ -244,6 +252,24 @@ export default function ExportDialog({
           ) : (
             <p className="muted">{status || 'Creating image…'}</p>
           )}
+        </div>
+
+        <div className="size-pick">
+          <span className="size-pick__label">Colours</span>
+          <div className="size-pick__opts" role="radiogroup" aria-label="Card colours">
+            {CARD_THEMES.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                role="radio"
+                aria-checked={theme === x.id}
+                className={`size-pick__opt${theme === x.id ? ' is-on' : ''}`}
+                onClick={() => pickTheme(x.id)}
+              >
+                {x.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="size-pick">
