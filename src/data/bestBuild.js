@@ -12,7 +12,7 @@ import { MAX_STATS } from './maxStats.js';
 import { suggestedBuild } from './consoleBuilds.js';
 import { recommendStats } from './buildProfiles.js';
 
-import { CART_MAIN_MAX, CART_SUB_S } from './cartValues.js';
+import { CART_MAIN_MAX, CART_SUB_S, fillChosenCartValues } from './cartValues.js';
 
 export { CART_MAIN_MAX, CART_SUB_S };
 
@@ -139,6 +139,19 @@ export function fillModuleValues(piece) {
     },
   };
 }
+/**
+ * A character's gear with every empty value filled: Cartridge stats and modules
+ * get their S-rank values, and modules with nothing entered yet get the
+ * recommended sub stats too. Values already entered stay.
+ */
+export function fillGearValues(character, { cartStats, pieces, cartridge }) {
+  return {
+    cartStats: fillChosenCartValues(cartStats),
+    pieces: (pieces ?? []).map((p) =>
+      p.stats ? fillModuleValues(p) : withBestModuleStats(character, [p], cartridge)[0]),
+  };
+}
+
 /** True when a module has a picked, unlocked sub stat (or a Lv 20 main) without a value. */
 export function moduleHasEmptyValues(piece) {
   const st = piece.stats;

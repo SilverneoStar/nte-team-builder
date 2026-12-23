@@ -67,15 +67,18 @@ function missing(gear) {
   return out;
 }
 
-/** Stats picked without a value, on the Cartridge or any module. */
-function emptyValues(gear) {
-  const pieces = gear?.pieces ?? gear?.console ?? [];
-  return cartHasEmptyValues(gear?.cartStats) || pieces.some(moduleHasEmptyValues);
+/** Where stats have no value yet: "the Cartridge", "3 modules" (or [] when none). */
+export function emptyValues(gear) {
+  const n = (gear?.pieces ?? gear?.console ?? []).filter(moduleHasEmptyValues).length;
+  return [cartHasEmptyValues(gear?.cartStats) && 'the Cartridge', n && `${n} module${n > 1 ? 's' : ''}`].filter(
+    Boolean,
+  );
 }
 
 /**
  * Checks for a team. members: ids (null for an empty slot); loadouts: id -> loadout.
- * Returns [{ tone: 'ok'|'warn'|'bad'|'tip', text }]; gear lines first (one 'ok' line when
+ * Returns [{ tone: 'ok'|'warn'|'bad'|'tip', text, fill? }] (fill: whose empty values a
+ * Fill values button can add); gear lines first (one 'ok' line when
  * nothing's wrong), then the kit checks.
  */
 export function teamChecks(members, loadouts = {}) {
@@ -90,8 +93,8 @@ export function teamChecks(members, loadouts = {}) {
     const lo = loadouts[id];
     const gaps = missing(lo && { ...lo, arc: lo.arc ?? null });
     if (gaps.length) out.push({ tone: 'warn', text: `${name} is missing ${list(gaps)}.` });
-    else if (emptyValues(lo))
-      out.push({ tone: 'warn', text: `${name}: some stats have no value yet (Fill values adds them).` });
+    const blank = emptyValues(lo);
+    if (blank.length) out.push({ tone: 'warn', fill: id, text: `${name}: stats on ${list(blank)} have no value yet.` });
   }
 
   // Sets whose team buff doesn't stack: only one wearer counts.
@@ -118,8 +121,8 @@ export function buildChecks(characterId, build) {
   const out = [];
   const gaps = missing(build);
   if (gaps.length) out.push({ tone: 'warn', text: `Missing ${list(gaps)}.` });
-  if (emptyValues(build))
-    out.push({ tone: 'warn', text: 'Some stats have no value yet: Fill values adds the usual ones.' });
+  const blank = emptyValues(build);
+  if (blank.length) out.push({ tone: 'warn', fill: characterId, text: `Stats on ${list(blank)} have no value yet.` });
   if (!out.length) out.push({ tone: 'ok', text: 'All set: nothing missing.' });
   return out;
 }

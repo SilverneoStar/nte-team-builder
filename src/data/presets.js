@@ -5,6 +5,7 @@
 // member's recommended kit (see presetLoadouts).
 import { CHARACTER_BY_ID } from './characters.js';
 import { bestBuild } from './bestBuild.js';
+import { CARTRIDGE_BY_ID, cartridgesFor } from './gear.js';
 
 // Every team, community and kit idea. The kit ideas are hidden for now (Nov
 // 2026): players found some of them don't work in practice, so the site only
@@ -170,12 +171,23 @@ export const PRESETS = ALL_PRESETS.filter((p) => !p.idea);
 /**
  * Each member's recommended kit: signature (or top) Arc, recommended Cartridge
  * set with best-roll stats, and the suggested Console layout.
+ * A set whose team buff doesn't stack goes to one member only (whoever has the
+ * fewest other recommended sets); the others get their next recommended set.
  */
 export function presetLoadouts(members) {
+  const team = members.filter((id) => CHARACTER_BY_ID[id]);
+  const options = (id) => cartridgesFor(CHARACTER_BY_ID[id]);
+  const picked = {};
+  const taken = new Set();
+  for (const id of [...team].sort((a, b) => options(a).length - options(b).length)) {
+    const free = options(id).find((s) => !taken.has(s));
+    picked[id] = free ?? options(id)[0];
+    if (CARTRIDGE_BY_ID[picked[id]]?.onePerTeam) taken.add(picked[id]);
+  }
   return Object.fromEntries(
     members.filter(Boolean).map((id) => {
       const c = CHARACTER_BY_ID[id];
-      const b = c && bestBuild(c);
+      const b = c && (bestBuild(c, { cartridge: picked[id] }) ?? bestBuild(c));
       return [id, b ? { arc: b.arc, arcDupes: 0, cartridge: b.cartridge, cartStats: b.cartStats, console: b.pieces } : {}];
     }),
   );

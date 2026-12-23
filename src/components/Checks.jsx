@@ -6,7 +6,8 @@ import { MASCOT_HATS } from './Mascot.jsx';
 const BASE = import.meta.env.BASE_URL;
 
 // A list of Cortado's checks (ok, tip, warn).
-export default function Checks({ title, checks, note }) {
+// onFill(characterId): shows a Fill values button on the lines it can fix.
+export default function Checks({ title, checks, note, onFill }) {
   if (!checks?.length) return null;
   const fine = checks.every((x) => x.tone === 'ok' || x.tone === 'tip');
   return (
@@ -22,7 +23,19 @@ export default function Checks({ title, checks, note }) {
                 <span className="checks__icon" aria-hidden="true">
                   {x.tone === 'ok' ? '✓' : x.tone === 'tip' ? '+' : '!'}
                 </span>
-                {x.text}
+                <span>
+                  {x.text}
+                  {x.fill && onFill && (
+                    <button
+                      type="button"
+                      className="btn btn--quiet checks__fill"
+                      onClick={() => onFill(x.fill)}
+                      title="Gives every empty stat its S-rank value. Edit any of them after."
+                    >
+                      Fill values
+                    </button>
+                  )}
+                </span>
               </li>
             </Fragment>
           ))}

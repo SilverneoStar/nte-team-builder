@@ -8,20 +8,25 @@ import { cartHasEmptyValues, cartStatMax, fillChosenCartValues } from '../data/c
 // sub stats they don't use are dimmed.
 /**
  * "Fill values" for the editor's header (beside "Use suggested stats"): gives
- * each picked stat with no value yet its S-rank value.
+ * each picked stat with no value yet its S-rank value. `empty` and `onFill`: for
+ * pages where it fills the Console's modules too.
  */
-export function FillValuesButton({ value, onChange }) {
-  const empty = cartHasEmptyValues(value);
+export function FillValuesButton({
+  value,
+  onChange,
+  empty = cartHasEmptyValues(value),
+  onFill = () => onChange(fillChosenCartValues(value)),
+}) {
   return (
     <button
       type="button"
       className="btn btn--quiet"
       disabled={!empty}
-      onClick={() => onChange(fillChosenCartValues(value))}
+      onClick={onFill}
       title={
         empty
-          ? 'Gives each stat you picked that has no value yet its S-rank value. Edit any of them after.'
-          : 'Every stat you picked has a value.'
+          ? 'Gives each stat that has no value yet its S-rank value. Edit any of them after.'
+          : 'Every stat has a value.'
       }
     >
       Fill values

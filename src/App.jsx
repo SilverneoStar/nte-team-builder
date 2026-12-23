@@ -9,6 +9,7 @@ import { navigate, useHashRoute, VIEWS } from './lib/route.js';
 import { SCALE_OPTIONS, useDisplayScale } from './lib/displayScale.js';
 import { decodeTeam } from './lib/share.js';
 import { loadState, saveState } from './lib/storage.js';
+import { fillGearValues } from './data/bestBuild.js';
 import { initialState, loadoutOf, teamsReducer } from './lib/teamsReducer.js';
 import Analysis from './components/Analysis.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
@@ -96,6 +97,13 @@ export default function App() {
       /* ignore */
     }
   }, []);
+
+  // Cortado's team check: fill one member's empty stat values.
+  function fillValues(charId) {
+    const lo = loadoutOf(active, charId);
+    const g = fillGearValues(CHARACTER_BY_ID[charId], { ...lo, pieces: lo.console });
+    dispatch({ type: 'setLoadout', charId, patch: { cartStats: g.cartStats, console: g.pieces } });
+  }
 
   function addFromIndex(charId) {
     dispatch({ type: 'toggle', charId });
@@ -246,7 +254,7 @@ export default function App() {
               {state.notice}
             </p>
 
-            <Analysis analysis={analysis} members={active.members} loadouts={loadouts} />
+            <Analysis analysis={analysis} members={active.members} loadouts={loadouts} onFill={fillValues} />
             <SharePanel team={active} dispatch={dispatch} />
           </div>
 
@@ -262,7 +270,9 @@ export default function App() {
                   ),
                 )}
               </span>
-              <span className="mini__count">{analysis.reactions.length} reactions</span>
+              <span className="mini__count">
+                {analysis.reactions.length} {analysis.reactions.length === 1 ? 'reaction' : 'reactions'}
+              </span>
             </div>
             <Roster members={active.members} analysis={analysis} usage={usage} dispatch={dispatch} />
           </div>

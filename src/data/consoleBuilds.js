@@ -81,6 +81,16 @@ const LAYOUTS = {
   // modules (+75% ATK), Shadow Creed 2-piece.
   'D:2:shadow-creed': '001003110111112013124130131042',
   'D:2:quiet-manor': '001103904010b11120040042', // Nitsa's Mental DMG option; same search
+  // Nitsa's other sets: the same search on her grid (Dec 23, 2026).
+  'D:2:crimson-twin-butterflies': '201104010a11120124730042',
+  'D:2:diabolos': '001003510112013720124840',
+  'D:2:fireflies-and-the-forest': '001b02104110311124430042',
+  'D:2:kingdoms-guard': '001603310211021124730042',
+  'D:2:lost-radiance': '001103904010112620430042',
+  'D:2:speedy-hedgehog': '700002104512620124430042',
+  'D:2:street-boxer': '001603110211a20124040042',
+  'D:2:theas-night-tavern': '001003110211314521430042',
+  'D:2:tiny-big-adventure': '001003110011013a20124840',
   'D:3:crimson-twin-butterflies': '201703210220124530241',
   'D:3:devils-blood-curse': '001503210314320521241',
   'D:3:diabolos': '001503510711314530241',

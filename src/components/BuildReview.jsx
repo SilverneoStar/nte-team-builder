@@ -5,7 +5,7 @@ import { buildChecks } from '../lib/checks.js';
 import Checks from './Checks.jsx';
 
 // Cortado's checks on a saved build.
-export default function BuildReview({ characterId, build }) {
+export default function BuildReview({ characterId, build, onFill }) {
   const checks = useMemo(() => buildChecks(characterId, build), [characterId, build]);
-  return <Checks title="Cortado’s build check" checks={checks} />;
+  return <Checks title="Cortado’s build check" checks={checks} onFill={onFill} />;
 }

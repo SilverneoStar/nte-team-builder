@@ -10,7 +10,7 @@ import { teamChecks } from '../lib/checks.js';
 import Checks from './Checks.jsx';
 
 // The team builder's notes on elements, reactions and roles.
-export default function Analysis({ analysis, members = [], loadouts = {} }) {
+export default function Analysis({ analysis, members = [], loadouts = {}, onFill }) {
   const { elementCounts, reactions, trios, roleCounts, notes } = analysis;
 
   return (
@@ -21,7 +21,7 @@ export default function Analysis({ analysis, members = [], loadouts = {} }) {
       {SHOW_TEAM_SYNERGY ? (
         <SynergyScore members={members} loadouts={loadouts} />
       ) : (
-        <Checks title="Cortado’s team check" checks={teamChecks(members, loadouts)} />
+        <Checks title="Cortado’s team check" checks={teamChecks(members, loadouts)} onFill={onFill} />
       )}
       <div className="analysis__grid">
         <EsperCycle elementCounts={elementCounts} reactions={reactions} trios={trios} />

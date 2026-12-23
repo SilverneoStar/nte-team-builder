@@ -4,10 +4,11 @@ import { arcTag, arcsFor } from '../data/arcs.js';
 import { CARTRIDGES, CARTRIDGE_BY_ID, cartridgesFor } from '../data/gear.js';
 import { CHARACTER_CONSOLE, FREE_CELLS, setProgress, usedCells } from '../data/console.js';
 import { suggestedBuild } from '../data/consoleBuilds.js';
-import { bestBuild, withBestModuleStats } from '../data/bestBuild.js';
+import { bestBuild, fillGearValues, withBestModuleStats } from '../data/bestBuild.js';
 import { AWAKENING_ORDER } from '../data/awakeningOrder.js';
 import { AWAKENINGS, MAX_ARC_DUPES } from '../data/awakenings.js';
 import { loadSavedConsoles } from '../lib/consoles.js';
+import { emptyValues } from '../lib/checks.js';
 import { loadMyBuilds, saveMyBuild } from '../lib/myBuilds.js';
 import { loadoutOf } from '../lib/teamsReducer.js';
 import CartStatsEditor, { FillValuesButton } from './CartStatsEditor.jsx';
@@ -258,7 +259,7 @@ export default function MyBuildEditor({ character: c, activeTeam, onShare }) {
         >
           Use suggested stats
         </button>
-        <FillValuesButton value={build.cartStats} onChange={(v) => set({ cartStats: v })} />
+        <FillValuesButton empty={emptyValues(build).length > 0} onFill={() => set(fillGearValues(c, build))} />
       </div>
       <CartStatsEditor
         fillButton={false}
@@ -277,7 +278,7 @@ export default function MyBuildEditor({ character: c, activeTeam, onShare }) {
 
       <StatProgress character={c} build={build} />
 
-      <BuildReview characterId={c.id} build={build} />
+      <BuildReview characterId={c.id} build={build} onFill={() => set(fillGearValues(c, build))} />
 
       <p className="mini-title mybuild__sub">
         Awakenings unlocked{' '}

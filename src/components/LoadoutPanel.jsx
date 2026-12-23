@@ -7,6 +7,8 @@ import { CHARACTER_CONSOLE, FREE_CELLS, setProgress, specBonus, usedCells } from
 import { CARTRIDGES, CARTRIDGE_BY_ID, cartridgesFor, sharedSetWearers } from '../data/gear.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { fillCartValues } from '../data/cartValues.js';
+import { fillGearValues, withBestModuleStats } from '../data/bestBuild.js';
+import { emptyValues } from '../lib/checks.js';
 import { suggestedBuild, suggestedCartStats } from '../data/consoleBuilds.js';
 import StatAdvice from './StatAdvice.jsx';
 import { loadSavedConsoles } from '../lib/consoles.js';
@@ -337,7 +339,7 @@ export default function LoadoutPanel({ character: c, loadout, teamLoadouts = {},
                     const b = builds.find((x) => x.id === e.target.value);
                     if (b) {
                       onChange({
-                        console: b.pieces,
+                        console: b.suggested ? withBestModuleStats(c, b.pieces, b.cartridge) : b.pieces,
                         cartridge: b.cartridge,
                         cartStats: b.suggested ? withValues(b.cartStats) : (b.cartStats ?? loadout.cartStats),
                       });
@@ -402,7 +404,13 @@ export default function LoadoutPanel({ character: c, loadout, teamLoadouts = {},
                   >
                     Use suggested stats
                   </button>
-                  <FillValuesButton value={loadout.cartStats} onChange={(v) => onChange({ cartStats: v })} />
+                  <FillValuesButton
+                    empty={emptyValues(loadout).length > 0}
+                    onFill={() => {
+                      const g = fillGearValues(c, { ...loadout, pieces: loadout.console });
+                      onChange({ cartStats: g.cartStats, console: g.pieces });
+                    }}
+                  />
                 </div>
                 <CartStatsEditor
                   fillButton={false}

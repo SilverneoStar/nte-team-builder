@@ -10736,6 +10736,11 @@ th[aria-sort='descending'] .th-btn {
   gap: 8px;
   align-items: baseline;
 }
+.checks__fill {
+  margin-left: 8px;
+  padding: 1px 10px;
+  font-size: 0.8rem;
+}
 .checks__icon {
   flex: none;
   display: inline-grid;
@@ -15013,7 +15018,7 @@ th[aria-sort='descending'] .th-btn {
 }
 .statprog__row {
   display: grid;
-  grid-template-columns: minmax(70px, 0.9fr) 2.6fr 24px;
+  grid-template-columns: minmax(82px, 0.9fr) 2.6fr 24px;
   align-items: center;
   gap: 8px;
 }
