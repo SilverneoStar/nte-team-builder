@@ -243,7 +243,7 @@ export const FREE_ARCS = {
   edgar: ['youthful-fantasy', 'call-of-the-twisted-city'],
   elyms: ['blow-up-the-crowd', 'the-forgotten'],
   exe: ['raging-flames', 'oraora'],
-  nitsa: ['blow-up-the-crowd', 'the-forgotten'],
+  nitsa: ['blow-up-the-crowd', 'day-off', 'the-forgotten'],
   ellie: ['eternal-waltz', 'the-good-the-bad-the-bitter'],
   fadia: ['eternal-waltz', 'the-good-the-bad-the-bitter'],
   haniel: ['blow-up-the-crowd', 'time-bandit'],

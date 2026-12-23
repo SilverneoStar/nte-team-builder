@@ -60,6 +60,9 @@ export const ALL_PRESETS = [
   { name: 'Nitsa Exe', members: ['nitsa', 'exe', 'blackbird', 'haniel'], why: 'Two damage dealers: Exe bursts in the Nova windows Nitsa and Blackbird keep open. Swaps: Iroi for Haniel for healing, Linko for stronger buffs and a harder rotation.' },
   { name: 'Nitsa Stain', members: ['nitsa', 'akane', 'blackbird', 'lacrimosa'], why: 'Akane Rin and Blackbird keep Stain up for more Psyche and Lakshana DMG while Lacrimosa (with her A6) and Nitsa keep Nova. Swap: Iroi for Lacrimosa for healing, without Nova.' },
   { name: 'Nitsa Discord (Zankou)', members: ['nitsa', 'lacrimosa', 'blackbird', 'zankou'], why: 'Discord team: Zankou applies Scorch off damage over time, and Lacrimosa is the Chaos member with her own DoT.' },
+  // FroGGy's Nitsa guide on X (Dec 2026).
+  { name: 'Nitsa Exe Sakiri', members: ['nitsa', 'exe', 'blackbird', 'sakiri'], why: 'Nova with two damage dealers: Sakiri buffs both while Exe and Nitsa keep Nova up with Blackbird. No healer.' },
+  { name: 'Nitsa low investment', members: ['nitsa', 'daffodill', 'haniel', 'edgar'], why: 'Easier to build: Daffodill gives Nova with Nitsa, Haniel buffs ATK and Edgar keeps the team alive.' },
   { name: 'Nitsa budget', members: ['nitsa', 'skia', 'haniel', 'daffodill'], why: 'Nova and Stain with Nitsa as the only limited Esper.' },
   { name: 'Nitsa Discord (Fadia)', members: ['nitsa', 'fadia', 'lacrimosa', 'sakiri'], why: 'Discord with Nitsa and Lacrimosa both dealing damage; Fadia keeps the team alive, and her Mental DMG gains from Nitsa’s passive.' },
   { name: 'Ellie Nitsa', members: ['nitsa', 'ellie', 'daffodill', 'blackbird'], why: 'Beta, from an early guide and not tested yet: Ellie heals and buffs while Nitsa, Daffodill and Blackbird keep Nova going.' },
