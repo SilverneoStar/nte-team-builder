@@ -85,6 +85,18 @@ export const ENDGAME = {
     subs: 'HP % > HP > Cycle Intensity > Break Intensity',
     cartridges: ["Thea's Night Tavern", 'Speedy Hedgehog'],
   },
+  // Elyms: current community guides (Dec 23, 2026; see SOURCES.md).
+  elyms: {
+    slug: 'elyms',
+    endgame: { hp: '20,000+', atk: '2100+', critRate: '90%+', critDmg: '120% ~ 180%+', universal: '10%+', element: '10% ~ 45%+' },
+    main: 'Crit DMG > Cosmos DMG % > ATK %',
+    subs: 'Crit Rate = Crit DMG > DMG % = ATK % > ATK > Cycle Intensity',
+    notes: [
+      'Use a CRIT Rate main stat instead if your Arc doesn’t give CRIT Rate.',
+      'Speedy Hedgehog is the support pick, when nobody else on the team wears it.',
+    ],
+    cartridges: ['Lost Radiance', 'Speedy Hedgehog'],
+  },
   // Exe: the in-game Character Guide and @Nteupdates' guide (Nov 2026), checked
   // against his confirmed kit: Chaos DMG (A1), ATK by Rating (A2, Dotted Horizon),
   // summon DMG (A4, Burst Overclock) and Nova from his Passive 1 for Diabolos.

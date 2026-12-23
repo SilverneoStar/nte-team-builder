@@ -41,6 +41,8 @@ export const AWAKENING_ORDER = {
     ['A3', 'A4', 'A2', 'A1', 'A5', 'A6'],
     'If he struggles to reach SS Rating, take A6 earlier: spending Frames then adds extra Rating, and gaining them heals him.',
   ),
+  // Elyms: Icy Veins (Nov 2026); others also start with A4, then the A1 and A3 pair.
+  elyms: o(['A4', 'A1', 'A3', 'A6', 'A2', 'A5'], 'A1 and A3 work as a pair: both pay off when she reaches Strong Connection before her Ultimate.'),
   akane: o(['A2', 'A5', 'A6', 'A4', 'A3', 'A1'], 'Against groups, A3 rises; take A1 earlier if she keeps getting interrupted.'),
 };
 

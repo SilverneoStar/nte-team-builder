@@ -43,7 +43,7 @@ export const SKILL_PRIORITY = {
   fadia: p('U > S > B > P', 'Her Ultimate is her main damage and her own healing.'),
   haniel: p('S > U > B > P', 'Her Skill and Ultimate both give team ATK% that grows with level.'),
   hathor: p('S > U > B > P', 'She builds Express Delivery Power, then spends it after her Ultimate.'),
-  hotori: p('U = S > B > P', 'A secondary damage dealer; much of her damage is from her skills.'),
+  hotori: p('U > S > B = P', 'A secondary damage dealer; much of her damage is from her skills.'),
   iroi: p('S > U > B > P', 'Her Skill is her main healing and also hits hard.'),
   jiuyuan: p('U = B > S > P', 'Most of her damage is her Ultimate and Rose Pact Bullets.'),
   lacrimosa: p('B > S = U > P', 'Her Basic Attack scales the Nightmare damage over time.'),

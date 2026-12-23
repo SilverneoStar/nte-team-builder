@@ -51,7 +51,7 @@ export const BUILD_PROFILES = {
     note: 'Instant Cycle, so Cycle Intensity isn’t needed. Her team ATK buff scales off her Base ATK (character + Arc), which gear ATK% doesn’t raise, so build her own hits: Cosmos DMG and CRIT. Speedy Hedgehog’s 4-piece adds another team ATK +15%.',
     // Player feedback (Nov 2026): with her signature or another CRIT Rate Arc
     // her CRIT Rate gets near 90% without a CRIT Rate main stat.
-    altMain: ['CRIT DMG', 'With her signature Arc (or another CRIT Rate Arc) her CRIT Rate can reach about 90% without a CRIT Rate main stat, so a CRIT DMG main stat works well too.'],
+    altMain: ['CRIT Rate', 'With her signature Arc (or another CRIT Rate Arc) sub stats bring her CRIT Rate to about 90%, so CRIT DMG is the better main stat. Without one, use CRIT Rate.'],
   },
   // From CN 1.6 players' notes (passed on by the project owner, Dec 17, 2026).
   nitsa: {

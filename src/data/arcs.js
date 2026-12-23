@@ -186,20 +186,19 @@ export const ARC_BY_ID = Object.fromEntries(ARCS.map((a) => [a.id, a]));
 // Stellar Veil).
 // Sources (Oct 2026): GameWith "best Arcs by character" (its "Doomrain" is
 // The Rain That Shook the World); neverness.gg build guides for Linko, Zankou
-// and Blackbird; Icy Veins best-builds ranking for Akane Rin (Oct 2026).
+// and Blackbird. Refreshed Dec 23, 2026 for 15 Espers against current community
+// guides (see SOURCES.md), newer Arcs included.
 export const RECOMMENDED = {
   adler: ['umbrella', 'the-fools-spring', 'a-time-will-come'],
-  akane: ['the-wrong-gate', 'fluff-of-fleetness', 'youthful-fantasy', 'shiny-days'],
-  aurelia: ['stellar-veil', 'fluff-of-fortitude', 'oraora'],
+  akane: ['fluff-of-fleetness', 'the-last-rose', 'the-wrong-gate', 'shiny-days'],
+  aurelia: ['stellar-veil', 'fluff-of-fortitude', 'ready-ready', 'song-of-the-whale'],
   baicang: ['camellia-society', 'a-time-will-come', 'fluff-of-ferocity'],
-  blackbird: ['ravenous-blade', 'watch-your-heads'],
+  blackbird: ['ravenous-blade', 'good-boys-grand-adventure', 'fluff-of-finesse', 'watch-your-heads'],
   chaos: ['whats-desired', 'fluff-of-ferocity', 'camellia-society'],
   chiz: ['contemplative-cat', 'cosmos-daze-wild-reverie', 'watch-your-heads'],
   daffodill: ['youthful-fantasy', 'shiny-days', 'fluff-of-fleetness'],
-  edgar: ['call-of-the-twisted-city', 'mind-royale'],
-  // Pre-release picks (this site, Oct 2026): Arcs of their type whose
-  // passives fit their role tags. Revisit once their kits are out.
-  elyms: ['the-rain-that-shook-the-world', 'marching-beyond-time', 'fluff-of-fearlessness'],
+  edgar: ['call-of-the-twisted-city', 'the-wrong-gate', 'mind-royale'],
+  elyms: ['marching-beyond-time', 'blow-up-the-crowd', 'the-rain-that-shook-the-world', 'fluff-of-fearlessness'],
   // Exe: @Nteupdates' guide (Nov 2026): Ready-Ready as the alternative,
   // Fluff of Fortitude for universal DMG, Oraora! free.
   // Exe: NTEBuild's build page (Nov 30, 2026): Dotted Horizon (signature), then these.
@@ -210,20 +209,20 @@ export const RECOMMENDED = {
   // Ellie: Condensate Arcs with HP after her signature (LDShop's early guide, Dec 2026).
   ellie: ['eternal-waltz', 'the-good-the-bad-the-bitter', 'a-time-will-come'],
   fadia: ['eternal-waltz', 'the-good-the-bad-the-bitter', 'a-time-will-come'],
-  haniel: ['blow-up-the-crowd', 'time-bandit', 'day-off'],
+  haniel: ['blow-up-the-crowd', 'hethereaus-keeper', 'day-off', 'time-bandit'],
   hathor: ['raging-flames', 'fluff-of-fortitude', 'song-of-the-whale'],
   hotori: ['marching-beyond-time', 'fluff-of-fearlessness', 'the-rain-that-shook-the-world'],
-  iroi: ['the-wrong-gate', 'youthful-fantasy', 'mind-royale'],
-  jiuyuan: ['reality-refuge', 'blow-up-the-crowd', 'the-forgotten'],
-  lacrimosa: ['the-last-rose', 'fluff-of-fleetness', 'shiny-days'],
-  linko: ['fluff-of-fortitude', 'oraora'],
-  mint: ['clear-skies', 'the-last-rose', 'fluff-of-fleetness'],
-  nanally: ['ready-ready', 'raging-flames', 'oraora'],
+  iroi: ['the-wrong-gate', 'youthful-fantasy', 'fluff-of-fleetness', 'clear-skies'],
+  jiuyuan: ['reality-refuge', 'fluff-of-fearlessness', 'hethereaus-keeper', 'the-forgotten'],
+  lacrimosa: ['the-last-rose', 'youthful-fantasy', 'fluff-of-fleetness', 'shiny-days'],
+  linko: ['ready-ready', 'fluff-of-fortitude', 'raging-flames', 'oraora'],
+  mint: ['the-wrong-gate', 'fluff-of-fleetness', 'clear-skies', 'mind-royale'],
+  nanally: ['ready-ready', 'fluff-of-fortitude', 'raging-flames', 'oraora'],
   sakiri: ['good-boys-grand-adventure', 'failing-you-heavy-in-my-heart', 'tears-beneath-the-mask'],
-  shinku: ['fluff-of-ferocity', 'camellia-society'],
+  shinku: ['fluff-of-ferocity', 'camellia-society', 'a-time-will-come'],
   skia: ['good-boys-grand-adventure', 'watch-your-heads', 'fluff-of-finesse'],
-  zankou: ['contemplative-cat', 'watch-your-heads'],
-  zero: ['day-off', 'blow-up-the-crowd'],
+  zankou: ['contemplative-cat', 'watch-your-heads', 'fluff-of-finesse'],
+  zero: ['marching-beyond-time', 'echoes-on-hold', 'day-off', 'fluff-of-fearlessness'],
 };
 
 // Free alternatives per character: one S-rank and one A-rank Arc of their

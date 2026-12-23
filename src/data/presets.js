@@ -54,6 +54,12 @@ export const ALL_PRESETS = [
   { name: 'Nitsa Daffodill', members: ['nitsa', 'daffodill', 'sakiri', 'iroi'], why: 'From a CN 1.6 guide: Daffodill’s Chaos gives Nova with Nitsa. Swaps: Zankou for Sakiri, Linko for Iroi.' },
   { name: 'Nitsa Lacrimosa', members: ['nitsa', 'lacrimosa', 'sakiri', 'iroi'], why: 'From a CN 1.6 guide: Lacrimosa’s Chaos gives Nova with Nitsa. Swaps: Exe for Lacrimosa, Linko for Iroi.' },
   { name: 'Nitsa Lacrimosa Blackbird', members: ['nitsa', 'lacrimosa', 'blackbird', 'iroi'], why: 'From a CN 1.6 guide: the team the 1.6 stream showed her with. Swaps: Exe for Lacrimosa, Sakiri for Iroi.' },
+  // Teams several guides agree on (NTEBuild, Icy Veins, Kaiden; checked Dec 23, 2026).
+  { name: 'Zankou Discord DoT', members: ['zankou', 'lacrimosa', 'haniel', 'sakiri'], why: 'Lacrimosa’s damage over time feeds Zankou’s Scorch stacks, Sakiri raises all of it, and Haniel adds ATK and completes Discord.' },
+  { name: 'Lacrimosa Quickswap', members: ['lacrimosa', 'sakiri', 'daffodill', 'haniel'], why: 'Discord team: Sakiri and Haniel buff, Daffodill breaks the enemy, and Lacrimosa’s Passive 1 pays off on the broken target.' },
+  { name: 'ETD-4 DoT', members: ['lacrimosa', 'baicang', 'sakiri', 'fadia'], why: 'Two damage-over-time dealers with Sakiri’s Scorch boost; Fadia protects Baicang, who spends his own HP.' },
+  { name: 'Hathor Hyper', members: ['hathor', 'zero', 'haniel', 'jiuyuan'], why: 'Hathor gets Stain with Haniel, Remora with Zero and Charge with Jiuyuan. Mostly standard Espers.' },
+  { name: 'Mint Hyper', members: ['mint', 'zero', 'sakiri', 'jiuyuan'], why: 'Hexed with Sakiri and Blossom with Zero, with Jiuyuan gathering enemies for Mint’s spin.' },
   // Release guides (Dec 22-23, 2026): Mobalytics (the first four; the Haniel and
   // Zankou teams also on GamingonPhone, Iroi's Stain team on NTEBuild) and Icy
   // Veins (the last two).
