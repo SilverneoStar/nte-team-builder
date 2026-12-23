@@ -102,7 +102,7 @@ export const ALL_PRESETS = [
   { name: 'Mono Scorch', members: ['baicang', 'sakiri', 'adler', 'daffodill'], why: 'Baicang on damage, Daffodill breaks and triggers Scorch. Haniel can take Sakiri’s place to open Discord; Jiuyuan or Fadia Adler’s.' },
   { name: 'Zankou Hexed', members: ['zankou', 'daffodill', 'sakiri', 'linko'] },
   { name: 'Mono Nova', members: ['lacrimosa', 'blackbird', 'hotori', 'fadia'], why: 'Nova-focused; Haniel or Sakiri can take Fadia’s place.' },
-  { name: 'Break Discord', members: ['zankou', 'daffodill', 'blackbird', 'sakiri'], why: 'Break-focused Discord team.' },
+  { name: 'Break Discord', members: ['zankou', 'daffodill', 'blackbird', 'sakiri'], why: 'Break-focused Discord team. Best with Zankou’s A5 (guaranteed Break, team Break DMG +300%) and Daffodill’s Awakenings, which add Break and Break DMG.' },
   { name: 'Break Discord (budget)', members: ['zankou', 'daffodill', 'adler', 'sakiri'], why: 'Adler in for Blackbird if you don’t have her.' },
   { name: 'Hyper Hathor', members: ['hathor', 'haniel', 'daffodill', 'zero'] },
   { name: 'Blackbird Discord', members: ['blackbird', 'daffodill', 'sakiri', 'fadia'] },

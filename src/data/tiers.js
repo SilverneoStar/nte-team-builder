@@ -46,10 +46,11 @@ export const A0_ENOUGH = {
 };
 
 // Espers whose first Awakening is a big enough step to be worth a second copy
-// (Zankou: project owner; Game8, FroGGy, Gurugamer and AllThings.How agree on
-// the first one, mostly A1, with A4 also a standout; read Dec 24, 2026).
+// (Zankou's A5: project owner, who plays it with an awakened Daffodill; Icy
+// Veins and Kaiden also take A5 first, and Game8 and FroGGy A1; Dec 24, 2026).
 export const MUST_FIRST = {
-  zankou: 'Their first Awakening is a big step up, close to a must: A1 keeps Hunt and Delusion on at all times, and A4 casts Bloodfeast Reverie automatically with Inferno Flamenco.',
+  zankou:
+    'Her first Awakening is close to a must: A5 Bloom in Blood guarantees a Break and gives the team Break DMG +300%, even stronger with an awakened Daffodill adding to the Break. For DoT teams, many guides take A1 first instead.',
 };
 
 /** Average placement across the three lists, 0–1; null when not listed yet. */

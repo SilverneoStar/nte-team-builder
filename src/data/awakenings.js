@@ -179,13 +179,15 @@ export const AWAKENINGS = {
     ['Social Contract', 'Each Fang Thrust lock slows the target 20%.'],
     ['Unbothered Appearance', 'Fang Thrust extra DMG +20% in Shadow Hound Gnaw.'],
   ),
+  // Zankou: names from the game (A5 in-game screen from the project owner, the
+  // rest as on kaiden.gg; Dec 24, 2026).
   zankou: a(
-    ['Abyss Within the Eyes', 'Spreads DoTs; permanent Hunt (+40% DMG) and Delusion (+50% team DoT Crit DMG).'],
-    ['Kiss at the Bottom of the Abyss', 'Scorch and Hexed build Flame Reserve: next Inferno Flamenco final hit +150%.'],
-    ['Dream Through a Kissmark', 'Hunt adds 50% interrupt resistance; Delusion heals 4% Max HP per second.'],
-    ['Nightmare in Bloom', 'Bloodfeast Reverie casts automatically with Inferno Flamenco.'],
-    ['Blood in Bloom', 'Sanguine Dash guarantees Break once per target; team Break DMG +300%.'],
-    ['Blood-Stained Eyes', 'Oblivion final hit +12% per DoT stack, up to 240%.'],
+    ['Eyes of Abyss', 'Spreads DoTs; permanent Hunt (+40% DMG) and Delusion (+50% team DoT Crit DMG).'],
+    ['Abyssal Kiss', 'Scorch and Hexed build Flame Reserve: next Inferno Flamenco final hit +150%.'],
+    ['Kiss in a Nightmare', 'Hunt adds 50% interrupt resistance; Delusion heals 4% Max HP per second.'],
+    ['Nightmare Bloom', 'Bloodfeast Reverie casts automatically with Inferno Flamenco.'],
+    ['Bloom in Blood', 'Enhanced Sanguine Dash guarantees Break once per target (not on bosses in Character Balance Mode); team Break DMG +300% while Zankou is on the team.'],
+    ['Blood Stained Eyes', 'Oblivion final hit +12% per DoT stack, up to 240%.'],
   ),
   // Akane: global release text (Oct 21, 2026).
   akane: a(
