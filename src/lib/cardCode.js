@@ -56,6 +56,8 @@ const CHAR_ORDER = [
   'haniel',
   'mint',
   'skia',
+  'nitsa',
+  'ellie',
 ];
 
 const ARC_ORDER = [
@@ -110,6 +112,10 @@ const ARC_ORDER = [
   'first-step-to-success',
   'real-music',
   'us',
+  'dotted-horizon',
+  'echoes-on-hold',
+  'e8-q',
+  'the-flower-theater',
 ];
 
 const CART_ORDER = [

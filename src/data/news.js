@@ -1,7 +1,8 @@
 // What's New: the current and next game versions, from the official preview
-// streams and recap images (Version 1.6 preview stream and recap, Dec 9, 2026).
+// streams and recap images (Version 1.6 preview stream and recap, Dec 9, 2026)
+// and the official Version 1.6 update notice (Dec 21, 2026), which wins where
+// the two differ.
 // Dates are as the official posts give them; UTC+8 unless marked server time.
-// Things the stream marked "for illustration purposes only" may still change.
 
 // For the countdown on What's New. Update times aren't given, so these use
 // 11:00 (UTC+8), when the update usually opens. `expected`: not announced yet.
@@ -14,20 +15,29 @@ export const MILESTONES = [
 export const VERSION = {
   id: '1.6',
   title: 'Crimson Vows and Final Bows',
-  release: 'Dec 23, 2026 (after update)',
+  release: 'Dec 23, 2026',
   story: 'Main Episode: “A Carnival Night to Forget”',
   image: 'news/v16-story.webp',
 };
+
+// What to do first, from the official 1.6 update notice.
+export const START = [
+  ['Check your in-game mail', 'Annulith ×600 for the maintenance (300) and bug fixes (300), for accounts made before Dec 23, 06:00 (UTC+8).'],
+  ['Main Episode', 'Opens after finishing “Meet Me in the Data Stream”.'],
+  ['Inquisitor pilgrimage', 'Opens after finishing “A Carnival Night to Forget”.'],
+  ['Nitsa’s Hangouts and Home Time', 'Open as you raise her Bond Level.'],
+];
 
 // Limited boards, in phases. `who` is the Esper id; `rerun` marks a returning Esper.
 export const BOARDS = [
   {
     phase: 'Phase 1',
+    featured: ['mint', 'edgar', 'adler'],
     from: 'Dec 23 (after update)',
     to: 'Jan 13, 05:59',
     boards: [
       { who: 'nitsa', name: 'Theory of Fluidity', image: 'news/board-nitsa.webp', perks: 'Flux Perks: Flights of Fancy glider (50 rolls), Phantom Flame livery (120), Indigo Moon outfit (200)' },
-      { who: 'iroi', name: 'The Lifeline', image: 'news/board-iroi.webp', rerun: true },
+      { who: 'iroi', name: 'The Lifeline', image: 'news/board-iroi.webp', rerun: true, perks: 'Skin Perks at 50, 120 and 200 rolls' },
     ],
     arcs: [
       { arc: 'e8-q', program: 'Endgame Special', image: 'news/arc-endgame.webp' },
@@ -58,30 +68,33 @@ export const BOARD_NOTES = [
 export const EVENTS = [
   { name: 'Anomaly Rumble', image: 'news/ev-rumble.webp', when: 'Dec 23 (after update) – Feb 3, 05:59', text: 'Hethereau’s strongest Anomaly against its strongest Anomaly Hunter.' },
   { name: 'Shadows of the Past', image: 'news/ev-shadows.webp', when: 'Dec 23 (after update) – Feb 3, 05:59', text: 'Fragments of memory bring back stories of the past.' },
-  { name: 'Stamina Recharge', image: 'news/ev-stamina.webp', when: 'Dec 21, 05:00 – Jan 4, 04:59 (server time)', text: 'Spend double City Stamina in some Hethereau Hobbies for double rewards.' },
-  { name: 'Zero’s Companion – Pukaland Edition', image: 'news/ev-companion.webp', when: 'Dec 31, 05:00 – Feb 3, 05:59', text: 'Companion Quests raise your Companion Level for Annulith, Fons, Senior Hunter Guides, Colorless Dye and Beetle Coins.' },
+  { name: 'Stamina Recharge', image: 'news/ev-stamina.webp', when: 'Dec 28, 05:00 – Jan 11, 04:59 (server time)', text: 'Spend double City Stamina in some Hethereau Hobbies for double rewards.' },
+  { name: 'Zero’s Companion – Pukaland Edition', image: 'news/ev-companion.webp', when: 'Dec 31, 05:00 – Feb 3, 05:59', text: 'Companion Quests raise your Companion Level for Annulith, Fons, Elite Hunter Guides and more.' },
   { name: 'Beyond the Rails: Muted Circle', image: 'news/ev-rails.webp', when: 'Dec 31, 05:00 – Jan 14, 04:59 (server time)', text: 'The next Beyond the Rails route.' },
   { name: 'Dvořák Super Cup', image: 'news/ev-dvorak.webp', when: 'Jan 13 (after update) – Feb 3, 05:59', text: 'Cycling courses sponsored by the Dvořák Family. Collect Dvořák Super Cup Coins along the way.' },
   { name: 'Pixel Surge', image: 'news/ev-pixel.webp', when: 'Jan 18, 05:00 – Jan 25, 04:59 (server time)', text: 'Character Pixels spent in Houdinii’s Magic Stage, Houdinii’s Schemes, Bubble Can Factory and Rabbit Hole give double rewards.' },
   { name: 'Teatime Treasure Hunt', image: 'news/ev-teatime.webp', when: 'Jan 21, 05:00 – Feb 3, 05:59', text: 'What’s hiding beneath the pastries?' },
-  { name: 'Anomaly Pilgrimage: Inquisitor', when: 'From 1.6', image: 'news/inquisitor.webp', text: 'The 1.4 story boss becomes a weekly boss, and its Arbiter form is the Heart and Feather stage of Hunter’s Crucible. It drops Ellie’s Smoldering Branches.' },
-  { name: 'Circle Gifts', image: 'news/ev-circle.webp', when: '1.6', text: 'Seven-day sign-in with dice each day (3 on day 7).' },
+  { name: 'Anomaly Pilgrimage: Inquisitor', when: 'Permanent', image: 'news/inquisitor.webp', text: 'The 1.4 story boss becomes a weekly boss, and its Arbiter form is the Heart and Feather stage of Hunter’s Crucible. It drops Ellie’s Smoldering Branches.' },
+  { name: 'Circle Gifts', image: 'news/ev-circle.webp', when: 'Version 1.6', text: 'Sign in on 7 days for 10 Solid Dice in total.' },
+  { name: 'Circle Bounty', when: 'Dec 23 – Feb 2, 23:59', text: 'This version’s Circle Bounty. Opens after the main quest “Relax Time”.' },
+  { name: 'Camp & Roam Mystery Boxes', image: 'news/veh-offline.webp', when: 'Dec 23 (after update) – Feb 3', text: '15 boxes for Fons or Annulith, each costing more than the last. Inside: the OFFLINE RV, Miracle Float, 3 Starborn Trees, an avatar frame and a namecard.' },
 ];
 
-// Redeem codes from the stream. Valid until Dec 13, 23:59 (PST).
+// Redeem codes. The two without an end date still worked on Dec 11, 2026
+// (NTEBuild); the preview stream's three ended Dec 13, 23:59 (PST).
 export const CODES = {
-  until: 'Dec 13, 23:59 (PST)',
+  checked: 'Dec 11',
   list: [
-    { code: 'CRAZYPUKALAND', rewards: 'Annulith ×100, Rising Hunter Guide ×5, Light Dye ×5, Beetle Coin ×4,000' },
-    { code: 'RVRomance', rewards: 'Annulith ×100, Senior Hunter Guide ×5, Colorless Dye ×5, Beetle Coin ×8,000' },
-    { code: 'FINALE1223', rewards: 'Annulith ×100, Elite Hunter Guide ×2, Chaotic Dye ×2, Beetle Coin ×12,000' },
+    { code: 'COMEBACK', rewards: 'Fabricated Dice ×1' },
+    { code: 'CALLELYMS', rewards: 'Annulith ×30, Fons ×20,000' },
   ],
+  ended: ['CRAZYPUKALAND', 'RVRomance', 'FINALE1223'],
 };
 
 export const OUTFITS = [
   { who: 'nitsa', image: 'news/outfits-nitsa.webp', items: [
-    ['Stillwater Reverie', 'Mall'],
-    ['Snowfall’s Hush', 'Mall (from Dec 23)'],
+    ['Stillwater Reverie', 'Mall: 2,680 Riftcrystals until Feb 3, then 3,280'],
+    ['Snowfall’s Hush', 'Mall: 1,680 Riftcrystals until Feb 3, then 2,480'],
     ['Indigo Moon', 'Theory of Fluidity Skin Perks'],
     ['Tender Thoughts', 'Bond Level 10'],
   ] },
@@ -94,9 +107,9 @@ export const OUTFITS = [
 
 export const EXTRAS = [
   { title: 'Vehicles', items: [
-    ['OFFLINE', 'An RV you can set up a camp around, with chairs, tables, grills and more. From Mystery Boxes.', 'news/veh-offline.webp'],
+    ['OFFLINE', 'An RV you can set up a camp around, with chairs, tables, grills and more. From Mystery Boxes; it starts the quest “Operation Tacotea”.', 'news/veh-offline.webp'],
     ['Miracle Float', 'A Pukaland parade float. From Mystery Boxes.', 'news/veh-float.webp'],
-    ['Novus SW01 RS', 'A sports wagon. Bought with Fons.', 'news/veh-novus.webp'],
+    ['Novus SW01 RS', 'A sports wagon, for 1,000,000 Fons.', 'news/veh-novus.webp'],
   ] },
   { title: 'Open world', items: [
     ['Starborn Tree', 'A festive tree that zaps nearby enemies. From Mystery Boxes.', 'news/world-tree.webp'],
@@ -105,9 +118,11 @@ export const EXTRAS = [
     ['Nitsa’s open-world ability', 'She swings between buildings using her twin tails.'],
   ] },
   { title: 'Improvements', items: [
+    ['Roadside Assistance', 'A new kind of City Delivery job.'],
+    ['Resource Tiers', 'Choose how much of the game to install, in the PC launcher.'],
     ['AMD FSR 4', 'Support for AMD FidelityFX Super Resolution 4.', 'news/imp-fsr.webp'],
     ['More team slots', 'Saved teams go from 6 to 15.', 'news/imp-teams.webp'],
-    ['File Resource Manager', 'Delete the files of finished quests in Settings to shrink the install.', 'news/imp-files.webp'],
+    ['File Resource Manager', 'Delete the files of finished quests to shrink the install: Settings › Account, on PC, Android and iOS.', 'news/imp-files.webp'],
     ['Auction', 'Ellie joins “Going, Going, Gone!” as an auction assistant.', 'news/imp-auction.webp'],
     ['Item Conversion', 'Turn upgrade items into ones you need at set rates.', 'news/imp-convert.webp'],
     ['Minimap', 'A wider view, and an option to rotate it while driving or walking.', 'news/imp-minimap.webp'],

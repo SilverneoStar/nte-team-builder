@@ -14,6 +14,14 @@
 const others = (team, id) => team.filter((c) => c.id !== id);
 
 export const KIT_CHECKS = {
+  nitsa: [
+    {
+      // Double Check (Passive 2): Hyperempathy applies Nova only with a Chaos teammate.
+      test: (team) => others(team, 'nitsa').filter((c) => c.element === 'chaos'),
+      ok: (team) => `Nitsa: with ${team.map((c) => c.name).join(' and ')} (Chaos) on the team, entering Hyperempathy applies Nova by itself.`,
+      miss: 'Nitsa: no Chaos teammate, so Hyperempathy doesn’t apply Nova. Daffodill, Lacrimosa or Exe fixes that.',
+    },
+  ],
   exe: [
     {
       // Burst Overclock (Passive 2): DMG Bonus stacks per allied summon hit;

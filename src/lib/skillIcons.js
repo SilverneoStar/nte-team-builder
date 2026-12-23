@@ -179,6 +179,7 @@ const HAVE = {
   ],
   elyms: ['basic', 'redirect', 'ultimate', 'support', 'p1', 'p2', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'life1', 'life2'], // cut from the NTE Official CC kit slides
   exe: ['basic', 'redirect', 'ultimate', 'support', 'p1', 'p2', 'core', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6'], // kit icons posted by CN players (Nov 2026)
+  nitsa: ['basic', 'redirect', 'ultimate', 'support', 'p1', 'p2', 'trait', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6'], // project owner's icons, matched to NTEBuild's Nitsa page (Dec 23, 2026)
 };
 
 // Skill types as written in data/skills.js, to their icon keys.

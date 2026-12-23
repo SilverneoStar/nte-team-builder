@@ -21,6 +21,14 @@ export const PASSIVES = {
     p2: p('Main Character Aura', 'Ellie starts every battle with 120 Applause. If the Showstopper holder takes a lethal hit, the hit is negated and the active character gets a shield worth 50% of Ellie’s Max HP for 20s (once every 10 minutes). The Showstopper holder also gets 25% more Interrupt RES.'),
     trait: p('Stage Illusion', '“Please remain quiet during the performance!” In the open world Ellie dances and her spotlight locks onto nearby weak enemies to take them out. With her on the team, defeating weak enemies gives extra Heterogeneous Units (up to 10 times a day).'),
   },
+  // Nitsa: release text (NTEBuild and Icy Veins agree, Dec 23, 2026). Guides
+  // disagree on whether her Nova hit stacks with Blackbird's (Mobalytics: yes;
+  // Inven Global: only the higher one counts).
+  nitsa: {
+    p1: p('Discovered Check', 'When a Support Skill triggers a Psyche-related Esper Cycle, Nitsa and the active character each gain Psyche DMG +10% and Mental DMG +10% for 30s (up to 2 stacks), and both deal 2 extra hits of Mental DMG worth 600% of their own ATK each, counted as Redirect Skill DMG (once every 18s). Nova: when Nova ends, it deals extra Mental DMG equal to 12% of the DMG the target took during it (up to 800× Nitsa’s Base ATK, not counting the triggering Support Skill or Nova itself), then Nova is applied once more. Guides disagree on whether this stacks with Blackbird’s Nova hit.', 'Nova'),
+    p2: p('Double Check', 'Entering Hyperempathy gives ATK +7.5% for 30s. With a Chaos character on the team, Hyperempathy also applies Nova to each target it hits.'),
+    trait: p('Sky Patrol', 'Out of combat and high enough off the ground, Nitsa swings through the city on her Esper Locks. Swinging drains Stamina; having 3 and 6 awakenings cuts the cost by 20% and 40%.'),
+  },
   // Elyms: CN release (translated by NTE Official CC, Nov 2026); the Charge
   // trigger is from the closed-beta text.
   elyms: {

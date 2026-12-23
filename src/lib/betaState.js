@@ -38,7 +38,6 @@ export const subscribeBeta = (fn) => {
 // per Arc. Official info (stream, PVs, banners) always shows.
 export const BETA = {
   // Datamined kit crumbs (src/data/leaks.js).
-  nitsa: { leaks: true },
   ellie: { leaks: true, passives: true, awakenings: true },
 };
 export const BETA_ARCS = new Set([]);

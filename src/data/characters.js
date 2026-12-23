@@ -12,7 +12,7 @@
 // "version": the game version the character was released in (launch is 1.0;
 // 1.1+ from the banner history; upcoming ones are leaked and may change; null = unknown).
 // "upcoming: true" hides a character unless the "Show upcoming" filter is on.
-export const DATA_VERSION = '1.4';
+export const DATA_VERSION = '1.6';
 
 export const ARC_TYPES = ['Solid', 'Liquid', 'Gas', 'Plasma', 'Condensate'];
 
@@ -149,19 +149,14 @@ export const CHARACTERS = [
     tags: ['Main DPS', 'Summoner'], stats: stats(1260, 85, 73), // banner Dec 2–23, 2026; stats: neverness.gg's stats-by-level table
     banner: { name: 'Offline Equations', from: 'Dec 2 (after update)', to: 'Dec 23, 05:59' },
   },
-  // Version 1.6 (expected): shown in the official 1.4 preview stream
-  // (Pukaland Fest) with voice actors and wallpapers. Kit leaks say Ellie deals
-  // Incantation DMG; Nitsa is an ETD reserve; Psyche (mentioned Nov 2026).
-  // Drip marketing (Nov 14-15, 2026): Nitsa leads 1.6 (Psyche), Ellie is the
-  // second-half Esper (her preview art confirms Incantation).
-  // 1.6 preview stream (Dec 9, 2026): Arc type, role tags, voice actors and
-  // board dates. Nitsa: Main DPS, Solid. Ellie: Instant Cycle, Healing and
-  // DMG Boost, Condensate; Survival role (project owner).
+  // Version 1.6: Nitsa out Dec 23, 2026 (Phase 1); Ellie from Jan 13, 2027
+  // (Phase 2). Arc type, role tags and voice actors: 1.6 preview stream (Dec 9,
+  // 2026); Ellie's Survival role: project owner. Nitsa's Esper ability: Fandom.
   {
     id: 'nitsa', name: 'Nitsa', rarity: 'S', version: '1.6', element: 'psyche', roles: ['Damage'],
-    arcType: 'Solid', faction: 'Bureau of Anomaly Control', unit: 'ETD Reserve', ability: null,
+    arcType: 'Solid', faction: 'Bureau of Anomaly Control', unit: 'ETD-6', ability: 'Plastic Ego',
     voice: 'Madeline Dorroh',
-    tags: ['Main DPS'], stats: null, upcoming: true,
+    tags: ['Main DPS'], stats: null, // out Dec 23, 2026; Level 1 and 80 stats not added yet
     banner: { name: 'Theory of Fluidity', from: 'Dec 23 (after update)', to: 'Jan 13, 05:59' },
   },
   {

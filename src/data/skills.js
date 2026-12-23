@@ -30,7 +30,7 @@ export const WEEKLY_ITEMS = {
   'hollow-flowerseed': { name: 'Hollowflower Seed', source: 'Pilgrimage: Amber Broodmother' },
   // Ellie's: the 1.6 stream (Dec 9, 2026) names it and its boss, the
   // Inquisitor, whose Anomaly Pilgrimage opens in 1.6.
-  'smoldering-branches': { name: 'Smoldering Branches', source: 'Pilgrimage: Inquisitor (from 1.6)' },
+  'smoldering-branches': { name: 'Smoldering Branches', source: 'Pilgrimage: Inquisitor' },
 };
 
 // Cost to raise ONE active skill to each level (the same for every character).
@@ -312,18 +312,24 @@ export const SKILLS = {
       s('Life', 'Networking and Connection', 'Exchanging collectibles for furniture costs 1 fewer collectible on the first exchange (the first two at Lv 2); resets each exchange cycle.'),
     ],
   },
-  // Version 1.6 Espers: skill text shown in the 1.6 preview stream (Dec 9,
-  // 2026), marked there as subject to change. Support Skills not shown yet.
+  // Nitsa: release text and Level 10 numbers (Icy Veins, NTEBuild, Dec 23, 2026).
   nitsa: {
     combat: [
-      s(B, 'Lockdown', 'Martial arts and her Alterplasm hair in multi-hit Psyche combos. Its hits give stacks of Scattered Thoughts: her own combat resource, stacking to a set limit and gained by dealing DMG with certain skills.'),
-      s(R, 'Sow Fear', 'Rapid strikes on the target from several angles for Psyche DMG; its hits give Scattered Thoughts.'),
-      s(`${R} (Hyperempathy)`, 'Dread Manifest', 'In Hyperempathy her hair turns into Dreadforms: up to 3 strikes of Psyche DMG (the 2nd and 3rd add Mental DMG), each giving Condensed Emotion (up to 3).'),
-      s(`${R} (hold Basic Attack)`, 'Checkmate', 'Hold Basic Attack with Condensed Emotion to spend it all on a stomp and flurry of Mental DMG; she gains as many Renewed Resolve stacks, with bonus effects by the count.'),
-      s(`${R} (off-field)`, 'Fractured Psyche', 'Off-field: when a teammate uses a Redirect or Support Skill she spends 1 Condensed Emotion for area Psyche DMG and gains 1 Reforged Self.'),
-      s(U, 'Unraveled Alter Ego', 'Dreadforms charge the target for several heavy Psyche hits. Each Renewed Resolve (from Checkmate) adds Mental Penetration and Mental DMG, each Reforged Self (from Fractured Psyche) adds Psyche Penetration and Psyche DMG; both reset after.'),
+      s(B, 'Lockdown', 'Up to 5 attacks of martial arts and Esper Locks, dealing Psyche and Mental DMG. Every hit gives Scattered Thoughts (up to 100), and a full combo gives about 40, takes 11.75s off Sow Fear’s cooldown and gives 37 Cycle Energy. Falling attack (Pressure Play): area Psyche DMG, up to double from high up. After a Critical Dodge (Gambit): Psyche DMG, Scattered Thoughts, and 2.15s off Sow Fear’s cooldown.'),
+      s(R, 'Sow Fear', 'Rapid strikes from several angles for Psyche DMG, giving 30 Scattered Thoughts. At 100 Scattered Thoughts it spends them all, hits around the target for Psyche and Mental DMG, and puts her in Hyperempathy.'),
+      s(`${R} (Hyperempathy)`, 'Dread Manifest', 'Her Esper Locks turn into Dreadforms for up to 3 strikes, each giving 1 Condensed Emotion (up to 3). The last one is a heavy Mental hit (846% at Lv 10). Switching out midway loses the strikes you haven’t used.'),
+      s(`${R} (hold Basic Attack)`, 'Checkmate', 'Hold Basic Attack with Condensed Emotion to spend it all on a stomp and a flurry of Mental DMG. It opens with ATK up at 1 stack, Crit DMG up too at 2 and Mental DMG up too at 3, and gives as many Renewed Resolve.'),
+      s(`${R} (off-field)`, 'Fractured Psyche', 'Off-field: when a teammate uses a Redirect or Support Skill, she spends 1 Condensed Emotion for area Psyche DMG (628% at Lv 10) and a Psyche DMG Bonus (up to 3 stacks), and gains 1 Reforged Self.'),
+      s(U, 'Unraveled Alter Ego', 'Dreadforms charge the target for several Psyche hits, holding non-boss enemies in place. Each Renewed Resolve (from Checkmate) ignores part of the target’s Mental RES and adds Mental DMG; each Reforged Self (from Fractured Psyche) does the same for Psyche. At 5 of each it ignores 20% of both. Stacks last 60s and are all spent.'),
+      s(S, 'Final Piece', 'Pulls the target in with her Esper Locks, then kicks it for Psyche DMG (400% at Lv 10).'),
+    ],
+    life: [
+      s('Life', 'Four Hands', 'More café traffic (+18 at Lv 1 and Lv 3, +27 at Lv 5) and 1% less ingredient use at Lv 2 and Lv 4.'),
+      s('Life', 'City Puzzle', 'Logistics Center assistant: drivers deliver 5% faster; at Lv 2, orders they deliver give +5 satisfaction.'),
     ],
   },
+  // Ellie: skill text shown in the 1.6 preview stream (Dec 9, 2026), marked
+  // there as subject to change. Support Skill not shown yet.
   ellie: {
     combat: [
       s(B, 'Monologue', 'Two silhouettes, one solo act: she pulls her strings or directs the Crimson Knight for up to 5 consecutive Basic Attacks of Incantation DMG.'),

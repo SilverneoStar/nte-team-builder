@@ -214,15 +214,14 @@ export const AWAKENINGS = {
     ['304: Nothing Has Changed', 'Counting Electric Sheep multiplier +100%; starts battle with 100 Cycle value (once per battle, 30s cooldown).'],
     ['301: Moved Permanently', 'Remembrance DMG +25% per Optical Illusion stack spent before casting Do You Get Deja Vu.'],
   ),
-  // Nitsa: short summaries from 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026);
-  // names not translated yet.
+  // Nitsa: release text (NTEBuild and Icy Veins agree, Dec 23, 2026).
   nitsa: a(
-    ['Awakening 1', 'Starts with full Scattered Thoughts on entering battle, and lowers enemies’ Mental and Psyche RES.'],
-    ['Awakening 2', 'CRIT Rate +12%, and pulls enemies together.'],
-    ['Awakening 3', 'Condensed Emotion deals more DMG.'],
-    ['Awakening 4', 'Each Renewed Resolve or Reforged Self stack gained gives DMG +4% (up to 5 stacks).'],
-    ['Awakening 5', 'More Interrupt RES, self-healing and DEF.'],
-    ['Awakening 6', 'Hyperempathy also raises ATK and Interrupt RES.'],
+    ['Starfall in Spring Snow', 'Enters battle with 100 Scattered Thoughts. Checkmate lowers the target’s Mental RES by 4% per Condensed Emotion held, and each Fractured Psyche lowers its Psyche RES by 4% (25s each, up to 3 stacks).'],
+    ['A Beloved Empty Shell', 'Crit Rate +12%. Sow Fear, entering Hyperempathy and Fractured Psyche pull nearby enemies toward the target.'],
+    ['We Meet, We Part', 'Checkmate and Fractured Psyche gain 50% DMG Ratio per Condensed Emotion. When they hit a single target, they add 1 more hit at 36% of the current Condensed Emotion DMG Ratio (Mental for Checkmate, Psyche for Fractured Psyche).'],
+    ['Born with a Cry', 'DMG +4% for 30s each time she gains Reforged Self or Renewed Resolve, up to 5 stacks.'],
+    ['When Fairy Tales Fade', 'Interrupt RES +50% during Lockdown. Each Condensed Emotion spent restores HP equal to 300% of her Base ATK and gives DEF +10% for 20s (up to 3 stacks).'],
+    ['See Me as I Am', 'Entering Hyperempathy gives ATK +20% for 30s, and Interrupt RES +80% while it lasts.'],
   ),
   // Ellie: closed-beta text (Dec 2026). Beta terms mapped to the stream's:
   // Spotlight (state) = Showstopper, Marionette Theater = String Stage,
@@ -282,6 +281,8 @@ export const RESONANCES = {
   akane: r(['Diatonic', 'Basic Attack, Redirect Skill and Ultimate +1 skill level; full String Energy on entering battle; Synced Resonance and Sonic Boom hit harder.'], ['Counterpoint', 'Refunds 10 String Energy after each Synced Resonance; Crit DMG +64% for 25s after it.']),
   elyms: r(['For Auld Lang Syne, My Dear', 'Basic Attack, Redirect Skill and Ultimate +1 skill level. At Weak Connection, I’m Here or Intermittent Existence raises Connection straight to Strong, triggering both the Weak → Medium and Medium → Strong effects; Goodbye to You can be cast immediately when Connection reaches Strong.'], ['Until Next Time, New Friend', 'All team members’ DMG ignores 12% of the target’s All RES while Elyms is alive and on the team. When the final hit of Goodbye to You lands after consuming Optical Illusion, it deals 1 extra hit of Cosmos DMG: 228.6% per Optical Illusion stack consumed (at the current Counting Electric Sheep level).']),
   ellie: r(['We Are Such Stuff as Dreams Are Made On', 'Monologue, Intermezzo and Stringed Waltz Denouement +1 skill level. String Stage’s DMG cap rises to 10,000% of Base ATK, and it records every DMG type except settlement DMG (its own String DMG still doesn’t count). Healing Bonus +300% for 20s on entering battle (10-minute cooldown).'], ['All the World’s a Stage', 'The final hits of Intermezzo and Stringed Waltz Denouement get Crit DMG +100%. The Showstopper holder can trigger Scene Change too, and Showstopper passes to whoever you switch in, any number of times.']),
+  // Nitsa: Icy Veins' release page (Dec 22, 2026).
+  nitsa: r(['The Heart’s Riddle', 'Lockdown, Sow Fear and Unraveled Alter Ego +1 skill level. The base DMG Ratio of Unraveled Alter Ego and of its Reforged Self and Renewed Resolve hits +40%. Starts battle with 3 Reforged Self and 3 Renewed Resolve. Sky Patrol costs 20% less Stamina.'], ['Remaking Myself', 'Gains 1 Renewed Resolve whenever she uses Sow Fear or Final Piece, and 1 Reforged Self whenever a teammate uses a Support Skill or Ultimate. Each stack her Ultimate spends becomes Crit DMG +10% for 30s (up to 5). Sky Patrol costs 40% less Stamina.']),
   // Exe: closed-beta text, values not out yet.
   exe: r(['Save an Unimaginable Future', 'Basic Attack, Redirect Skill and Ultimate +1 skill level; Charge Efficiency +X%; his Rating no longer drops until he leaves battle.'], ['Load Unprovable Treasure', 'Rating builds X% faster and unlocks Ω Rating, where define X/Y gives +50% ATK instead; in Shader Compile his Basic Attack can finish off bosses under 10% HP.']),
   zero: r(['Discern', 'Appraisal, Appraise and Engrave and Divide by Zero +1 skill level.'], ['Zero Display', 'Team ATK +10% for 20s when Zero triggers a Cosmos Esper Cycle.']),

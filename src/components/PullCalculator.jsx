@@ -263,11 +263,16 @@ const move = (pos, d) => {
 const same = (a, b) => a.i === b.i && (a.side ?? null) === (b.side ?? null);
 // The Arc-light Mystery Box: an Arc player with a question mark, as on the game board.
 const MYSTERY_ARC = { id: 'mystery', name: 'Arc-light Mystery Box', type: 'Solid' };
-// The board's own A-class line-up (Offline Equations Board Details, Dec
-// 2026): three Journey Together Espers on the board, three more only from the
-// Points Gift, and five A-class Arcs.
-const JOURNEY_A = ['haniel', 'skia', 'aurelia'].filter((id) => CHARACTER_BY_ID[id]);
-const GIFT_A = [...JOURNEY_A, ...['mint', 'edgar', 'adler'].filter((id) => CHARACTER_BY_ID[id])];
+// Each board's A-class line-up: three Journey Together Espers on the board,
+// and the other three only from the Points Gift (Offline Equations Board
+// Details, Dec 2026). Theory of Fluidity and The Lifeline: the official 1.6
+// update notice. Boards not listed use the Offline Equations line-up.
+const A_ESPERS = ['haniel', 'skia', 'aurelia', 'mint', 'edgar', 'adler'].filter((id) => CHARACTER_BY_ID[id]);
+const JOURNEY_A = {
+  nitsa: ['mint', 'edgar', 'adler'],
+  iroi: ['mint', 'edgar', 'adler'],
+};
+const journeyA = (id) => JOURNEY_A[id] ?? ['haniel', 'skia', 'aurelia'];
 const BOARD_A_ARCS = ['the-forgotten', 'clear-skies', 'watch-your-heads', 'umbrella', 'drawn-blade']
   .map((id) => ARCS.find((a) => a.id === id))
   .filter(Boolean);
@@ -427,13 +432,14 @@ function SRankLog({ log, unit }) {
 // The pull board.
 function Board({ esper }) {
   // Each A-class Esper space shows one of the board's Journey Together Espers.
+  const journey = journeyA(esper.id);
   const aAt = (pos) => {
     const keys = [
       ...MAIN.map((t, i) => (t === 'aChar' ? `m${i}` : null)),
       ...Object.entries(SIDES).flatMap(([k, sb]) => sb.tiles.map((t, i) => (t === 'aChar' ? `${k}${i}` : null))),
     ].filter(Boolean);
     const n = keys.indexOf(`${pos.side ?? 'm'}${pos.i}`);
-    return CHARACTER_BY_ID[JOURNEY_A[(n < 0 ? 0 : n) % JOURNEY_A.length]];
+    return CHARACTER_BY_ID[journey[(n < 0 ? 0 : n) % journey.length]];
   };
   const fresh = {
     pos: { i: 0 },
@@ -478,7 +484,7 @@ function Board({ esper }) {
         got = { rank: 'B', arc: a.id, text: `B-class Arc: ${a.name}` };
         lost += 20;
       } else if (r.kind === 'aChar') {
-        const who = tile === 'aChar' ? aAt(pos) : CHARACTER_BY_ID[pick(JOURNEY_A)];
+        const who = tile === 'aChar' ? aAt(pos) : CHARACTER_BY_ID[pick(journey)];
         got = { rank: 'A', esper: who?.id, text: `A-class Esper: ${who?.name}` };
       } else if (r.kind === 'mystery') {
         const a = pick(BOARD_A_ARCS);
@@ -503,7 +509,7 @@ function Board({ esper }) {
         const gift =
           r.gift === 'esper'
             ? (() => {
-                const c = CHARACTER_BY_ID[pick(GIFT_A)];
+                const c = CHARACTER_BY_ID[pick(A_ESPERS)];
                 return { rank: 'A', esper: c?.id, text: `Points Gift: ${c?.name}`, gift: true };
               })()
             : (() => {

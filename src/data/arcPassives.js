@@ -7,6 +7,13 @@
 // Far Side of the Moon.
 
 export const ARC_PASSIVES = {
+  // e8=Q#: release text (Icy Veins, NTEBuild, Dec 23, 2026); fully mixed Crit
+  // DMG from TopUpLive's guide, the rest not published yet.
+  'e8-q': {
+    name: 'Lone Pawn',
+    text: ['Crit Rate +10%.', 'The wearer’s Mental DMG +16% and Psyche DMG +16%.', 'When the wearer deals Mental DMG, their Crit DMG +48% for 25s.'],
+    max: 'Crit DMG +96% (from one guide; the other values aren’t published yet).',
+  },
   // Version 1.5 Arcs. Dotted Horizon: Mixing T1 text from an in-game
   // screenshot posted by CN players (Nov 2026); the top-mix values follow the
   // usual doubling but aren't confirmed yet. Materials: NTE Updates on X, Nov 2026.

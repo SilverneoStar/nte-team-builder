@@ -3,7 +3,18 @@
 import { useState } from 'react';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ARC_BY_ID } from '../data/arcs.js';
-import { BOARDS, BOARD_NOTES, CODES, EVENTS, EXTRAS, FUTURE, MILESTONES, OUTFITS, VERSION } from '../data/news.js';
+import {
+  BOARDS,
+  BOARD_NOTES,
+  CODES,
+  EVENTS,
+  EXTRAS,
+  FUTURE,
+  MILESTONES,
+  OUTFITS,
+  START,
+  VERSION,
+} from '../data/news.js';
 import Carousel from './Carousel.jsx';
 import Countdown from './Countdown.jsx';
 import Fold from './Fold.jsx';
@@ -49,8 +60,8 @@ export default function NewsPage() {
       <header className="page__head">
         <h2 className="page__title">What’s New</h2>
         <p className="muted">
-          Version {VERSION.id} “{VERSION.title}” arrives {VERSION.release}. From the official preview stream; details
-          may change at release.
+          Version {VERSION.id} “{VERSION.title}” went live on {VERSION.release}. From the official update notice and
+          preview stream.
         </p>
       </header>
 
@@ -64,6 +75,17 @@ export default function NewsPage() {
           <span className="muted">{VERSION.story}</span>
         </div>
       </section>
+
+      <Fold id="news-start" sticker="mascot.svg" title="Start here" sub="mail, unlocks and requirements">
+        <ul className="news-list">
+          {START.map(([name, text]) => (
+            <li key={name} className="news-card">
+              <strong>{name}</strong>
+              <span className="news-small">{text}</span>
+            </li>
+          ))}
+        </ul>
+      </Fold>
 
       <Fold
         id="news-boards"
@@ -106,6 +128,11 @@ export default function NewsPage() {
                   );
                 })}
               </ul>
+              {ph.featured && (
+                <p className="news-small">
+                  A-class Espers on both boards: {ph.featured.map((id) => CHARACTER_BY_ID[id].name).join(', ')}
+                </p>
+              )}
               <div className="news-arcimgs">
                 {ph.arcs
                   .filter((x) => x.image)
@@ -142,7 +169,7 @@ export default function NewsPage() {
         id="news-codes"
         sticker="mascot.svg"
         title="Redeem codes"
-        sub={`valid until ${CODES.until}`}
+        sub={`no end date; last checked ${CODES.checked}`}
         count={CODES.list.length}
       >
         <ul className="news-codes">
@@ -154,6 +181,7 @@ export default function NewsPage() {
             </li>
           ))}
         </ul>
+        <p className="news-small muted">Ended: {CODES.ended.join(', ')}</p>
       </Fold>
 
       <Fold

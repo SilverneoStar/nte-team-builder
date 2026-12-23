@@ -96,9 +96,12 @@ export const ENDGAME = {
     subs: 'Crit Rate > Crit DMG > ATK % > DMG % > ATK',
     cartridges: ['Diabolos', 'Shadow Creed'],
   },
-  // Version 1.6 beta builds (this site, Dec 10, 2026), from the kits shown in
-  // the 1.6 stream. Swap for guide data after release.
-  // Nitsa: 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026).
+  // Version 1.6. Ellie's is a beta build (this site, Dec 10, 2026) from the kit
+  // shown in the 1.6 stream. Swap for guide data after release.
+  // Nitsa: 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026); Shadow Creed from
+  // players' notes. Checked against Icy Veins, Inven Global, Mobalytics,
+  // NTEBuild and GamingonPhone (Dec 22-23, 2026): all pick Devil's Blood with a
+  // CRIT Rate main stat; they differ on DMG % against ATK %.
   nitsa: {
     slug: 'nitsa',
     endgame: { critRate: '95% ~ 100%', critDmg: '106% ~ 120%' },
@@ -107,8 +110,9 @@ export const ENDGAME = {
     cartridges: ["Devil's Blood: Curse", 'Shadow Creed'],
     notes: [
       'CRIT Rate 97–100% with e8=Q# or Marching Beyond Time, 95–100% with Fluff of Fearlessness, 67–74% with an Arc without CRIT Rate.',
-      'Use a CRIT DMG main stat instead if you have A2 or e8=Q# at R5.',
-      'Shadow Creed 2-piece with all 2-block modules is on par with Devil’s Blood, sometimes stronger depending on how invested she is. Skip Quiet Manor: all 2-block modules beat it even without a set bonus.',
+      'Use a CRIT DMG main stat instead once CRIT Rate is capped, which A2 or e8=Q# at R5 makes easy.',
+      'Skip Psyche and Mental DMG main stats: her damage is split between the two, and CRIT raises both.',
+      'Shadow Creed 2-piece with all 2-block modules is on par with Devil’s Blood, sometimes stronger depending on how invested she is. Some guides list Quiet Manor as the backup, but in players’ tests all 2-block modules beat it even without a set bonus.',
     ],
   },
   ellie: {
