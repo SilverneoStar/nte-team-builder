@@ -118,6 +118,8 @@ export const ENDGAME = {
   // CRIT cap and 2-block ATK bonus for every set.
   nitsa: {
     slug: 'nitsa',
+    // Shown in small print on her Overview and Stats tabs.
+    credit: { text: 'Damage calcs by', name: 'Reinx', url: 'https://youtube.com/@reinx1' },
     endgame: { critRate: '95% ~ 100%', critDmg: '106% ~ 120%' },
     main: 'Crit Rate > Crit DMG',
     subs: 'Crit Rate = Crit DMG > DMG % > ATK %',

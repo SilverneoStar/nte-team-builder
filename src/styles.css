@@ -7380,6 +7380,10 @@ th[aria-sort='descending'] .th-btn {
 .icon-credit {
   margin-top: 8px;
 }
+.calc-credit {
+  margin-top: 8px;
+  font-size: 0.75rem;
+}
 
 /* Stats tab: base stats at every level step */
 .level-stats {

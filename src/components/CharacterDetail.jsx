@@ -7,7 +7,7 @@ import { PRESETS } from '../data/presets.js';
 import { ARCS } from '../data/arcs.js';
 import MaxStats from './MaxStats.jsx';
 import LevelStats from './LevelStats.jsx';
-import EndgameStats from './EndgameStats.jsx';
+import EndgameStats, { CalcCredit } from './EndgameStats.jsx';
 import FocusStats from './FocusStats.jsx';
 import ArcTypeIcon from './ArcTypeIcon.jsx';
 import { confirmedStats } from '../data/maxStats.js';
@@ -143,6 +143,7 @@ export default function CharacterDetail({
               </div>
             ))}
           </dl>
+          <CalcCredit character={c.id} />
         </section>
       )}
 

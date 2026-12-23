@@ -44,6 +44,21 @@ function Priority({ title, text }) {
   );
 }
 
+// Small-print credit for whoever worked out an Esper's numbers.
+export function CalcCredit({ character }) {
+  const credit = ENDGAME[character]?.credit;
+  if (!credit) return null;
+  return (
+    <p className="muted small calc-credit">
+      {credit.text}{' '}
+      <a href={credit.url} target="_blank" rel="noopener noreferrer">
+        {credit.name}
+      </a>
+      .
+    </p>
+  );
+}
+
 // Community-guide recommended endgame stats and Cartridge stat priorities.
 export default function EndgameStats({ character: c }) {
   const e = ENDGAME[c.id];
@@ -77,6 +92,7 @@ export default function EndgameStats({ character: c }) {
           {n}
         </p>
       ))}
+      <CalcCredit character={c.id} />
 
       <hr className="endgame__rule endgame__rule--section" />
       <h3 className="mini-title endgame__best">Best Cartridge stats</h3>
