@@ -5,7 +5,7 @@ import { AWAKENING_ORDER } from '../data/awakeningOrder.js';
 import { CHARACTERS, CHARACTER_BY_ID, acquisition } from '../data/characters.js';
 import { availability, availabilityWeight } from './availability.js';
 import { strengthOf } from './meta.js';
-import { A0_ENOUGH, tierScore } from '../data/tiers.js';
+import { A0_ENOUGH, MUST_FIRST, tierScore } from '../data/tiers.js';
 import { synergyScore } from './synergy.js';
 import { PRESETS } from '../data/presets.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
@@ -423,6 +423,7 @@ export function pullValue(e, owned = null) {
     why.push(`The only S-rank with ${uniqueTag} so far, so no one else covers it.`);
   }
   if (key) why.push('A key support: high in the guides and fits most teams.');
+  if (MUST_FIRST[e.character.id]) why.push(`Plan for a second copy. ${MUST_FIRST[e.character.id]}`);
   const utility = A0_ENOUGH[e.character.id];
   if (utility) {
     value += 8;
@@ -515,7 +516,9 @@ export function copyValue(e) {
     factor(lead ? 'Role: leads a team' : 'Role: supports a team', 15, lead ? 0.8 : 0.5),
     factor('Banner rarity', 10, scarcity),
   ];
-  const off = arcNext ? 0 : strongAtA0(e.character);
+  const must = d === 0 ? MUST_FIRST[e.character.id] : null;
+  if (must) parts.push({ label: 'First Awakening is a must', bonus: 10 });
+  const off = arcNext || must ? 0 : strongAtA0(e.character);
   if (off)
     parts.push({ label: A0_ENOUGH[e.character.id] ? 'A0 is already enough' : 'Already strong at A0', bonus: -off });
   const value = Math.max(
@@ -547,6 +550,7 @@ export function copyValue(e) {
         : d + 1 === 6
           ? 'A sixth Awakening completes them (A6), often a big step.'
           : 'Each copy unlocks an Awakening of your choice. The first ones usually add the most.',
+      must,
       off > 0 &&
         (A0_ENOUGH[e.character.id]
           ? 'Guides say one copy is enough, so more copies are a luxury.'

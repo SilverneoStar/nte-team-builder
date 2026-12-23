@@ -33,7 +33,7 @@ export const AWAKENING_ORDER = {
   sakiri: o(['A4', 'A5', 'A3', 'A2', 'A1', 'A6']),
   shinku: o(['A2', 'A3', 'A6', 'A1', 'A4', 'A5'], 'For smoother play, take A5 (interrupt resistance) first.'),
   skia: o(['A6', 'A4', 'A1', 'A5', 'A2', 'A3']),
-  zankou: o(['A5', 'A1', 'A2', 'A4', 'A6', 'A3'], 'If interrupts are a problem, take A3 earlier.'),
+  zankou: o(['A5', 'A1', 'A2', 'A4', 'A6', 'A3'], 'A5 first is for Break teams. For DoT or main DPS, many guides take A1 first, and A4 stands out too. If interrupts are a problem, take A3 earlier.'),
   zero: o(['A2', 'A3', 'A4', 'A5', 'A1', 'A6']),
   // Exe: NTEBuild's build page (Nov 30, 2026) marks A3, A4 and A2 as the key ones;
   // A1, A5 and A6 values are still unpublished.

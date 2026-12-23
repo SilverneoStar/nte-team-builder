@@ -45,6 +45,13 @@ export const A0_ENOUGH = {
   iroi: 'healing, a team revive, ATK buffs and crowd control',
 };
 
+// Espers whose first Awakening is a big enough step to be worth a second copy
+// (Zankou: project owner; Game8, FroGGy, Gurugamer and AllThings.How agree on
+// the first one, mostly A1, with A4 also a standout; read Dec 24, 2026).
+export const MUST_FIRST = {
+  zankou: 'Their first Awakening is a big step up, close to a must: A1 keeps Hunt and Delusion on at all times, and A4 casts Bloodfeast Reverie automatically with Inferno Flamenco.',
+};
+
 /** Average placement across the three lists, 0–1; null when not listed yet. */
 export function tierScore(id) {
   const t = TIERS[id];
