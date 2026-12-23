@@ -198,6 +198,7 @@ export const PLAYSTYLE = {
     points: [
       ['Opener', 'Her Redirect Skill heals the team and gives 40 Applause. Teammates’ Esper Cycles give 20 more.'],
       ['Ultimate', 'It spends all her Applause (up to 120). The more you spend, the stronger the healing, the active Esper’s buff and the extra String hits.'],
+      ['Keep healing', 'The Flower Theater’s team buff lasts 20 seconds and each heal resets it. Eternal Waltz gives her as much HP, but nothing for the team.'],
       ['Free reaction', 'After her Ultimate, swap to a teammate whose element reacts with hers to trigger an Esper Cycle without spending energy.'],
       ['Team', 'String hits copy your team’s Redirect and Ultimate damage, so unload those on the enemies in her Spotlight.'],
     ],

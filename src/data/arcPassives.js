@@ -14,6 +14,15 @@ export const ARC_PASSIVES = {
     text: ['Crit Rate +10%.', 'The wearer’s Mental DMG +16% and Psyche DMG +16%.', 'When the wearer deals Mental DMG, their Crit DMG +48% for 25s.'],
     max: 'Crit DMG +96% (from one guide; the other values aren’t published yet).',
   },
+  // The Flower Theater: preview values, matching in LDShop's guide and a
+  // Japanese pre-release guide (Dec 2026). Not out until Jan 13, 2027.
+  'the-flower-theater': {
+    name: 'Preview values',
+    text: [
+      'HP +30%.',
+      'Healing an ally gives them universal DMG +0.3% and Cycle Intensity +1 for every 1,000 Max HP the wearer has, up to 50 stacks (+15% and +50 at 50,000 HP). Lasts 20s; healing them again resets the duration.',
+    ],
+  },
   // Version 1.5 Arcs. Dotted Horizon: Mixing T1 text from an in-game
   // screenshot posted by CN players (Nov 2026); the top-mix values follow the
   // usual doubling but aren't confirmed yet. Materials: NTE Updates on X, Nov 2026.

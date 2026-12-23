@@ -37,6 +37,8 @@ Every outside source this site's information comes from, and exactly which files
 | [Gurugamer](https://gurugamer.com) | Akane Rin teams and awakening order | `src/data/presets.js`, `src/data/awakeningOrder.js` |
 | TopUpLive | Akane Rin teams; e8=Q# fully mixed Crit DMG | `src/data/presets.js`, `src/data/arcPassives.js` |
 | [LDShop](https://www.ldshop.gg/blog/nte/ellie-build.html) | Ellie's early build and team, The Flower Theater's preview values | `src/data/arcs.js`, `src/data/endgame.js`, `src/data/buildProfiles.js`, `src/data/presets.js` |
+| Japanese pre-release Ellie guide (four images passed on by the project owner, Dec 23, 2026; author not known yet) | Ellie's Console layout, HP goal, main and sub stat options, The Flower Theater's buff per HP | `src/data/endgame.js`, `src/data/consoleBuilds.js`, `src/data/arcPassives.js`, `src/data/playstyle.js` |
+| [Kamigame](https://kamigame.jp/nte/page/452256396839237941.html) and [GameWith Japan](https://gamewith.jp/nte/587852) | Check of Ellie's material amounts only | none |
 | Inven Global | Nitsa's rotation, team opener, awakening and skill order (1.6) | `src/data/playstyle.js`, `src/data/passives.js`, `src/data/awakeningOrder.js`, `src/data/skillPriority.js`, `src/data/arcs.js`, `src/data/endgame.js` |
 | GamingonPhone | Nitsa teams and build (1.6) | `src/data/presets.js`, `src/data/endgame.js` |
 | [FroGGy's Nitsa build guide on X](https://x.com/FroGGyNTE/status/2135606867732713494) (Dec 2026) | Two Nitsa teams, Quiet Manor as an alternative, Day Off as a free Arc, unlocking passives first | `src/data/presets.js`, `src/data/arcs.js`, `src/data/skillPriority.js`, `src/data/endgame.js`, `src/data/buildProfiles.js` |

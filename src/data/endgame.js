@@ -131,10 +131,19 @@ export const ENDGAME = {
     slug: 'ellie',
     // Early HP build (Dec 23, 2026): LDShop's preview guide (Speedy Hedgehog,
     // HP %) and neverness.gg (Thea's Night Tavern, HP); her Console bonus and
-    // signature Arc are HP too. Check against guides after release.
-    main: 'HP % > Healing Bonus',
-    subs: 'HP % > HP > Cycle Intensity > Crit Rate = Crit DMG',
+    // signature Arc are HP too. HP goal, the Crit Rate and Break options and sub
+    // stats: a Japanese pre-release guide (project owner, Dec 23, 2026).
+    // Check against guides after release.
+    endgame: { hp: '50,000' },
+    main: 'HP % > Crit Rate = Break Intensity > Healing Bonus',
+    subs: 'HP % > HP > DMG % > Crit Rate = Crit DMG',
     cartridges: ['Speedy Hedgehog', "Thea's Night Tavern"],
+    notes: [
+      'The Flower Theater’s team buff stops growing at 50,000 Max HP. If you reach that without an HP % main stat, switch to CRIT Rate for damage or Break Intensity for breaking.',
+      'With The Flower Theater, six Type III modules and an HP % main stat she has about 44,600 HP at Lv 80, so flat HP and HP % sub stats need to add the last 5,400.',
+      'Sub stats by goal: HP % and HP for healing; HP %, DMG % and CRIT for damage; HP %, HP, Break Intensity and DMG % for breaking.',
+      'Speedy Hedgehog charges her Ultimate faster and gives the team ATK; Thea’s Night Tavern heals more and is the in-game pick on the CN server. The suggested layout works for both, so you can swap without moving modules.',
+    ],
   },
   fadia: {
     slug: 'fadia',

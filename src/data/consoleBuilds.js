@@ -110,6 +110,10 @@ const LAYOUTS = {
 // Hen2, ZhiJiao2, ZhiJiao4, Shu2, Hen4, ZhiJiao1, ZhiJiao3 (4 Type III, Diabolos x4).
 const CHARACTER_LAYOUTS = {
   'exe:diabolos': '000510702104821431632',
+  // Ellie: one of each Type III shape plus a Hen2, so both her sets get their
+  // 4-piece from the same layout (Japanese pre-release guide, Dec 23, 2026).
+  'ellie:speedy-hedgehog': '210513320621723431043',
+  'ellie:theas-night-tavern': '210513320621723431043',
 };
 
 const decodeLayout = (str) =>
