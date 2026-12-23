@@ -132,7 +132,7 @@ export const ENDGAME = {
     // Early HP build (Dec 23, 2026): LDShop's preview guide (Speedy Hedgehog,
     // HP %) and neverness.gg (Thea's Night Tavern, HP); her Console bonus and
     // signature Arc are HP too. HP goal, the Crit Rate and Break options and sub
-    // stats: a Japanese pre-release guide (project owner, Dec 23, 2026).
+    // stats: miishyagames’ pre-release guide on X (Dec 2026).
     // Check against guides after release.
     endgame: { hp: '50,000' },
     main: 'HP % > Crit Rate = Break Intensity > Healing Bonus',

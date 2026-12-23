@@ -14,8 +14,8 @@ export const ARC_PASSIVES = {
     text: ['Crit Rate +10%.', 'The wearer’s Mental DMG +16% and Psyche DMG +16%.', 'When the wearer deals Mental DMG, their Crit DMG +48% for 25s.'],
     max: 'Crit DMG +96% (from one guide; the other values aren’t published yet).',
   },
-  // The Flower Theater: preview values, matching in LDShop's guide and a
-  // Japanese pre-release guide (Dec 2026). Not out until Jan 13, 2027.
+  // The Flower Theater: preview values, matching in LDShop's guide and
+  // miishyagames’ pre-release guide on X (Dec 2026). Not out until Jan 13, 2027.
   'the-flower-theater': {
     name: 'Preview values',
     text: [

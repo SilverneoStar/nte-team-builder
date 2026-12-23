@@ -111,7 +111,7 @@ const LAYOUTS = {
 const CHARACTER_LAYOUTS = {
   'exe:diabolos': '000510702104821431632',
   // Ellie: one of each Type III shape plus a Hen2, so both her sets get their
-  // 4-piece from the same layout (Japanese pre-release guide, Dec 23, 2026).
+  // 4-piece from the same layout (miishyagames on X, Dec 2026).
   'ellie:speedy-hedgehog': '210513320621723431043',
   'ellie:theas-night-tavern': '210513320621723431043',
 };
