@@ -162,7 +162,7 @@ export const CHARACTERS = [
   },
   {
     id: 'ellie', name: 'Ellie', rarity: 'S', version: '1.6', element: 'incantation', roles: ['Survival'],
-    arcType: 'Condensate', faction: 'Bureau of Anomaly Control', unit: 'ETD-4', ability: null,
+    arcType: 'Condensate', faction: 'Puka Park', ability: null, // project owner (Dec 23, 2026): she owns the park; neverness.gg's ETD-4 is wrong
     voice: 'Abigail Blythe', summons: 'Crimson Knight',
     tags: ['Instant Cycle', 'Healing', 'DMG Boost'], upcoming: true,
     stats: stats(1430, 74, 75), // neverness.gg's stats-by-level table (Dec 23, 2026)
