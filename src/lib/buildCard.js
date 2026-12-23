@@ -2,6 +2,7 @@
 // Character Guide screen: portrait on the left, a header strip with the
 // Console bonus, build stats / Arc / Cartridge panels, and a Console
 // Development panel with current and recommended modules plus the grid.
+import { awakenUnit } from '../data/characters.js';
 import { cardContext, keepColors, kept } from './cardTheme.js';
 import { loadArcArt } from './arcPlayer.js';
 import { portraitPath } from './portraits.js';
@@ -822,7 +823,7 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
       ctx.font = `600 17px ${BODY}`;
       ctx.fillText('Awakening order', tx0, ay + 16);
       ctx.font = `600 14px ${BODY}`;
-      ctx.fillText('one per duplicate', tx0 + ctx.measureText('Awakening order  ').width + 22, ay + 16);
+      ctx.fillText(`one per ${awakenUnit(c.id)}`, tx0 + ctx.measureText('Awakening order  ').width + 22, ay + 16);
       // Each row leaves room for the orb's A-tag hanging below it.
       const rowH = Math.min(76, (colBottom - 8 - ay - 26) / 2);
       const d = rowH - 19;
@@ -1376,7 +1377,7 @@ export async function renderBuildCard(build, { base = '/', scale = 2, format = '
     ctx.fillText('Awakening order', innerX, orbTop + 14);
     const tw = ctx.measureText('Awakening order  ').width;
     ctx.font = `600 15px ${BODY}`;
-    ctx.fillText('one per duplicate', innerX + tw, orbTop + 14);
+    ctx.fillText(`one per ${awakenUnit(c.id)}`, innerX + tw, orbTop + 14);
     // Two rows of three, as big as the space allows, with room between the rows
     // for the A-labels that hang under each orb.
     const n = ao.order.length;

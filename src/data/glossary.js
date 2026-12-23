@@ -92,7 +92,7 @@ export const GLOSSARY = [
     term: 'Awakening',
     also: 'A1 to A6',
     category: 'Characters',
-    text: 'Six optional upgrades (A1 to A6) for a character. Each duplicate copy unlocks one awakening slot, and you can turn on any awakenings up to that number, in any order or none at all.',
+    text: 'Six optional upgrades (A1 to A6) for a character. Each duplicate copy unlocks one awakening slot (Esper Zero uses Mind Shards from the Exploration Guide and story instead), and you can turn on any awakenings up to that number, in any order or none at all.',
   },
   {
     term: 'Resonance',

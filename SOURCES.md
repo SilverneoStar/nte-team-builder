@@ -29,6 +29,7 @@ Every outside source this site's information comes from, and exactly which files
 | [Kaiden](https://kaiden.gg) | Console Required Modules and specialization text; Aurelia, Mint and Skia teams; Akane's CN kit; glossary terms; team rotations for 1.4, Baicang, Lacrimosa, Zankou and Elyms | `src/data/console.js`, `src/data/presets.js`, `src/data/skills.js`, `src/data/glossary.js`, `src/data/playstyle.js`, `src/data/endgame.js` |
 | [AllThings.how](https://allthings.how) | Elite Hunter Supplies, 1.4 Arc banners, Arc lists, Akane's skill order, glossary terms | `src/data/arcs.js`, `src/data/arcPassives.js`, `src/data/skillPriority.js`, `src/data/glossary.js` |
 | AllThings.how [Arc](https://allthings.how/fluff-of-fearlessness-arc-guide-neverness-to-everness-nte/) [guides](https://allthings.how/blow-up-the-crowd-arc-guide-neverness-to-everness-nte/), [ntegame.net](https://ntegame.net/en/guides/arc-system-deep-dive/) (Dec 2026) | How Arc passives grow per Mixing tier (checked against the GameWith max values already used) | `src/data/arcMix.js` |
+| [Wotpack](https://wotpack.ru/en/zero-v-neverness-to-everness-nte-guide-and-build/) | Where Esper Zero's Mind Shards (awakenings) come from | `src/data/characters.js`, `src/data/glossary.js` |
 | [nte.wiki](https://nte.wiki) | Cartridge set bonus check | `src/data/gear.js` |
 | [zeroluck.gg](https://zeroluck.gg) | Passive order (Hathor and others) | `src/data/passives.js` |
 | [games.gg](https://games.gg) | Material drop places | `src/data/arcMaterials.js` |

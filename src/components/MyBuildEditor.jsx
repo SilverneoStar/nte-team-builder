@@ -1,4 +1,5 @@
 // The My build tab: a reader's own build for a character, saved in this browser.
+import { awakenUnit } from '../data/characters.js';
 import { useEffect, useMemo, useState } from 'react';
 import { arcTag, arcsFor } from '../data/arcs.js';
 import { CARTRIDGES, CARTRIDGE_BY_ID, cartridgesFor } from '../data/gear.js';
@@ -283,7 +284,7 @@ export default function MyBuildEditor({ character: c, activeTeam, onShare }) {
       <p className="mini-title mybuild__sub">
         Awakenings unlocked{' '}
         <span>
-          A{level} · {level === 0 ? 'one copy' : `${level} duplicate${level > 1 ? 's' : ''}`}
+          A{level} · {level === 0 ? (c.id === 'zero' ? 'none yet' : 'one copy') : `${level} ${awakenUnit(c.id)}${level > 1 ? 's' : ''}`}
         </span>
       </p>
       <AwakenLevel id={c.id} name={c.name} />

@@ -27,6 +27,11 @@ export const FREE_S = new Set(['zero', 'chiz']);
 /** Where a free S-rank's copies come from. */
 export const EARNED_FROM = { zero: 'playing the game', chiz: 'City Tycoon' };
 
+/** What unlocks an Awakening: a duplicate, or for Esper Zero a Mind Shard from the Exploration Guide and story. */
+export const awakenUnit = (id) => (id === 'zero' ? 'Mind Shard' : 'duplicate');
+export const ZERO_AWAKENS =
+  'Zero isn’t on any banner. Each Mind Shard: Zero unlocks one awakening of your choice; they come from Exploration Guide chapters and the Riddle of Fate story episodes.';
+
 /** 'limited', 'standard', 'free' or 'a-rank': where a character's copies come from. */
 export const acquisition = (c) =>
   c.rarity === 'A' ? 'a-rank' : FREE_S.has(c.id) ? 'free' : STANDARD_S.has(c.id) ? 'standard' : 'limited';

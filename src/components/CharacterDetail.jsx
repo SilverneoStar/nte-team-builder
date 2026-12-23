@@ -1,6 +1,7 @@
 // One Esper's page: header, then tabs (Overview, Build, Teams, Teammates, Stats,
 // Awakenings, Skills, Materials, Bond, My build) shown as a swipeable carousel
 // on every screen size, and the Export card button.
+import { ZERO_AWAKENS, awakenUnit } from '../data/characters.js';
 import { ELEMENTS, ELEMENT_BY_ID, PAIR_REACTIONS, TRIO_REACTIONS } from '../data/elements.js';
 import { PRESETS } from '../data/presets.js';
 import { ARCS } from '../data/arcs.js';
@@ -213,11 +214,11 @@ export default function CharacterDetail({
           {AWAKENING_ORDER[c.id] && (
             <div className="awaken-order" data-el={c.element}>
               <p className="awaken-order__title">
-                Suggested unlock order <span>one per duplicate</span>
+                Suggested unlock order <span>one per {awakenUnit(c.id)}</span>
               </p>
               <ol className="awaken-chain" aria-label="Unlock order">
                 {AWAKENING_ORDER[c.id].order.map((id, i) => (
-                  <li key={id} title={`${ORDINAL[i]} duplicate`}>
+                  <li key={id} title={`${ORDINAL[i]} ${awakenUnit(c.id)}`}>
                     {i > 0 && (
                       <span className="awaken-chain__arrow" aria-hidden="true">
                         →
@@ -255,7 +256,9 @@ export default function CharacterDetail({
               </li>
             ))}
           </ol>
-          <p className="muted small">Each duplicate unlocks one awakening of your choice, in any order.</p>
+          <p className="muted small">
+            {c.id === 'zero' ? ZERO_AWAKENS : 'Each duplicate unlocks one awakening of your choice, in any order.'}
+          </p>
           <SkillIconCredit character={c.id} />
           {RESONANCES[c.id] && (
             <>

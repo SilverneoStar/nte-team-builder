@@ -5,7 +5,7 @@ import ArcTypeIcon from './ArcTypeIcon.jsx';
 import { MiniBoard } from './ConsolePage.jsx';
 import { CHARACTER_CONSOLE, FREE_CELLS, setProgress, specBonus, usedCells } from '../data/console.js';
 import { CARTRIDGES, CARTRIDGE_BY_ID, cartridgesFor, sharedSetWearers } from '../data/gear.js';
-import { CHARACTER_BY_ID } from '../data/characters.js';
+import { CHARACTER_BY_ID, awakenUnit } from '../data/characters.js';
 import { fillCartValues } from '../data/cartValues.js';
 import { fillGearValues, withBestModuleStats } from '../data/bestBuild.js';
 import { emptyValues } from '../lib/checks.js';
@@ -71,19 +71,19 @@ export default function LoadoutPanel({ character: c, loadout, teamLoadouts = {},
         <div className="gear-block gear-block--wide">
           <div className="awaken-head">
             <label className="mini-title" htmlFor="gear-dupes">
-              Duplicates{' '}
+              {c.id === 'zero' ? 'Mind Shards' : 'Duplicates'}{' '}
               <span>
                 {loadout.awakenings.length}/{loadout.dupes} awakenings on
               </span>
             </label>
-            <div className="stepper" role="group" aria-label="Duplicate copies">
+            <div className="stepper" role="group" aria-label={c.id === 'zero' ? 'Mind Shards' : 'Duplicate copies'}>
               {Array.from({ length: MAX_DUPES + 1 }, (_, n) => (
                 <button
                   key={n}
                   type="button"
                   className="stepper__btn"
                   aria-pressed={loadout.dupes === n}
-                  title={n === 0 ? 'No duplicates: one copy' : `${n} duplicate${n > 1 ? 's' : ''}`}
+                  title={n === 0 ? (c.id === 'zero' ? 'No Mind Shards' : 'No duplicates: one copy') : `${n} ${awakenUnit(c.id)}${n > 1 ? 's' : ''}`}
                   onClick={() => dispatch({ type: 'setDupes', charId: c.id, dupes: n })}
                 >
                   {n === 0 ? '0' : `+${n}`}
@@ -122,7 +122,7 @@ export default function LoadoutPanel({ character: c, loadout, teamLoadouts = {},
           <ResonanceBadges characterId={c.id} awakeningCount={loadout.awakenings.length} />
           <p className="muted small">
             {loadout.dupes === 0
-              ? 'Add duplicates to unlock awakenings. Each one lets you turn on any awakening, in any order.'
+              ? `Add ${awakenUnit(c.id)}s to unlock awakenings. Each one lets you turn on any awakening, in any order.`
               : `${loadout.dupes - loadout.awakenings.length} of ${loadout.dupes} slot${loadout.dupes > 1 ? 's' : ''} free. Pick any awakenings, in any order.`}
           </p>
         </div>

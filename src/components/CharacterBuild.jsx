@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ARCS, ARC_BY_ID, RECOMMENDED, arcAccess, freeArcs } from '../data/arcs.js';
 import { CARTRIDGE_BY_ID, cartridgesFor, isPercentStat } from '../data/gear.js';
 import { CHARACTER_CONSOLE, SHAPES } from '../data/console.js';
-import { CHARACTER_BY_ID } from '../data/characters.js';
+import { CHARACTER_BY_ID, awakenUnit } from '../data/characters.js';
 import { PRESETS, presetLoadouts } from '../data/presets.js';
 import { AWAKENING_ORDER } from '../data/awakeningOrder.js';
 import { CART_SUB_S, MODULE_SUB_S, bestBuild } from '../data/bestBuild.js';
@@ -227,7 +227,7 @@ export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
       {order && (
         <>
           <h4 className="micro-title">
-            Awakening order · one per duplicate
+            Awakening order · one per {awakenUnit(c.id)}
             {AWAKENING_ORDER[c.id]?.speculation && <span className="upcoming-note__tag"> Speculation</span>}
           </h4>
           <ol className="awaken-chain build__awaken" aria-label="Unlock order">

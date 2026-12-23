@@ -1,5 +1,6 @@
 // A0 to A6 picker: how many Awakenings an Esper has. One tap per level, so it
 // works the same with a mouse or a thumb.
+import { awakenUnit } from '../data/characters.js';
 import { useEffect, useState } from 'react';
 import { awakenLevel, onAwakenLevels, setAwakenLevel } from '../lib/awakenLevels.js';
 
@@ -33,7 +34,7 @@ export default function AwakenLevel({ id, name, compact = false }) {
           title={
             v === 0
               ? 'No Awakenings (one copy)'
-              : `${v} Awakening${v > 1 ? 's' : ''} (${v} duplicate${v > 1 ? 's' : ''})`
+              : `${v} Awakening${v > 1 ? 's' : ''} (${v} ${awakenUnit(id)}${v > 1 ? 's' : ''})`
           }
         >
           A{v}
