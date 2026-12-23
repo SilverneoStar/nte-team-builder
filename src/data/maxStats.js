@@ -55,6 +55,11 @@ const MEASURED = {
   // Bare Level 80 Attributes screen (project owner, Nov 2026): 15,392 HP,
   // 660 + 6 ATK, 909 + 12 DEF, CRIT DMG 64% (the + parts: ABILITY_BONUS).
   elyms: s(15392, 666, 921, { critRate: 5, critDmg: 64, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
+  // Bare Level 80 Attributes screen (project owner, Dec 23, 2026): 15,756 HP,
+  // 652 + 6 ATK, 897 + 12 DEF, CRIT DMG 54% (the + parts: ABILITY_BONUS).
+  nitsa: s(15756, 658, 909, { critRate: 5, critDmg: 54, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
+  // neverness.gg's stats-by-level table (Dec 23, 2026), before her release.
+  ellie: s(17332, 588, 909, { critRate: 5, critDmg: 50, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
 };
 
 // Bonuses a character can have with nothing equipped, on top of the level
@@ -65,6 +70,7 @@ const MEASURED = {
 // whether the ATK and DEF parts are percentages.
 export const ABILITY_BONUS = {
   elyms: { ATK: 6, DEF: 12, 'CRIT DMG': 14 },
+  nitsa: { ATK: 6, DEF: 12, 'CRIT DMG': 4 },
 };
 
 // Estimated Level 80 HP, ATK and DEF for characters without in-game values yet,
@@ -118,7 +124,7 @@ export const MAX_STATS = { ...FROM_PEERS, ...ESTIMATED, ...MEASURED };
 // Level 80 stats are shown on the site and cards only once confirmed against
 // fresh in-game screens (no Arc or Console). Until then the Stats tab shows
 // the stats to focus on instead. Add a character's id here to show theirs.
-export const CONFIRMED_STATS = new Set([]);
+export const CONFIRMED_STATS = new Set(['nitsa']); // bare Level 80 screen, Dec 23, 2026
 export const confirmedStats = (id) => (CONFIRMED_STATS.has(id) ? MAX_STATS[id] ?? null : null);
 
 // Damage types in the order the game lists them.

@@ -56,9 +56,10 @@ export const ARCS = [
   arc("What's Desired", 'S', 'Condensate', 570, 'Crit Rate 24%', 'Lakshana DMG up; Crit DMG up after Redirect Skill or Ultimate.', 'chaos'),
   // Version 1.6 signature Arcs, from the 1.6 preview stream (Dec 9, 2026):
   // names, Arc types and Arc Research Programs. e8=Q#: stats and passive at
-  // release (Icy Veins, NTEBuild, Dec 23, 2026). The Flower Theater isn't out.
+  // release (Icy Veins, NTEBuild, Dec 23, 2026). The Flower Theater isn't
+  // out: preview values from LDShop's Ellie guide (Dec 2026).
   arc('e8=Q#', 'S', 'Solid', 570, 'Crit Rate 24%', 'Crit Rate +10%; Mental and Psyche DMG +16%; Crit DMG +48% for 25s after dealing Mental DMG.', 'nitsa'),
-  arc('The Flower Theater', 'S', 'Condensate', 570, 'Crit Rate 24%', 'Ellie’s signature Arc. Passive not shown yet.', 'ellie', PREVIEW),
+  arc('The Flower Theater', 'S', 'Condensate', 570, 'HP 30%', 'Preview values: HP +30%. Healing an ally gives them universal DMG and Cycle Intensity for 20s that grow with the wearer’s Max HP, up to +15% and +50 at 50,000 HP.', 'ellie', PREVIEW),
   arc('Your Happiness is Priceless', 'S', 'Solid', 512, 'DEF 38.5%', 'HP up; random heal or shield after Ultimate.'),
   arc('Youthful Fantasy', 'S', 'Liquid', 570, 'ATK 30%', 'Break Intensity up; summons Black Tome for Chaos DMG.', 'daffodill'),
   // A-rank
@@ -203,11 +204,11 @@ export const RECOMMENDED = {
   // Fluff of Fortitude for universal DMG, Oraora! free.
   // Exe: NTEBuild's build page (Nov 30, 2026): Dotted Horizon (signature), then these.
   exe: ['ready-ready', 'voice-of-the-voyager', 'fluff-of-fortitude', 'song-of-the-whale'],
-  // Nitsa and Ellie: beta picks (this site, Dec 10, 2026) after their signatures.
   // Nitsa: 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026), in its order, then the
   // free pick in the release guides (Icy Veins, Inven Global, Mobalytics).
   nitsa: ['e8-q', 'marching-beyond-time', 'hethereaus-keeper', 'fluff-of-fearlessness', 'blow-up-the-crowd'],
-  ellie: ['fluff-of-ferocity', 'a-time-will-come', 'eternal-waltz'],
+  // Ellie: Condensate Arcs with HP after her signature (LDShop's early guide, Dec 2026).
+  ellie: ['eternal-waltz', 'the-good-the-bad-the-bitter', 'a-time-will-come'],
   fadia: ['eternal-waltz', 'the-good-the-bad-the-bitter', 'a-time-will-come'],
   haniel: ['blow-up-the-crowd', 'time-bandit', 'day-off'],
   hathor: ['raging-flames', 'fluff-of-fortitude', 'song-of-the-whale'],
@@ -243,7 +244,7 @@ export const FREE_ARCS = {
   elyms: ['blow-up-the-crowd', 'the-forgotten'],
   exe: ['raging-flames', 'oraora'],
   nitsa: ['blow-up-the-crowd', 'the-forgotten'],
-  ellie: ['eternal-waltz', 'a-time-will-come'],
+  ellie: ['eternal-waltz', 'the-good-the-bad-the-bitter'],
   fadia: ['eternal-waltz', 'the-good-the-bad-the-bitter'],
   haniel: ['blow-up-the-crowd', 'time-bandit'],
   hathor: ['raging-flames', 'oraora'],

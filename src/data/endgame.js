@@ -117,12 +117,12 @@ export const ENDGAME = {
   },
   ellie: {
     slug: 'ellie',
-    // A support like Sakiri, Iroi and Blackbird (project owner): built the way
-    // their guides build them, on her own damage, not HP. Speedy Hedgehog for
-    // team ATK after her Ultimate; Crimson: Twin Butterflies like Sakiri.
-    main: 'Crit Rate = Crit DMG > ATK % > Incantation DMG %',
-    subs: 'Crit Rate = Crit DMG > ATK % > ATK > DMG %',
-    cartridges: ['Speedy Hedgehog', 'Crimson: Twin Butterflies'],
+    // Early HP build (Dec 23, 2026): LDShop's preview guide (Speedy Hedgehog,
+    // HP %) and neverness.gg (Thea's Night Tavern, HP); her Console bonus and
+    // signature Arc are HP too. Check against guides after release.
+    main: 'HP % > Healing Bonus',
+    subs: 'HP % > HP > Cycle Intensity > Crit Rate = Crit DMG',
+    cartridges: ['Speedy Hedgehog', "Thea's Night Tavern"],
   },
   fadia: {
     slug: 'fadia',

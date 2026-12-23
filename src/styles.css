@@ -3485,7 +3485,7 @@ th[aria-sort='descending'] .th-btn {
 }
 @media (min-width: 760px) {
   .cstats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   }
   .cstats .cstat:first-child {
     grid-column: 1 / -1;

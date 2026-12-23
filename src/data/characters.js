@@ -156,14 +156,16 @@ export const CHARACTERS = [
     id: 'nitsa', name: 'Nitsa', rarity: 'S', version: '1.6', element: 'psyche', roles: ['Damage'],
     arcType: 'Solid', faction: 'Bureau of Anomaly Control', unit: 'ETD-6', ability: 'Plastic Ego',
     voice: 'Madeline Dorroh',
-    tags: ['Main DPS'], stats: null, // out Dec 23, 2026; Level 1 and 80 stats not added yet
+    // Level 1 stats from the growth rule and her Level 80 screen (project owner, Dec 23, 2026).
+    tags: ['Main DPS'], stats: stats(1300, 82, 74),
     banner: { name: 'Theory of Fluidity', from: 'Dec 23 (after update)', to: 'Jan 13, 05:59' },
   },
   {
     id: 'ellie', name: 'Ellie', rarity: 'S', version: '1.6', element: 'incantation', roles: ['Survival'],
-    arcType: 'Condensate', faction: null, ability: null,
+    arcType: 'Condensate', faction: 'Bureau of Anomaly Control', unit: 'ETD-4', ability: null,
     voice: 'Abigail Blythe', summons: 'Crimson Knight',
-    tags: ['Instant Cycle', 'Healing', 'DMG Boost'], stats: null, upcoming: true,
+    tags: ['Instant Cycle', 'Healing', 'DMG Boost'], upcoming: true,
+    stats: stats(1430, 74, 75), // neverness.gg's stats-by-level table (Dec 23, 2026)
     banner: { name: 'The Paradox of Puppetry', from: 'Jan 13 (after update)', to: 'Feb 3, 05:59' },
   },
   // A-rank

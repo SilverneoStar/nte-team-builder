@@ -84,6 +84,9 @@ export const CHARACTER_CONSOLE = {
   // Every bonus here matches two sources (Nov 27, 2026): NTEBuild's build pages and
   // kaiden.gg's in-game specialization text; Elyms's from her in-game Console screen
   // (project owner, Nov 27, 2026).
+  // Ellie: bonus and modules from neverness.gg (Dec 23, 2026), before release.
+  // Grid: its page draws 4 full rows of 5 cells, which is only grid A.
+  ellie: c('A', 3, 'HP', 10),
   elyms: c('C', 3, 'CRIT Rate', 8),
   exe: c('B', 3, 'CRIT Rate', 8),
   fadia: c('C', 2, 'HP', 6),
