@@ -3626,7 +3626,7 @@ th[aria-sort='descending'] .th-btn {
 }
 @media (min-width: 860px) {
   .console-layout {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: fit-content(520px) minmax(0, 1fr);
   }
 }
 .console-board,

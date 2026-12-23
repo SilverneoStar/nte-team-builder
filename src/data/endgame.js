@@ -107,12 +107,12 @@ export const ENDGAME = {
     endgame: { critRate: '95% ~ 100%', critDmg: '106% ~ 120%' },
     main: 'Crit Rate > Crit DMG',
     subs: 'Crit Rate = Crit DMG > DMG % > ATK %',
-    cartridges: ["Devil's Blood: Curse", 'Shadow Creed'],
+    cartridges: ["Devil's Blood: Curse", 'Shadow Creed', 'Quiet Manor'],
     notes: [
       'CRIT Rate 97–100% with e8=Q# or Marching Beyond Time, 95–100% with Fluff of Fearlessness, 67–74% with an Arc without CRIT Rate.',
       'Use a CRIT DMG main stat instead once CRIT Rate is capped, which A2 or e8=Q# at R5 makes easy.',
       'Skip Psyche and Mental DMG main stats: her damage is split between the two, and CRIT raises both.',
-      'Shadow Creed 2-piece with all 2-block modules is on par with Devil’s Blood, sometimes stronger depending on how invested she is. Some guides list Quiet Manor as the backup, but in players’ tests all 2-block modules beat it even without a set bonus.',
+      'Shadow Creed 2-piece with all 2-block modules is on par with Devil’s Blood, sometimes stronger depending on how invested she is. Quiet Manor is an option if you prefer a boost to her Mental DMG, though in players’ tests all 2-block modules beat it even without a set bonus.',
     ],
   },
   ellie: {

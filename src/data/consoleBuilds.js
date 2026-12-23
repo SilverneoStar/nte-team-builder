@@ -80,6 +80,7 @@ const LAYOUTS = {
   // Nitsa's all 2-block option (players' notes, Dec 18, 2026): ten Type II
   // modules (+75% ATK), Shadow Creed 2-piece.
   'D:2:shadow-creed': '001003110111112013124130131042',
+  'D:2:quiet-manor': '001103904010b11120040042', // Nitsa's Mental DMG option; same search
   'D:3:crimson-twin-butterflies': '201703210220124530241',
   'D:3:devils-blood-curse': '001503210314320521241',
   'D:3:diabolos': '001503510711314530241',

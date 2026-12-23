@@ -55,7 +55,7 @@ export const BUILD_PROFILES = {
   },
   // From CN 1.6 players' notes (passed on by the project owner, Dec 17, 2026).
   nitsa: {
-    note: 'CRIT first: aim for 95–100% CRIT Rate with her CRIT Arcs. Devil’s Blood: Curse doubles its 4-piece DMG against Nova targets. Shadow Creed 2-piece with all 2-block modules (ten Type II, +75% ATK) is on par with it, sometimes stronger depending on investment. Some guides list Quiet Manor as the backup, but in players’ tests all 2-block modules beat it even without a set bonus. Her page’s Overview has the rotation.',
+    note: 'CRIT first: aim for 95–100% CRIT Rate with her CRIT Arcs. Devil’s Blood: Curse doubles its 4-piece DMG against Nova targets. Shadow Creed 2-piece with all 2-block modules (ten Type II, +75% ATK) is on par with it, sometimes stronger depending on investment. Quiet Manor is an option if you prefer a boost to her Mental DMG, though in players’ tests all 2-block modules beat it even without a set bonus. Her page’s Overview has the rotation.',
   },
   ellie: {
     instantCycle: true,
