@@ -169,19 +169,23 @@ export default function NewsPage() {
         id="news-codes"
         sticker="mascot.svg"
         title="Redeem codes"
-        sub={`no end date; last checked ${CODES.checked}`}
+        sub={`worth a try; checked ${CODES.checked}`}
         count={CODES.list.length}
       >
+        <p className="news-small muted">
+          No code is confirmed to work right now. Trackers disagree on these two, and trying one costs nothing.
+        </p>
         <ul className="news-codes">
           {CODES.list.map((c) => (
             <li key={c.code} className="news-card news-code">
               <code>{c.code}</code>
               <CopyCode code={c.code} />
               <span className="news-small">{c.rewards}</span>
+              {c.note && <span className="news-small muted">{c.note}</span>}
             </li>
           ))}
         </ul>
-        <p className="news-small muted">Ended: {CODES.ended.join(', ')}</p>
+        <p className="news-small muted">Ended: {CODES.ended.map(([codes, when]) => `${codes} (${when})`).join('; ')}</p>
       </Fold>
 
       <Fold

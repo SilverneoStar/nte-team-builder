@@ -80,15 +80,22 @@ export const EVENTS = [
   { name: 'Camp & Roam Mystery Boxes', image: 'news/veh-offline.webp', when: 'Dec 23 (after update) – Feb 3', text: '15 boxes for Fons or Annulith, each costing more than the last. Inside: the OFFLINE RV, Miracle Float, 3 Starborn Trees, an avatar frame and a namecard.' },
 ];
 
-// Redeem codes. The two without an end date still worked on Dec 11, 2026
-// (NTEBuild); the preview stream's three ended Dec 13, 23:59 (PST).
+// Redeem codes, checked against several trackers. No code is confirmed right now:
+// trackers disagree on the two listed, so the page says they're only worth a try.
 export const CODES = {
-  checked: 'Dec 11',
+  checked: 'Dec 23',
   list: [
-    { code: 'COMEBACK', rewards: 'Fabricated Dice ×1' },
-    { code: 'CALLELYMS', rewards: 'Annulith ×30, Fons ×20,000' },
+    { code: 'COMEBACK', rewards: 'Fabricated Dice ×1', note: 'Worked on Dec 11; some trackers say it ended Dec 13.' },
+    {
+      code: 'NTEGIFT',
+      rewards: 'Annulith ×50, Rising Hunter Guide ×5, Light Dye ×5',
+      note: 'Works for some players and not others.',
+    },
   ],
-  ended: ['CRAZYPUKALAND', 'RVRomance', 'FINALE1223'],
+  ended: [
+    ['CRAZYPUKALAND, RVRomance, FINALE1223', 'Dec 13, 23:59 (PST)'],
+    ['CALLELYMS', 'Nov 30'],
+  ],
 };
 
 export const OUTFITS = [
