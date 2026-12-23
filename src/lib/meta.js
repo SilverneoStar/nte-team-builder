@@ -1,7 +1,6 @@
 // How strong and flexible each Esper is, for pull values (Worth pulling), as
 // on the ZZZ builder:
-//   meta: how high the community guides rank the teams they're in (presets are
-//     listed best first) and how many current Hunter's Crucible bosses are weak
+//   meta: where the community guides' tier lists put them (data/tiers.js) and how many current Hunter's Crucible bosses are weak
 //     to their element, 0–1.
 //   versatility: how many recommended teams they're in and how many different
 //     Espers they team with, 0–1.
@@ -9,6 +8,7 @@
 import { CHARACTERS } from '../data/characters.js';
 import { CRUCIBLE } from '../data/crucible.js';
 import { PRESETS } from '../data/presets.js';
+import { tierScore } from '../data/tiers.js';
 
 let cache = null;
 
@@ -20,12 +20,10 @@ function normalise(counts) {
 
 function scores() {
   if (cache) return cache;
-  const ranked = new Map();
   const teams = new Map();
   const partners = new Map();
-  PRESETS.forEach((p, i) => {
+  PRESETS.forEach((p) => {
     for (const m of p.members) {
-      ranked.set(m, (ranked.get(m) ?? 0) + 1 / (1 + i * 0.08));
       teams.set(m, (teams.get(m) ?? 0) + 1);
       const s = partners.get(m) ?? new Set();
       p.members.forEach((x) => x !== m && s.add(x));
@@ -36,11 +34,10 @@ function scores() {
   const weak = new Map(
     CHARACTERS.map((c) => [c.id, stages.filter((s) => s.weakness === c.element).length / Math.max(1, stages.length)]),
   );
-  const rankN = normalise(ranked);
   const meta = new Map(
     CHARACTERS.map((c) => [
       c.id,
-      Math.min(1, 0.75 * (rankN.get(c.id) ?? 0) + 0.25 * Math.min(1, (weak.get(c.id) ?? 0) * 3)),
+      Math.min(1, 0.75 * (tierScore(c.id) ?? 0.5) + 0.25 * Math.min(1, (weak.get(c.id) ?? 0) * 3)),
     ]),
   );
   const vers = normalise(

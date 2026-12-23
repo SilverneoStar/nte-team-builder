@@ -5,6 +5,7 @@ import { AWAKENING_ORDER } from '../data/awakeningOrder.js';
 import { CHARACTERS, CHARACTER_BY_ID, acquisition } from '../data/characters.js';
 import { availability, availabilityWeight } from './availability.js';
 import { strengthOf } from './meta.js';
+import { A0_ENOUGH, tierScore } from '../data/tiers.js';
 import { synergyScore } from './synergy.js';
 import { PRESETS } from '../data/presets.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
@@ -177,6 +178,16 @@ export function arcNeed(id) {
 const NEXT_COPY = [0, 0.75, 0.6, 0.5, 0.45, 0.4, 0.75];
 
 /**
+ * Points off another copy when an S-rank is already strong at A0 (the tier
+ * lists place them there), up to 15; 20 when guides say A0 is enough.
+ */
+function strongAtA0(c) {
+  if (c.rarity !== 'S') return 0;
+  if (A0_ENOUGH[c.id]) return 20;
+  return Math.round(15 * Math.max(0, Math.min(1, ((tierScore(c.id) ?? 0) - 0.6) / 0.4)));
+}
+
+/**
  * The best Synergy score they reach with three of your Espers (squads are
  * four). Checks every trio, so it's only worked out for the few Espers on banners.
  */
@@ -277,7 +288,7 @@ export function pullValue(e, owned = null) {
     factor('Fit with your Espers', 32, fitUse),
     factor('Teams it completes', 10, teamsN),
     factor('Synergy with your Espers', 12, synN),
-    factor(e.strength.meta == null ? 'Guides’ rankings (not out yet)' : 'Guides’ team rankings (meta)', 14, meta),
+    factor(e.strength.meta == null ? 'Guides’ rankings (not out yet)' : 'Guides’ tier lists (meta)', 14, meta),
     factor('Versatility', 10, vers),
     factor(
       lead ? 'Role: leads a team' : key ? 'Role: key support' : 'Role: supports a team',
@@ -318,8 +329,8 @@ export function pullValue(e, owned = null) {
     );
   }
   if (e.strength.meta == null) why.push('Not out yet, so not in the guides’ rankings.');
-  else if (meta >= 0.7) why.push('High in the community guides’ team rankings.');
-  else if (meta < 0.2) why.push('Rarely in the guides’ top teams.');
+  else if (meta >= 0.7) why.push('High in the community guides’ tier lists.');
+  else if (meta < 0.2) why.push('Low in the community guides’ tier lists.');
   if (vers >= 0.6) why.push('Fits many teams.');
   else if (e.strength.isNew && e.strength.meta != null) why.push('New, so few teams list them yet.');
   else if (vers < 0.2) why.push('Fits only a few teams.');
@@ -412,6 +423,12 @@ export function pullValue(e, owned = null) {
     why.push(`The only S-rank with ${uniqueTag} so far, so no one else covers it.`);
   }
   if (key) why.push('A key support: high in the guides and fits most teams.');
+  const utility = A0_ENOUGH[e.character.id];
+  if (utility) {
+    value += 8;
+    parts.push({ label: 'Full utility at A0', bonus: 8 });
+    why.push(`One copy is enough: ${utility} all work at A0.`);
+  }
   if (blank) why.push('Mark your Espers in the Esper collection for a closer read on fit.');
   if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
   value = Math.round(Math.max(0, Math.min(100, value)));
@@ -457,7 +474,8 @@ function nextAwakening(id, d, build) {
 
 /**
  * Pull value for another copy of an Esper you have: what the next Awakening
- * typically adds, how strong they are and how rare their banner is. Your copies
+ * typically adds, how strong they are, less when one copy is already enough, and
+ * how rare their banner is. Your copies
  * come from your build in My builds (one copy if none).
  */
 export function copyValue(e) {
@@ -492,15 +510,19 @@ export function copyValue(e) {
     arcNext
       ? factor(`What ${target} adds (typical)`, 40, 0.15)
       : factor(`What copy ${d + 2} adds (typical)`, 40, NEXT_COPY[d + 1]),
-    factor('Guides’ team rankings (meta)', 20, meta),
+    factor('Guides’ tier lists (meta)', 20, meta),
     factor('Versatility', 15, vers),
     factor(lead ? 'Role: leads a team' : 'Role: supports a team', 15, lead ? 0.8 : 0.5),
     factor('Banner rarity', 10, scarcity),
   ];
-  const value = Math.round(
+  const off = arcNext ? 0 : strongAtA0(e.character);
+  if (off)
+    parts.push({ label: A0_ENOUGH[e.character.id] ? 'A0 is already enough' : 'Already strong at A0', bonus: -off });
+  const value = Math.max(
+    0,
     Math.min(
       100,
-      parts.reduce((n, x) => n + x.points, 0),
+      parts.reduce((n, x) => n + (x.points ?? x.bonus), 0),
     ),
   );
   const verdict = value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip';
@@ -525,6 +547,10 @@ export function copyValue(e) {
         : d + 1 === 6
           ? 'A sixth Awakening completes them (A6), often a big step.'
           : 'Each copy unlocks an Awakening of your choice. The first ones usually add the most.',
+      off > 0 &&
+        (A0_ENOUGH[e.character.id]
+          ? 'Guides say one copy is enough, so more copies are a luxury.'
+          : off >= 8 && 'Already strong at A0 in the guides, so more copies matter less.'),
       nextAwakening(e.character.id, d, build),
     ].filter(Boolean),
     parts,

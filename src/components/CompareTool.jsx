@@ -13,7 +13,7 @@ import { useShowBeta } from '../lib/betaInfo.js';
 import { synergyScore } from '../lib/synergy.js';
 import { teamChecks } from '../lib/checks.js';
 import { areNeighbours } from '../lib/analyze.js';
-import { availability } from '../lib/availability.js';
+import { availability, timeLeft } from '../lib/availability.js';
 import { cartPurpose, gearSide, rankedArcs } from '../lib/gearCompare.js';
 import { loadMyBuilds } from '../lib/myBuilds.js';
 import { loadState } from '../lib/storage.js';
@@ -315,7 +315,7 @@ function CompareTeams({ list }) {
 // A banner in a few words: "On now, 5 days left", "Last ran v1.2, 3 months ago".
 function bannerShort(av) {
   if (!av?.state) return 'Standard or free';
-  if (av.state === 'now') return `On now, ${av.days} day${av.days === 1 ? '' : 's'} left`;
+  if (av.state === 'now') return `On now, ${timeLeft(av)}`;
   if (av.state === 'soon') return `Coming in v${av.banner.v}`;
   const m = Math.round(av.days / 30.4);
   return `Last ran v${av.banner.v}, ${m < 2 ? `${av.days} days` : `${m} months`} ago`;

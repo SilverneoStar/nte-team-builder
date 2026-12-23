@@ -4,13 +4,15 @@
 import { BANNERS } from '../data/banners.js';
 
 const DAY = 86400000;
-// A channel runs to the end of its last day.
-const startOf = (d) => Date.parse(`${d}T00:00:00Z`);
-const endOf = (d) => Date.parse(`${d}T23:59:59Z`);
+const HOUR = 3600000;
+// Boards open with the update, around 11:00, and close at 05:59 on their last
+// day (UTC+8, all servers), per the official 1.6 notice.
+const startOf = (d) => Date.parse(`${d}T11:00:00+08:00`);
+const endOf = (d) => Date.parse(`${d}T05:59:59+08:00`);
 
 /**
  * { state: 'now' | 'soon' | 'gone' | null, banner, rerun, runs, days }
- * state now: on a banner today (banner = it, days = days left);
+ * state now: on a banner now (banner = it, days and hours = full ones left);
  * soon: on an announced banner that hasn't started (days = days until);
  * gone: every run has ended (banner = the last, days = days since).
  * runs: how many banners they've had so far. rerun: whether `banner` is a rerun.
@@ -21,7 +23,10 @@ export function availability(id, now = Date.now()) {
   const tag = (b) => ({ banner: b, rerun: Boolean(b.reruns?.includes(id)) });
   const runs = mine.filter((b) => startOf(b.start) <= now).length;
   const live = mine.find((b) => startOf(b.start) <= now && now <= endOf(b.end));
-  if (live) return { state: 'now', ...tag(live), runs, days: Math.max(0, Math.ceil((endOf(live.end) - now) / DAY)) };
+  if (live) {
+    const left = endOf(live.end) - now;
+    return { state: 'now', ...tag(live), runs, days: Math.floor(left / DAY), hours: Math.floor(left / HOUR) };
+  }
   const next = mine.find((b) => startOf(b.start) > now);
   if (next) return { state: 'soon', ...tag(next), runs, days: Math.ceil((startOf(next.start) - now) / DAY) };
   const last = mine.filter((b) => endOf(b.end) < now).at(-1);
@@ -35,17 +40,25 @@ const fmtDay = (d) => {
 };
 
 function ago(days) {
+  if (days < 1) return 'today';
   if (days < 14) return `${days} day${days === 1 ? '' : 's'} ago`;
   if (days < 60) return `${Math.round(days / 7)} weeks ago`;
   const m = Math.round(days / 30.4);
   return m < 24 ? `${m} months ago` : `${Math.round(days / 365)} years ago`;
 }
 
+/** Time left on a banner: days, then hours in the last two days. */
+export function timeLeft({ days, hours }) {
+  if (days >= 2) return `${days} days left`;
+  if (hours < 1) return 'less than an hour left';
+  return `${hours} hour${hours === 1 ? '' : 's'} left`;
+}
+
 /** One short line for a pick, e.g. "Rerun now, until 12 Jan 2027". */
 export function availabilityLine(a) {
   if (!a?.state) return null;
   const kind = a.rerun ? 'Rerun' : 'Banner';
-  if (a.state === 'now') return `${kind} until ${fmtDay(a.banner.end)} (${a.days} day${a.days === 1 ? '' : 's'} left)`;
+  if (a.state === 'now') return `${kind} until ${fmtDay(a.banner.end)} (${timeLeft(a)})`;
   if (a.state === 'soon') return `${kind} from ${fmtDay(a.banner.start)} (v${a.banner.v})`;
   return `${kind} ended ${fmtDay(a.banner.end)} (v${a.banner.v}, ${ago(a.days)})${
     a.runs > 1 ? ` · ${a.runs - 1} rerun${a.runs > 2 ? 's' : ''} so far` : ' · no rerun yet'

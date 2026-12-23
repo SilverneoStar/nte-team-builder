@@ -1,7 +1,7 @@
 // Limited banner history: every limited S-rank Esper's banners, new and rerun,
 // used by "Worth pulling" (Tools → Esper collection) to say who's on a banner
 // now and how long since the others last ran. Dates are the banner's start and
-// end days (server time). Add each phase as it's announced.
+// end days (UTC+8); lib/availability.js has the opening and closing times. Add each phase as it's announced.
 // `characters`: debuts. `reruns`: returning Espers.
 export const BANNERS = [
   { v: '1.0', phase: 1, start: '2026-04-29', end: '2026-05-13', characters: ['nanally'] },

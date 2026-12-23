@@ -13,6 +13,7 @@ import {
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ARCS, ARC_SOURCES } from '../data/arcs.js';
 import { BANNERS } from '../data/banners.js';
+import { availability } from '../lib/availability.js';
 import Portrait from './Portrait.jsx';
 import MaterialIcon from './MaterialIcon.jsx';
 import ArcPlayer from './ArcPlayer.jsx';
@@ -20,13 +21,10 @@ import { portraitPath, faceY } from '../lib/portraits.js';
 
 const BASE = import.meta.env.BASE_URL;
 const KEY = 'nte-team-builder:pullCalc';
-const today = new Date().toISOString().slice(0, 10);
 const of = (b) => [...(b.characters ?? []), ...(b.reruns ?? [])];
-// Limited Espers with a board, newest first, and who's on a board today.
-const NOW = BANNERS.filter((b) => b.start <= today && today <= b.end)
-  .flatMap(of)
-  .filter((id) => CHARACTER_BY_ID[id]);
+// Limited Espers with a board, newest first, and who's on a board now.
 const LIMITED = [...new Set(BANNERS.slice().reverse().flatMap(of))].filter((id) => CHARACTER_BY_ID[id]);
+const NOW = LIMITED.filter((id) => availability(id).state === 'now');
 const signatureArc = (id) => ARCS.find((a) => a.signature === id) ?? null;
 // The off-featured S-rank Arcs on a limited Arc banner: the standard ones the
 // Arc Research Program lists. Battle Pass (Fluff), paid and other limited
