@@ -11,6 +11,24 @@ export const BOND_MAX = 10;
 export const BOND_TOTAL = 56000; // Affinity from Lv 1 to Lv 10, per community charts
 export const GIFT_LIMITS = { perCharacter: 3, perDay: 10 };
 
+// Heart of Bond: the permanent stat an Esper gains at Bond Lv 10.
+// technophere.com's table (24 Espers, V1.5), checked against nte.center's
+// character pages, which agree on 21 and add Exe; NTEBuild confirms Hotori.
+// Daffodill and Jiuyuan have the one source. Dec 24, 2026. Not published yet:
+// Nitsa, Ellie. Esper Zero has no Bond level.
+export const BOND_STATS = [
+  { stat: 'ATK', value: '+5%', ids: ['elyms', 'iroi', 'chiz', 'daffodill', 'jiuyuan', 'sakiri', 'aurelia', 'haniel', 'mint', 'skia'] },
+  { stat: 'CRIT Rate', value: '+4%', ids: ['linko', 'zankou', 'shinku', 'chaos', 'lacrimosa', 'hotori', 'nanally', 'baicang', 'hathor'] },
+  { stat: 'CRIT DMG', value: '+8%', ids: ['exe', 'akane', 'blackbird'] },
+  { stat: 'HP', value: '+5%', ids: ['fadia', 'edgar'] },
+  { stat: 'DEF', value: '+8%', ids: ['adler'] },
+];
+/** An Esper's Bond Lv 10 stat, such as "ATK +5%"; null when not published. */
+export function bondStat(id) {
+  const b = BOND_STATS.find((x) => x.ids.includes(id));
+  return b ? `${b.stat} ${b.value}` : null;
+}
+
 // Liked by every character.
 export const UNIVERSAL_GIFTS = [
   { name: 'A Handwritten Letter', value: 2000, where: 'Warp Exchange, Circle Bounty' },

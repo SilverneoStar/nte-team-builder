@@ -1,6 +1,15 @@
 // A character's Bond tab: overworld abilities, bond levels and favourite gifts.
 import { LIFE_MAX, SKILLS } from '../data/skills.js';
-import { BOND, BOND_LEVELS, BOND_MAX, BOND_TOTAL, GIFT_LIMITS, NO_BOND, UNIVERSAL_GIFTS } from '../data/bond.js';
+import {
+  BOND,
+  bondStat,
+  BOND_LEVELS,
+  BOND_MAX,
+  BOND_TOTAL,
+  GIFT_LIMITS,
+  NO_BOND,
+  UNIVERSAL_GIFTS,
+} from '../data/bond.js';
 import StatText from './StatText.jsx';
 import SkillIcon from './SkillIcon.jsx';
 import BetaHidden from './BetaHidden.jsx';
@@ -100,6 +109,18 @@ export default function BondSection({ character: c }) {
                       )}
                       {extra && <>, {extra}</>}
                     </span>
+                    {l.lv === BOND_MAX && (
+                      <span className="bond-stat">
+                        <b>Heart of Bond</b>{' '}
+                        {bondStat(c.id) ? (
+                          <>
+                            <StatText>{bondStat(c.id)}</StatText>, permanently
+                          </>
+                        ) : (
+                          'a permanent stat bonus, not published yet'
+                        )}
+                      </span>
+                    )}
                   </span>
                 </li>
               );

@@ -17763,3 +17763,7 @@ th[aria-sort='descending'] .th-btn {
 :root:not([data-theme='dark']) .cfilter__btn[aria-pressed='true'] { background: #1f2328; border-color: #7fd8e0; box-shadow: 0 0 0 2px var(--accent); }
 :root:not([data-theme='dark']) .card--in { background: color-mix(in srgb, var(--accent) 7%, #fffdf8); }
 }
+.bond-stat {
+  display: block;
+  margin-top: 4px;
+}

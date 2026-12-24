@@ -1009,7 +1009,7 @@ export const GLOSSARY = [
     term: 'Affection',
     also: 'Affection Lv, Bond Level, Bond, Affinity',
     category: 'Characters',
-    text: 'How close you are with an Esper. Gifts raise it: every gift gives some to anyone, and more to the Espers who favour it. Higher Bond Levels unlock City Hangouts (their story), Home Time invitations and, at Level 10, an outfit. Achievements ask for set levels too.',
+    text: 'How close you are with an Esper. Gifts raise it: every gift gives some to anyone, and more to the Espers who favour it. Higher Bond Levels unlock City Hangouts (their story), Home Time invitations and, at Level 10, an outfit and a permanent stat (Heart of Bond), such as ATK +5%. Achievements ask for set levels too.',
   },
   {
     term: 'Arc Effect',
