@@ -91,8 +91,8 @@ export const CODES = {
       code: 'WINTERGIFTNTE',
       official: true,
       ends: '2027-01-31T23:59:59+08:00',
-      rewards: 'Holiday gift from Mint',
-      note: 'Until Jan 31, 2027, 23:59 (UTC+8).',
+      rewards: 'Annulith ×30, Senior Hunter Guide ×3, Fons ×50,000',
+      note: 'Holiday gift from Mint. Until Jan 31, 2027, 23:59 (UTC+8).',
     },
     { code: 'COMEBACK', rewards: 'Fabricated Dice ×1', note: 'Worked on Dec 11; some trackers say it ended Dec 13.' },
     {
