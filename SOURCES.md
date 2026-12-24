@@ -14,6 +14,7 @@ Every outside source this site's information comes from, and exactly which files
 | Official art and icons | Character portraits, element, role, Arc type, Cartridge and material icons | `public/characters/`, `public/icons/`, `src/lib/portraits.js` |
 | Official soundtrack on YouTube | Tea Room music (played in YouTube's own player, nothing copied) | `public/music/playlist.txt`, `src/components/MusicRoom.jsx` |
 | Taygedo's official design, from the official NTE character introduction image ([ntevmg.perfectworld.com](https://ntevmg.perfectworld.com/webops/nte/Taygedo_EN-951x480.jpg)) | The light theme's colours: his cream pixel face (page), CRT-screen teal (nav, tabs, headings, bands), orange jacket (accent) and charcoal TV body (filters). Only colours were taken; no picture is used | `src/styles.css` (light theme palette from Taygedo block) |
+| Design references: screenshots of the official Neverness to Everness site's New Character and New Content pages, shared by the project owner (Dec 2026) | Shapes and lettering style only (condensed titles, white frames, segmented bar); no artwork or code copied | `src/frames.css` |
 
 ## Community sites and guides
 

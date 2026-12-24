@@ -31,7 +31,7 @@ The `hd/` versions of character and Arc images are 2× copies of the same offici
 
 - [React](https://react.dev): MIT License
 - [Vite](https://vitejs.dev): MIT License
-- Fonts via [Google Fonts](https://fonts.google.com): Big Shoulders Display, IBM Plex Sans and IBM Plex Mono, under the SIL Open Font License 1.1
+- Fonts via [Google Fonts](https://fonts.google.com): Big Shoulders Display, Saira Extra Condensed, IBM Plex Sans and IBM Plex Mono, under the SIL Open Font License 1.1
 - QR Code encoder by Kazuhiko Arase (MIT License), from qrcode-terminal (Apache License 2.0), bundled in `src/lib/vendor/qrcode.js`: draws the QR codes on team and build images
 - [jsQR](https://github.com/cozmo/jsQR) (Apache License 2.0): reads QR codes from uploaded images when the browser has no built-in reader; loaded from cdn.jsdelivr.net only when needed
 

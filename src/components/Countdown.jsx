@@ -28,9 +28,12 @@ export default function Countdown({ milestones }) {
   if (!next.length) return null;
   const [first, second] = next;
   const p = parts(new Date(first.at).getTime() - now);
+  // How far the current phase has run, for the bar under the clock.
+  const from = Math.max(...milestones.map((x) => new Date(x.at).getTime()).filter((t) => t <= now));
+  const run = Number.isFinite(from) ? Math.round(((now - from) / (new Date(first.at).getTime() - from)) * 100) : null;
   return (
     <section className="countdown" aria-label="Countdown">
-      <div className="countdown__main">
+      <div className={`countdown__main${run === null ? '' : ' countdown__main--bar'}`} style={run === null ? undefined : { '--p': run }}>
         <span className="countdown__kicker">Next{first.expected ? ' (expected)' : ''}</span>
         <strong className="countdown__label">{first.label}</strong>
         {first.detail && <span className="countdown__detail">{first.detail}</span>}

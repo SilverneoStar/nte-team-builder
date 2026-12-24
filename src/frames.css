@@ -1,0 +1,260 @@
+/* Page furniture shaped after the owner's Neverness to Everness references (the
+   official site's New Character and New Content pages): blocky condensed titles with
+   arrows, white-framed portraits, dotted buttons, a segmented bar, raised card
+   edges. Shapes only: colours are this site's own. Everything here sits above
+   styles.css, which index.css loads in a lower layer, so these rules win without
+   !important. */
+:root {
+  --card2: #161a25;
+  --edge: #3a4258;
+  --ghost: #6f7a96;
+  --mark: #8e9cff;
+  --dot: rgba(14,17,25,.2);
+  --under: #0a0c13;
+}
+:root[data-theme='light'] {
+  --card2: #fdf8ee;
+  --edge: #c9b896;
+  --ghost: #17707a;
+  --mark: #e8622a;
+  --dot: rgba(255,255,255,.2);
+  --under: #b8a47c;
+}
+.masthead__line {
+  display: none;
+}
+.masthead {
+  position: relative;
+  padding-top: 8px;
+}
+.brand {
+  font: 900 44px/.95 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .005em;
+  transform: skewX(-6deg);
+}
+.brand__small {
+  font: 700 12px/1.4 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  letter-spacing: .42em;
+}
+.nav {
+  border: 2px solid var(--fg);
+  border-radius: 12px;
+  padding: 5px;
+  gap: 2px;
+  box-shadow: none;
+}
+:root[data-theme='light'] .nav {
+  border-color: #17707a;
+}
+.nav__link,
+.tab,
+.swipe__tab {
+  font: 800 16px/1 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  border-radius: 7px;
+  padding: 10px 12px;
+}
+.nav__link::after,
+.tab::after,
+.swipe__tab::after {
+  display: none;
+}
+.nav__link[aria-current],
+.tab[aria-selected='true'],
+.swipe__tab.is-on,
+.btn--primary {
+  background-image: radial-gradient(circle,var(--dot) 1.5px,transparent 1.9px);
+  background-size: 6px 6px;
+}
+:root[data-theme='dark'] .nav__link[aria-current] {
+  background-color: #e7eaf2;
+  color: #0e1119;
+}
+.tab,
+.swipe__tab {
+  border-width: 2px;
+}
+.btn {
+  font: 800 16px/1 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border-radius: 7px;
+  min-height: 40px;
+  border-width: 2px;
+}
+.detail__close,
+.sheet__close {
+  min-width: 42px;
+  padding: 0;
+  font: 700 17px/1 'IBM Plex Sans';
+  display: grid;
+  place-items: center;
+}
+.theme-toggle,
+.display-size select {
+  border-width: 2px;
+  border-radius: 8px;
+}
+.page__title {
+  position: relative;
+  font: 900 46px/1 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  text-transform: uppercase;
+  width: max-content;
+}
+.page__title::before {
+  content: '\2198\FE0E\2198\FE0E\2198\FE0E';
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 2px;
+  font: 700 26px/1.6 'IBM Plex Sans';
+  letter-spacing: -.04em;
+  color: var(--ghost);
+}
+.page__head {
+  margin-bottom: 16px;
+}
+.team-name {
+  font: 900 32px/1 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  text-transform: uppercase;
+  height: auto;
+  padding-block: 5px;
+}
+.section-title,
+.fold__title {
+  font: 900 26px/1 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+}
+.section-title::after {
+  content: '\2198\FE0E\2198\FE0E\2198\FE0E';
+  margin-left: 10px;
+  font: 700 17px/1 'IBM Plex Sans';
+  color: var(--ghost);
+}
+.detail,
+.countdown__main,
+.countdown__then,
+.analysis,
+.share,
+.roster,
+.fold,
+.slot {
+  border: 2px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 5px 0 var(--under);
+}
+.roster,
+.slot,
+.detail,
+.fold {
+  background-color: var(--card2);
+}
+.analysis,
+.share,
+.roster {
+  padding: 16px;
+}
+.detail {
+  overflow: hidden;
+}
+.detail::before {
+  display: none;
+}
+.detail__head {
+  position: relative;
+  border-top: 0;
+  padding: 30px 12px 10px;
+  background: linear-gradient(90deg,#8e9cff,#4fbcf3) 0 0/100% 14px no-repeat,repeating-linear-gradient(90deg,rgba(120,150,190,.2) 0 2px,rgba(120,150,190,.08) 2px 5px);
+}
+.detail__name {
+  font: 900 60px/.9 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  text-transform: uppercase;
+}
+.portrait--xl,
+.portrait--lg {
+  border: 5px solid #f4f6fb;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--edge);
+}
+:root[data-theme='light'] .portrait--xl,
+:root[data-theme='light'] .portrait--lg {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px #17707a;
+}
+.slot__name {
+  font: 900 21px/1.05 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  text-transform: uppercase;
+}
+.countdown__main {
+  position: relative;
+}
+.countdown__main--bar {
+  padding-bottom: 36px;
+}
+.countdown__main--bar::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  height: 9px;
+  background: linear-gradient(90deg,var(--mark) calc(var(--p)*1%),var(--edge) 0);
+  -webkit-mask: repeating-linear-gradient(90deg,#000 0 18.4%,transparent 18.4% 20.4%);
+  mask: repeating-linear-gradient(90deg,#000 0 18.4%,transparent 18.4% 20.4%);
+}
+.countdown__label {
+  font: 900 30px/1 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  text-transform: uppercase;
+}
+.countdown__unit {
+  border: 2px solid var(--edge);
+}
+.countdown__unit b {
+  font: 900 32px/1 'Saira Extra Condensed','Arial Narrow',sans-serif;
+}
+.news-hero {
+  border: 3px solid var(--edge);
+  border-radius: 6px;
+  box-shadow: 0 5px 0 var(--under);
+}
+.news-hero strong {
+  font: 900 clamp(34px,5vw,60px)/.95 'Saira Extra Condensed','Arial Narrow',sans-serif;
+  text-transform: uppercase;
+  transform: skewX(-8deg);
+  transform-origin: left;
+}
+.fold__head {
+  background-image: repeating-linear-gradient(135deg,rgba(127,127,127,.1) 0 2px,transparent 2px 9px);
+}
+.fold__chev {
+  border-color: var(--fg);
+}
+.banner {
+  border-left: 5px solid var(--mark);
+}
+@media (hover:hover) {
+  .nav__link:hover:not([aria-current]),
+  .tab:hover:not([aria-selected='true']),
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+}
+.btn--quiet:not(.is-on):not([aria-pressed='true']) {
+  background: var(--card2);
+}
+@media (max-width:700px) {
+  .brand {
+    font-size: 38px;
+  }
+  .page__title {
+    font-size: 38px;
+  }
+  .page__title::before {
+    font-size: 20px;
+  }
+  .detail__name {
+    font-size: 46px;
+  }
+}
