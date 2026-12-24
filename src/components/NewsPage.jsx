@@ -22,6 +22,10 @@ import Portrait from './Portrait.jsx';
 
 const BASE = import.meta.env.BASE_URL;
 
+// Codes that haven't run out.
+const codes = CODES.list.filter((c) => !c.ends || Date.now() <= Date.parse(c.ends));
+const officialCodes = codes.some((c) => c.official);
+
 // A redeem code with a Copy button.
 function CopyCode({ code }) {
   const [done, setDone] = useState(false);
@@ -169,18 +173,23 @@ export default function NewsPage() {
         id="news-codes"
         sticker="mascot.svg"
         title="Redeem codes"
-        sub={`worth a try; checked ${CODES.checked}`}
-        count={CODES.list.length}
+        sub={`${officialCodes ? '' : 'worth a try; '}checked ${CODES.checked}`}
+        count={codes.length}
       >
         <p className="news-small muted">
-          No code is confirmed to work right now. Trackers disagree on these two, and trying one costs nothing.
+          {officialCodes
+            ? 'Codes marked Official were announced by the game. Trackers disagree on the others, but trying one costs nothing.'
+            : 'No code is confirmed to work right now. Trackers disagree on these, and trying one costs nothing.'}
         </p>
         <ul className="news-codes">
-          {CODES.list.map((c) => (
+          {codes.map((c) => (
             <li key={c.code} className="news-card news-code">
               <code>{c.code}</code>
               <CopyCode code={c.code} />
-              <span className="news-small">{c.rewards}</span>
+              <span className="news-small">
+                {c.official && <b className="news-code__tag">Official</b>}
+                {c.rewards}
+              </span>
               {c.note && <span className="news-small muted">{c.note}</span>}
             </li>
           ))}

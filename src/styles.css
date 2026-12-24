@@ -16468,6 +16468,14 @@ th[aria-sort='descending'] .th-btn {
 .news-code .news-small {
   grid-column: 1 / -1;
 }
+.news-code__tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.85em;
+}
 .news-code__btn {
   padding: 4px 12px;
   border: 1px solid var(--line);

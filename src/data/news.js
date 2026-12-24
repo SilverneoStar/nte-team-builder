@@ -80,11 +80,20 @@ export const EVENTS = [
   { name: 'Camp & Roam Mystery Boxes', image: 'news/veh-offline.webp', when: 'Dec 23 (after update) – Feb 3', text: '15 boxes for Fons or Annulith, each costing more than the last. Inside: the OFFLINE RV, Miracle Float, 3 Starborn Trees, an avatar frame and a namecard.' },
 ];
 
-// Redeem codes, checked against several trackers. No code is confirmed right now:
-// trackers disagree on the two listed, so the page says they're only worth a try.
+// Redeem codes. official: announced by the game (WINTERGIFTNTE: the official
+// holiday card, passed on by the project owner, Dec 24, 2026); the others are from
+// trackers that disagree, so the page says they're only worth a try. ends: when a
+// code drops off the page.
 export const CODES = {
-  checked: 'Dec 23',
+  checked: 'Dec 24',
   list: [
+    {
+      code: 'WINTERGIFTNTE',
+      official: true,
+      ends: '2027-01-31T23:59:59+08:00',
+      rewards: 'Holiday gift from Mint',
+      note: 'Until Jan 31, 2027, 23:59 (UTC+8).',
+    },
     { code: 'COMEBACK', rewards: 'Fabricated Dice ×1', note: 'Worked on Dec 11; some trackers say it ended Dec 13.' },
     {
       code: 'NTEGIFT',
