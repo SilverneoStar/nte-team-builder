@@ -150,11 +150,21 @@ export const FUTURE = {
   title: 'Version 2.0 and beyond',
   locations: ['Halfport District', 'Harborfront Industrial Park', 'Deepbay Harbor', 'Wavecho District'],
   characters: ['Yao', 'Ailin', 'Maliya', 'Lisieux', 'Nemi', 'Nemo', 'Ria', 'Carmen', 'Nocti', 'Hevross'],
+  // Official character previews ahead of 2.0, newest first (preview posters from
+  // the project owner). Add the same Esper's rank and element to ANNOUNCED below.
+  revealed: [
+    {
+      name: 'Nemo',
+      image: 'news/nemo.webp',
+      kicker: 'S-rank · Incantation',
+      text: 'The first Esper previewed for Version 2.0 (Dec 26). Her role, kit and board dates aren’t out yet, and details may change before release.',
+    },
+  ],
   free: { name: 'Sinclair', full: 'Sinclair Dvořák', note: 'A free playable Esper.' },
   images: { characters: 'news/upcoming-characters.webp', sinclair: 'news/sinclair.webp', locations: 'news/locations.webp' },
 };
 
-// Espers announced without a kit, element or date yet (1.6 preview recap:
+// Espers announced without a kit or date yet, most without an element either (1.6 preview recap:
 // "New characters will be introduced in future updates"; Version 2.x and
 // later). Shown on the Espers page under "Unknown & upcoming", not in the
 // roster, so they can't be picked for teams until they're out.
@@ -162,7 +172,9 @@ export const FUTURE = {
 export const ANNOUNCED_ART_VERSION = 2;
 
 export const ANNOUNCED = [
-  ...['Yao', 'Ailin', 'Maliya', 'Lisieux', 'Nemi', 'Nemo', 'Ria', 'Carmen'].map((name) => ({ id: name.toLowerCase(), name })),
+  // Officially previewed: rank and element known.
+  { id: 'nemo', name: 'Nemo', rarity: 'S', element: 'incantation' },
+  ...['Yao', 'Ailin', 'Maliya', 'Lisieux', 'Nemi', 'Ria', 'Carmen'].map((name) => ({ id: name.toLowerCase(), name })),
   { id: 'sinclair', name: 'Sinclair', full: 'Sinclair Dvořák', note: 'Free' },
   // Two more Espers seen in the 1.6 trailer, not named yet.
   // Seen in the 1.6 trailer; names from the project owner (Dec 10, 2026).

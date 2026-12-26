@@ -314,13 +314,17 @@ export default function CharactersPage({ characterId, tab, activeTeam, onAdd, on
       <section className="announced">
         <h3 className="section-title">Unknown &amp; upcoming</h3>
         <p className="muted small">
-          Shown in the 1.6 preview for Version 2.0 and later. Element, role and kit aren’t known yet.{' '}
-          <a href="#news">What’s New</a>
+          Shown for Version 2.0 and later. Kits and roles aren’t known yet, and elements only for those previewed so
+          far. <a href="#news">What’s New</a>
         </p>
         <ul className="char-grid">
           {ANNOUNCED.map((a) => (
             <li key={a.id}>
-              <span className="char-tile char-tile--announced" title={a.full ?? a.name}>
+              <span
+                className="char-tile char-tile--announced"
+                title={a.full ?? a.name}
+                style={a.element ? { '--el': ELEMENT_BY_ID[a.element].color } : undefined}
+              >
                 <span className="char-tile__art">
                   <img
                     src={`${BASE}characters/announced/${a.id}.webp?v=${ANNOUNCED_ART_VERSION}`}
@@ -336,7 +340,17 @@ export default function CharactersPage({ characterId, tab, activeTeam, onAdd, on
                   <span className="char-tile__name">
                     <span style={{ '--len': a.name.length }}>{a.name}</span>
                   </span>
-                  <span className="char-tile__roles muted">Unknown</span>
+                  {a.rarity && (
+                    <span className="char-tile__rank">
+                      <RankBadge rank={a.rarity} size={20} />
+                    </span>
+                  )}
+                  <span className="char-tile__roles muted">{a.element ? 'Role TBA' : 'Unknown'}</span>
+                  {a.element && (
+                    <span className="char-tile__el">
+                      <ElementGlyph element={a.element} size={21} symbol title={ELEMENT_BY_ID[a.element].name} />
+                    </span>
+                  )}
                 </span>
               </span>
             </li>
