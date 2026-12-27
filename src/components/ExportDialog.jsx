@@ -66,7 +66,7 @@ export default function ExportDialog({
   const label = name ?? team?.name;
   const [type, setType] = useState(() => {
     if (!types) return null;
-    const ok = (v) => types.some((t) => t.id === v);
+    const ok = (v) => types.some((t) => t.id === v && !t.go);
     if (initialType && ok(initialType)) return initialType;
     return typeKey ? load(typeKey, ok, types[0].id) : types[0].id;
   });
@@ -194,7 +194,7 @@ export default function ExportDialog({
                 role="radio"
                 aria-checked={type === t.id}
                 className={`type-pick__opt${type === t.id ? ' is-on' : ''}`}
-                onClick={() => pickType(t.id)}
+                onClick={() => (t.go ? (onClose(), (window.location.hash = t.go)) : pickType(t.id))}
               >
                 {t.label}
               </button>

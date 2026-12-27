@@ -72,8 +72,11 @@ export default function CharacterDetail({
     farmList(c.id) && CHARACTER_CARDS.farming,
     CHARACTER_CONSOLE[c.id] && CHARACTER_CARDS.guide,
     presets.length > 0 && CHARACTER_CARDS.teams,
-    // Only once the reader has saved a build of their own, as on the ZZZ builder.
-    (sharing?.mine || myBuildFor(c.id)) && CHARACTER_CARDS.mine,
+    // Always listed: without a saved build it leads to the tab where you make one.
+    CHARACTER_CONSOLE[c.id] &&
+      (sharing?.mine || myBuildFor(c.id)
+        ? CHARACTER_CARDS.mine
+        : { ...CHARACTER_CARDS.mine, go: `character-${c.id}~mine` }),
   ].filter(Boolean);
 
   // Page sections, one per tab.
