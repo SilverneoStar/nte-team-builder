@@ -2,6 +2,7 @@
 // conditions, bonus objectives, rewards) with a score calculator.
 // Special Route will join it later.
 import { useMemo, useState } from 'react';
+import NightsPage from './NightsPage.jsx';
 import RailsPage from './RailsPage.jsx';
 import { CRUCIBLE, CRUCIBLE_STAGE_BY_ID, bossHp, bossLevel, conditionPoints, crucibleScore } from '../data/crucible.js';
 import { CHARACTERS, CHARACTER_BY_ID } from '../data/characters.js';
@@ -66,22 +67,27 @@ function ElementName({ id }) {
   );
 }
 
-// The Endgame page: #endgame is Beyond the Rails, #endgame-crucible and
-// #endgame-<stage> are Hunter's Crucible.
+const NIGHTS = '999-nights';
+const LEADS = {
+  rails: 'Beyond the Rails: this Circle’s buff, the enemies at the last stops and who to bring.',
+  crucible: 'Hunter’s Crucible: pick a boss for its rules, rewards and a score calculator.',
+  nights: '999 Nights: builds for its four classes, what the gear does and where to find it.',
+};
+
+// The Endgame page: #endgame is Beyond the Rails, #endgame-999-nights is 999
+// Nights, #endgame-crucible and #endgame-<stage> are Hunter's Crucible.
 export default function EndgamePage({ stageId, activeTeam }) {
+  const mode = !stageId ? 'rails' : stageId === NIGHTS ? 'nights' : 'crucible';
   const items = [
-    { id: 'endgame', label: 'Beyond the Rails', on: !stageId },
-    { id: 'endgame-crucible', label: 'Hunter’s Crucible', on: !!stageId },
+    { id: 'endgame', label: 'Beyond the Rails', on: mode === 'rails' },
+    { id: 'endgame-crucible', label: 'Hunter’s Crucible', on: mode === 'crucible' },
+    { id: `endgame-${NIGHTS}`, label: '999 Nights', on: mode === 'nights' },
   ];
   return (
     <div className="page">
       <header className="page__head">
         <h2 className="page__title">Endgame</h2>
-        <p className="muted">
-          {stageId
-            ? 'Hunter’s Crucible: pick a boss for its rules, rewards and a score calculator.'
-            : 'Beyond the Rails: this Circle’s buff, the enemies at the last stops and who to bring.'}
-        </p>
+        <p className="muted">{LEADS[mode]}</p>
       </header>
       <nav className="toolswitch" aria-label="Endgame modes">
         {items.map((it) => (
@@ -90,7 +96,9 @@ export default function EndgamePage({ stageId, activeTeam }) {
           </a>
         ))}
       </nav>
-      {stageId ? <CruciblePage stageId={stageId} activeTeam={activeTeam} /> : <RailsPage activeTeam={activeTeam} />}
+      {mode === 'rails' && <RailsPage activeTeam={activeTeam} />}
+      {mode === 'crucible' && <CruciblePage stageId={stageId} activeTeam={activeTeam} />}
+      {mode === 'nights' && <NightsPage />}
     </div>
   );
 }

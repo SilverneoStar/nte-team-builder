@@ -9331,6 +9331,48 @@ th[aria-sort='descending'] .th-btn {
 .rails__hp .is-on .rails__bar i {
   background: var(--accent);
 }
+.nights__lead,
+.nights__piece p,
+.nights__fx p {
+  margin: 0;
+}
+.nights__builds {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+}
+.nights__piece {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.nights__piece .crux__stage {
+  display: block;
+}
+.nights__fx {
+  margin-top: 2px;
+}
+.nights__list {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+}
+.nights__list dt {
+  font-weight: 700;
+}
+.nights__list dd {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.nights__tips {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+.nights__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0 24px;
+  align-items: start;
+}
 .crux-total strong {
   font: 700 1.8rem var(--font-display);
   color: var(--fg);

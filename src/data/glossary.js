@@ -836,7 +836,7 @@ export const GLOSSARY = [
   {
     term: '999 Nights',
     category: 'Modes',
-    text: 'A tabletop-RPG-style side mode added in 1.2, with its own classes, gear and difficulties.',
+    text: 'A permanent tabletop-RPG-style mode added in 1.2, with its own levels and gear and three difficulties: Story, Challenge and Nightmare. You play Zero (Swordsman), Mint (Barbarian), Iroi (Mage) and Shinku (Dragon Knight). Builds are on the Endgame page.',
   },
   {
     term: 'Co-op',
