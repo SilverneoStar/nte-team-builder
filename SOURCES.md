@@ -73,6 +73,7 @@ Every outside source this site's information comes from, and exactly which files
 | Players' notes passed on by the project owner | How each Esper plays | `src/data/playstyle.js` |
 
 Synergy checks, suggested Console layouts, build profiles and "Worth pulling" verdicts are this site's own rules, worked out from the data above.
+| [GameWith: All Gacha Animations](https://gamewith.net/nte/74109) (read Dec 27, 2026) | Journey Together shows S and A-class Espers the same way, and the board turns red after Board Modification. The reveal itself is drawn by this site | `src/components/FullReveal.jsx`, `src/reveal.css` |
 
 ## Software and services
 

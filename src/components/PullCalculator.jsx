@@ -17,6 +17,7 @@ import { availability } from '../lib/availability.js';
 import Portrait from './Portrait.jsx';
 import MaterialIcon from './MaterialIcon.jsx';
 import ArcPlayer from './ArcPlayer.jsx';
+import FullReveal, { reducedMotion } from './FullReveal.jsx';
 import { portraitPath, faceY } from '../lib/portraits.js';
 
 const BASE = import.meta.env.BASE_URL;
@@ -258,6 +259,8 @@ const move = (pos, d) => {
   // the next roll then starts over the bridge on the side board.
   return !p.side && (p.i === SIDES.R.from || p.i === SIDES.L.from) ? { i: p.i, enter: true } : { i: p.i, side: p.side };
 };
+/** Every space the token passes on the way, the last being where move() ends. */
+const pathOf = (pos, d) => Array.from({ length: d }, (_, k) => move(pos, k + 1));
 const same = (a, b) => a.i === b.i && (a.side ?? null) === (b.side ?? null);
 // The Arc-light Mystery Box: an Arc player with a question mark, as on the game board.
 const MYSTERY_ARC = { id: 'mystery', name: 'Arc-light Mystery Box', type: 'Solid' };
@@ -428,7 +431,7 @@ function SRankLog({ log, unit }) {
 }
 
 // The pull board.
-function Board({ esper }) {
+function Board({ esper, mode }) {
   // Each A-class Esper space shows one of the board's Journey Together Espers.
   const journey = journeyA(esper.id);
   const aAt = (pos) => {
@@ -454,9 +457,11 @@ function Board({ esper }) {
   const [b, setB] = useState(fresh);
   const late = b.state.pity >= BOARD.softFrom;
   const [ten, setTen] = useState(null);
+  const [full, setFull] = useState(null); // { rolls, start, batch, key } while the full reveal plays
   const roll = (times) => {
     let cur = b;
     const batch = [];
+    const rolls = [];
     for (let n = 0; n < times; n++) {
       const lateNow = cur.state.pity >= BOARD.softFrom;
       const r = boardRoll(cur.state);
@@ -472,6 +477,8 @@ function Board({ esper }) {
       const die = faces.length ? pick(faces) : 1 + Math.floor(Math.random() * 6);
       const pos = move(cur.pos, die);
       const tile = tileAt(pos, lateNow);
+      const path = pathOf(cur.pos, die);
+      const first = batch.length;
       let got;
       let warp = 0;
       let lost = 0;
@@ -517,6 +524,7 @@ function Board({ esper }) {
               })();
         batch.push({ ...gift, tile: 'gift' });
       }
+      rolls.push({ path, die, late: lateNow, cards: batch.slice(first).map((x) => boardCard(x, esper)) });
       // S-rank prizes for the folded list: the Esper and the cosmetics (not dice).
       const log =
         got.rank === 'S' && !got.item
@@ -545,15 +553,49 @@ function Board({ esper }) {
     }
     setB(cur);
     setTen(times > 1 ? batch : null);
+    setFull(mode === 'full' && !reducedMotion() ? { rolls, batch, start: b.pos, key: Date.now() } : null);
   };
   const g = b.got;
-  const main = late ? MAIN_LATE : MAIN;
-  const spaces = [
-    ...main.map((t, i) => ({ t, pos: { i }, cell: loopCells[i] })),
-    ...Object.entries(SIDES).flatMap(([side, sb]) =>
-      sb.tiles.map((t, i) => ({ t, pos: { side, i }, cell: sb.cells[i] })),
-    ),
-  ];
+  // The board with the token at `at`; the full reveal draws it at every step.
+  const drawBoard = (at, late, die) => {
+    const main = late ? MAIN_LATE : MAIN;
+    const spaces = [
+      ...main.map((t, i) => ({ t, pos: { i }, cell: loopCells[i] })),
+      ...Object.entries(SIDES).flatMap(([side, sb]) =>
+        sb.tiles.map((t, i) => ({ t, pos: { side, i }, cell: sb.cells[i] })),
+      ),
+    ];
+    return (
+      <div className={`pc__board${late ? ' is-late' : ''}`} aria-label="Board">
+        {spaces.map(({ t, pos, cell }) => (
+          <div
+            key={`${pos.side ?? 'm'}${pos.i}`}
+            className={`pc__space is-${TILE[t].cls}${pos.side ? ' is-side' : ''}${same(at, pos) ? ' is-here' : ''}`}
+            style={{ gridRow: cell[0], gridColumn: cell[1] }}
+            title={
+              t === 'sChar' || t === 'journey'
+                ? `${TILE[t].label}: ${esper.name}`
+                : t === 'aChar'
+                  ? `Journey Together: ${aAt(pos)?.name}`
+                  : TILE[t].label
+            }
+          >
+            <Space t={t} esper={esper} aEsper={t === 'aChar' ? aAt(pos) : null} />
+            {same(at, pos) && <i className="pc__token" aria-label="You are here" />}
+          </div>
+        ))}
+        {Object.values(SIDES).flatMap((sb) =>
+          sb.bridges.map(([r, c]) => (
+            <div key={`${r}-${c}`} className="pc__bridge" style={{ gridRow: r, gridColumn: c }} aria-hidden="true" />
+          )),
+        )}
+        <div className="pc__boardmid">
+          {die}
+          {late && <small className="pc__mod">Board Modification</small>}
+        </div>
+      </div>
+    );
+  };
   return (
     <div className="pc__play">
       <h5 className="pc__h5">Limited board</h5>
@@ -569,36 +611,13 @@ function Board({ esper }) {
           Triggers <b>Board Modification</b> after roll ×70 <span>{Math.min(b.state.pity, 70)}/70</span>
         </li>
       </ul>
-      <div className={`pc__board${late ? ' is-late' : ''}`} aria-label="Board">
-        {spaces.map(({ t, pos, cell }) => (
-          <div
-            key={`${pos.side ?? 'm'}${pos.i}`}
-            className={`pc__space is-${TILE[t].cls}${pos.side ? ' is-side' : ''}${same(b.pos, pos) ? ' is-here' : ''}`}
-            style={{ gridRow: cell[0], gridColumn: cell[1] }}
-            title={
-              t === 'sChar' || t === 'journey'
-                ? `${TILE[t].label}: ${esper.name}`
-                : t === 'aChar'
-                  ? `Journey Together: ${aAt(pos)?.name}`
-                  : TILE[t].label
-            }
-          >
-            <Space t={t} esper={esper} aEsper={t === 'aChar' ? aAt(pos) : null} />
-            {same(b.pos, pos) && <i className="pc__token" aria-label="You are here" />}
-          </div>
-        ))}
-        {Object.values(SIDES).flatMap((sb) =>
-          sb.bridges.map(([r, c]) => (
-            <div key={`${r}-${c}`} className="pc__bridge" style={{ gridRow: r, gridColumn: c }} aria-hidden="true" />
-          )),
-        )}
-        <div className="pc__boardmid">
-          <div className="pc__die" aria-label={b.die ? `Rolled ${b.die}` : 'Not rolled yet'}>
-            {b.die ? DIE[b.die] : '🎲'}
-          </div>
-          {late && <small className="pc__mod">Board Modification</small>}
-        </div>
-      </div>
+      {drawBoard(
+        b.pos,
+        late,
+        <div className="pc__die" aria-label={b.die ? `Rolled ${b.die}` : 'Not rolled yet'}>
+          {b.die ? DIE[b.die] : '🎲'}
+        </div>,
+      )}
       <div className="pc__under">
         {g && (
           <div className={`pc__got is-${g.rank}`}>
@@ -628,6 +647,19 @@ function Board({ esper }) {
         </div>
       </div>
       {ten && <PullResults items={ten.map((g) => boardCard(g, esper))} onClose={() => setTen(null)} />}
+      {full && (
+        <FullReveal
+          key={full.key}
+          rolls={full.rolls}
+          start={full.start}
+          board={drawBoard}
+          again={`Roll ×${full.rolls.length}`}
+          onAgain={() => roll(full.rolls.length)}
+          onClose={() => setFull(null)}
+        >
+          <PullResults items={full.batch.map((g) => boardCard(g, esper))} />
+        </FullReveal>
+      )}
       <SRankLog log={b.log} unit="Roll" />
       <ul className="pc-stats">
         <li>
@@ -691,10 +723,20 @@ function Board({ esper }) {
   );
 }
 
+// Arc pulls as reveal cards.
+const arcCards = (tiles) =>
+  tiles.map((t) => ({
+    rank: t.rank,
+    arc: t.arc,
+    name: t.arc?.name,
+    tag: t.rank === 'S' ? (t.featured ? 'Won' : 'Lost') : null,
+  }));
+
 // Arc banner pulls.
-function ArcPulls({ arc }) {
+function ArcPulls({ arc, mode }) {
   const fresh = { state: { s: 0, f: 0, aPity: 0 }, tiles: [], total: 0, got: 0, log: [] };
   const [p, setP] = useState(fresh);
+  const [full, setFull] = useState(null); // { tiles, key } while the full reveal plays
   const ten = () => {
     let st = p.state;
     const tiles = [];
@@ -723,6 +765,7 @@ function ArcPulls({ arc }) {
         });
       tiles.push({ ...r, arc: a });
     }
+    setFull(mode === 'full' && !reducedMotion() ? { tiles, key: Date.now() } : null);
     setP({ state: st, tiles, total: p.total + 10, got: p.got + got, log: [...p.log, ...log] });
   };
   return (
@@ -736,15 +779,18 @@ function ArcPulls({ arc }) {
           Reset
         </button>
       </div>
-      {p.tiles.length > 0 && (
-        <PullResults
-          items={p.tiles.map((t) => ({
-            rank: t.rank,
-            arc: t.arc,
-            name: t.arc?.name,
-            tag: t.rank === 'S' ? (t.featured ? 'Won' : 'Lost') : null,
-          }))}
-        />
+      {p.tiles.length > 0 && <PullResults items={arcCards(p.tiles)} />}
+      {full && (
+        <FullReveal
+          key={full.key}
+          items={arcCards(full.tiles)}
+          start={MYSTERY_ARC}
+          again="Pull ×10"
+          onAgain={ten}
+          onClose={() => setFull(null)}
+        >
+          <PullResults items={arcCards(full.tiles)} />
+        </FullReveal>
       )}
       <SRankLog log={p.log} unit="Pull" />
       <ul className="pc-stats">
@@ -1003,6 +1049,7 @@ export default function PullCalculator() {
 // fun, with every S-rank kept in a list.
 const SIM_KEY = 'nte-team-builder:pullSimEsper';
 // Tools: the Pull simulator.
+const MODE_KEY = 'nte-team-builder:pullReveal';
 export function PullSimulator() {
   const [esperId, setEsperId] = useState(() => {
     try {
@@ -1013,6 +1060,21 @@ export function PullSimulator() {
   });
   const esper = CHARACTER_BY_ID[esperId] ?? CHARACTER_BY_ID[NOW[0] ?? LIMITED[0]];
   const arc = signatureArc(esper.id);
+  const [mode, setMode] = useState(() => {
+    try {
+      return localStorage.getItem(MODE_KEY) === 'quick' ? 'quick' : 'full';
+    } catch {
+      return 'full';
+    }
+  });
+  const pickMode = (m) => {
+    setMode(m);
+    try {
+      localStorage.setItem(MODE_KEY, m);
+    } catch {
+      /* not remembered */
+    }
+  };
   const pickEsper = (id) => {
     setEsperId(id);
     try {
@@ -1053,8 +1115,32 @@ export function PullSimulator() {
         </label>
         {arc && <span className="pc__wname">{arc.name}</span>}
       </div>
-      <Board key={`b-${esper.id}`} esper={esper} />
-      <ArcPulls key={`a-${esper.id}`} arc={arc} />
+      <div className="pc__mode">
+        <span id="sim-reveal">Reveal</span>
+        <div className="chips" role="radiogroup" aria-labelledby="sim-reveal">
+          {[
+            ['full', 'Full'],
+            ['quick', 'Quick'],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              className="chip chip--small"
+              aria-checked={mode === id}
+              aria-pressed={mode === id}
+              onClick={() => pickMode(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <small className="muted">
+          {mode === 'full' ? 'The whole animation, full screen' : 'Straight to your results, right here'}
+        </small>
+      </div>
+      <Board key={`b-${esper.id}`} esper={esper} mode={mode} />
+      <ArcPulls key={`a-${esper.id}`} arc={arc} mode={mode} />
     </section>
   );
 }
