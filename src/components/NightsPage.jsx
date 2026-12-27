@@ -225,7 +225,11 @@ export default function NightsPage() {
         <a href="https://docs.google.com/spreadsheets/d/1wKlsYwTWm4w0VnReiKLp9aeMbTm9Lib4ak1DwSi45DQ" rel="noreferrer">
           community sheet by Kevin and contributors
         </a>
-        ; effects and stats from Game8 and NTEBuild.
+        ; effects and stats from Game8 and NTEBuild. For the full list of set and equipment texts, see{' '}
+        <a href="https://nte.ano.space/finaltower-equipment" rel="noreferrer">
+          Ano’s Space
+        </a>
+        .
       </p>
     </section>
   );

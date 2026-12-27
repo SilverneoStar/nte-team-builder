@@ -808,6 +808,13 @@ export const GLOSSARY = [
     related: ['Rabbit Hole'],
   },
   {
+    term: 'Module filter',
+    also: 'Filter, Sub Attributes, sorting modules',
+    category: 'Gear',
+    text: 'The filter button at the bottom left of the Console screen narrows your modules by main stat, sub stats and shape. Pick the sub stats you want, then how many of them a module must have. The counts are exact, so for “at least 3” tick both 3 and 4. Tick 0 to hide modules with stats you don’t want. Start strict, give your best modules to someone first, then loosen it.',
+    related: ['Module', 'Rewind'],
+  },
+  {
     term: 'Rewind',
     category: 'Gear',
     text: 'Where Carrota from the Rabbit Hole is spent to roll new Console modules.',
