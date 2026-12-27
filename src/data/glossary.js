@@ -552,7 +552,7 @@ export const GLOSSARY = [
   {
     term: 'Terminal Depths',
     category: 'Modes',
-    text: 'A limited-time mode like Beyond the Rails on the same Anomaly Metro line, with 200 floors and much higher enemy HP: from 155,000 on floor 1 to 15.7 million on floor 200.',
+    text: 'Added in 1.4: like Beyond the Rails, on the same Anomaly Metro line, with 200 floors and much higher enemy HP: from 155,000 on floor 1 to 15.7 million on floor 200. Its event rewards ended on Nov 11, 2026, but it can still be played.',
     related: ['Beyond the Rails'],
   },
   {

@@ -1,7 +1,8 @@
-// The Endgame page: Beyond the Rails first (RailsPage), then Hunter's Crucible bosses (weakness, resistance
+// The Game Modes page (its links still start with #endgame): Beyond the Rails first (RailsPage), then Hunter's Crucible bosses (weakness, resistance
 // conditions, bonus objectives, rewards) with a score calculator.
 // Special Route will join it later.
 import { useMemo, useState } from 'react';
+import DepthsPage from './DepthsPage.jsx';
 import NightsPage from './NightsPage.jsx';
 import RailsPage from './RailsPage.jsx';
 import { CRUCIBLE, CRUCIBLE_STAGE_BY_ID, bossHp, bossLevel, conditionPoints, crucibleScore } from '../data/crucible.js';
@@ -68,28 +69,31 @@ function ElementName({ id }) {
 }
 
 const NIGHTS = '999-nights';
+const DEPTHS = 'terminal-depths';
 const LEADS = {
   rails: 'Beyond the Rails: this Circle’s buff, the enemies at the last stops and who to bring.',
   crucible: 'Hunter’s Crucible: pick a boss for its rules, rewards and a score calculator.',
   nights: '999 Nights: builds for its four classes, what the gear does and where to find it.',
+  depths: 'Terminal Depths: every floor’s enemies, HP and weaknesses.',
 };
 
 // The Endgame page: #endgame is Beyond the Rails, #endgame-999-nights is 999
-// Nights, #endgame-crucible and #endgame-<stage> are Hunter's Crucible.
+// Nights, #endgame-terminal-depths is Terminal Depths, #endgame-crucible and #endgame-<stage> are Hunter's Crucible.
 export default function EndgamePage({ stageId, activeTeam }) {
-  const mode = !stageId ? 'rails' : stageId === NIGHTS ? 'nights' : 'crucible';
+  const mode = !stageId ? 'rails' : stageId === NIGHTS ? 'nights' : stageId === DEPTHS ? 'depths' : 'crucible';
   const items = [
     { id: 'endgame', label: 'Beyond the Rails', on: mode === 'rails' },
     { id: 'endgame-crucible', label: 'Hunter’s Crucible', on: mode === 'crucible' },
     { id: `endgame-${NIGHTS}`, label: '999 Nights', on: mode === 'nights' },
+    { id: `endgame-${DEPTHS}`, label: 'Terminal Depths', on: mode === 'depths' },
   ];
   return (
     <div className="page">
       <header className="page__head">
-        <h2 className="page__title">Endgame</h2>
+        <h2 className="page__title">Game Modes</h2>
         <p className="muted">{LEADS[mode]}</p>
       </header>
-      <nav className="toolswitch" aria-label="Endgame modes">
+      <nav className="toolswitch" aria-label="Game modes">
         {items.map((it) => (
           <a key={it.id} href={`#${it.id}`} className="chip" aria-current={it.on ? 'page' : undefined}>
             {it.label}
@@ -99,6 +103,7 @@ export default function EndgamePage({ stageId, activeTeam }) {
       {mode === 'rails' && <RailsPage activeTeam={activeTeam} />}
       {mode === 'crucible' && <CruciblePage stageId={stageId} activeTeam={activeTeam} />}
       {mode === 'nights' && <NightsPage />}
+      {mode === 'depths' && <DepthsPage />}
     </div>
   );
 }
