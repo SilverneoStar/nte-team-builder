@@ -16,10 +16,12 @@ export const PASSIVES = {
   // beta switch. Beta names mapped to the stream's: Yili = Ellie, Scene Shift
   // = Scene Change, Spotlight Moment = Showstopper, Puppet Theater = String
   // Stage, Ability Ring Resonance = Esper Cycle. "Turbid Burn" read as Scorch.
+  // Names, the 20% Interrupt RES (the older beta text said 25%) and the trait's
+  // overall limit: everness.info (Dec 27, 2026), where Highlights = Showstopper.
   ellie: {
-    p1: p('Ensemble Theater', 'Each Scene Change gives the whole team Summon DMG +25% for 25s (repeat triggers refresh it). Scorch: whenever Scorch deals DMG, Ellie gains 4 extra Applause, up to once per second.', 'Scorch'),
-    p2: p('Main Character Aura', 'Ellie starts every battle with 120 Applause. If the Showstopper holder takes a lethal hit, the hit is negated and the active character gets a shield worth 50% of Ellie’s Max HP for 20s (once every 10 minutes). The Showstopper holder also gets 25% more Interrupt RES.'),
-    trait: p('Stage Illusion', '“Please remain quiet during the performance!” In the open world Ellie dances and her spotlight locks onto nearby weak enemies to take them out. With her on the team, defeating weak enemies gives extra Heterogeneous Units (up to 10 times a day).'),
+    p1: p('Ensemble Cast', 'Each Scene Change gives the whole team Summon DMG +25% for 25s (repeat triggers refresh it). Scorch: whenever Scorch deals DMG, Ellie gains 4 extra Applause, up to once per second.', 'Scorch'),
+    p2: p('Plot Armor', 'Ellie starts every battle with 120 Applause. If the Showstopper holder takes a lethal hit, the hit is negated and the active character gets a shield worth 50% of Ellie’s Max HP for 20s (once every 10 minutes). The Showstopper holder also gets Interrupt RES +20%.'),
+    trait: p('Stage Illusion', '“Please remain quiet during the performance!” In the open world Ellie dances and her spotlight locks onto nearby weak enemies to take them out. With her on the team, defeating weak enemies gives extra Heterogeneous Units (up to 10 times a day, 3,000 times overall).'),
   },
   // Nitsa: release text (NTEBuild and Icy Veins agree, Dec 23, 2026). Guides
   // disagree on whether her Nova hit stacks with Blackbird's (Mobalytics: yes;

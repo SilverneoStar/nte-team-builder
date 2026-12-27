@@ -329,7 +329,7 @@ export const SKILLS = {
     ],
   },
   // Ellie: skill text shown in the 1.6 preview stream (Dec 9, 2026), marked
-  // there as subject to change. Support Skill not shown yet.
+  // there as subject to change. Its names are kept where other sites differ.
   ellie: {
     combat: [
       s(B, 'Monologue', 'Two silhouettes, one solo act: she pulls her strings or directs the Crimson Knight for up to 5 consecutive Basic Attacks of Incantation DMG.'),
@@ -338,6 +338,8 @@ export const SKILLS = {
       s(`${U} (mark)`, 'Spotlight', 'A mark on up to 5 enemies from her Ultimate; Spotlight Targets have −20% Movement Speed for a set time.'),
       s(`${U} (state)`, 'String Stage', 'Lasts until Showstopper ends. Ellie periodically deals 1 hit of String DMG to each Spotlight Target, converted from the whole team’s Redirect Skill and Ultimate DMG to Spotlight Targets in that interval (factoring in last round’s target count). The conversion rate rises with the Applause spent on her Ultimate.'),
       s(`${U} (resource)`, 'Applause', 'Dealing or taking DMG from Spotlight Targets gives 3 Applause, up to once per second (String DMG doesn’t count); Intermezzo gives 40 and each teammate’s Esper Cycle 20 more. Caps at 120, and after 2.5s without a gain it drains 12 per second down to the current tier. Her Ultimate spends it all: the higher the tier, the bigger the team heal, the Showstopper holder’s Esper Cycle strength and String Stage’s conversion rate.'),
+      // everness.info (Dec 27, 2026): not shown on stream, so behind the beta switch.
+      { ...s(S, 'Stage Direction', 'Deals Incantation DMG and pulls the target in.'), beta: true },
     ],
   },
   exe: {

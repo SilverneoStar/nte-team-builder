@@ -63,22 +63,24 @@ export default function SkillsSection({ character }) {
           </div>
         )}
         <ol className="skill-list">
-          {data.combat.map((sk) => (
-            <li key={sk.type}>
-              <SkillType type={sk.type} />
-              <span className="awaken-body">
-                <b className="skill-name">
-                  <SkillIcon character={character.id} k={sk.type.replace(/ \(.+\)$/, '')} placeholder />
-                  {sk.name ?? 'Not published yet'}
-                </b>
-                {sk.summary && (
-                  <span>
-                    <StatText>{sk.summary}</StatText>
-                  </span>
-                )}
-              </span>
-            </li>
-          ))}
+          {data.combat
+            .filter((sk) => showBeta || !sk.beta)
+            .map((sk) => (
+              <li key={sk.type}>
+                <SkillType type={sk.type} />
+                <span className="awaken-body">
+                  <b className="skill-name">
+                    <SkillIcon character={character.id} k={sk.type.replace(/ \(.+\)$/, '')} placeholder />
+                    {sk.name ?? 'Not published yet'}
+                  </b>
+                  {sk.summary && (
+                    <span>
+                      <StatText>{sk.summary}</StatText>
+                    </span>
+                  )}
+                </span>
+              </li>
+            ))}
         </ol>
 
         <h3 className="mini-title skill-life-title">

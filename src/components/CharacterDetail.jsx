@@ -57,6 +57,7 @@ export default function CharacterDetail({
   tab,
 }) {
   const [sharing, setSharing] = useState(false);
+  const showBeta = useShowBeta();
   const element = ELEMENT_BY_ID[c.element];
   const index = ELEMENTS.findIndex((e) => e.id === c.element);
   const neighbours = [ELEMENTS[(index + 5) % 6], ELEMENTS[(index + 1) % 6]];
@@ -110,7 +111,7 @@ export default function CharacterDetail({
         </div>
         <div>
           <dt>Esper ability</dt>
-          <dd>{c.ability ?? '—'}</dd>
+          <dd>{c.ability || (showBeta && c.betaAbility) || '—'}</dd>
         </div>
         {c.upcoming && (
           <div>
@@ -182,7 +183,6 @@ export default function CharacterDetail({
       <LeakSection character={c} />
     </div>
   );
-  const showBeta = useShowBeta();
   // Upcoming characters: everything shown may still change before release.
   const upcomingNote = c.upcoming ? (
     <p className="upcoming-note">

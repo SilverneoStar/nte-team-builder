@@ -252,7 +252,14 @@ export default function NewsPage() {
         id="news-future"
         sticker="mascot-beanie.svg"
         title={FUTURE.title}
-        sub={FUTURE.revealed.length ? `${FUTURE.revealed[0].name} previewed` : 'shown in the 1.6 stream'}
+        sub={
+          FUTURE.revealed.length
+            ? `${FUTURE.revealed
+                .map((r) => r.name)
+                .reverse()
+                .join(' and ')} previewed`
+            : 'shown in the 1.6 stream'
+        }
         defaultOpen={false}
       >
         <Carousel steady label={FUTURE.title} perView={1} perViewWide={3}>

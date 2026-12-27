@@ -154,6 +154,12 @@ export const FUTURE = {
   // the project owner). Add the same Esper's rank and element to ANNOUNCED below.
   revealed: [
     {
+      name: 'Yao',
+      image: 'news/yao.webp',
+      kicker: 'S-rank · Lakshana',
+      text: 'The second Esper previewed for Version 2.0 (Dec 27). Her role, kit and board dates aren’t out yet, and details may change before release.',
+    },
+    {
       name: 'Nemo',
       image: 'news/nemo.webp',
       kicker: 'S-rank · Incantation',
@@ -174,7 +180,8 @@ export const ANNOUNCED_ART_VERSION = 2;
 export const ANNOUNCED = [
   // Officially previewed: rank and element known.
   { id: 'nemo', name: 'Nemo', rarity: 'S', element: 'incantation' },
-  ...['Yao', 'Ailin', 'Maliya', 'Lisieux', 'Nemi', 'Ria', 'Carmen'].map((name) => ({ id: name.toLowerCase(), name })),
+  { id: 'yao', name: 'Yao', rarity: 'S', element: 'lakshana' },
+  ...['Ailin', 'Maliya', 'Lisieux', 'Nemi', 'Ria', 'Carmen'].map((name) => ({ id: name.toLowerCase(), name })),
   { id: 'sinclair', name: 'Sinclair', full: 'Sinclair Dvořák', note: 'Free' },
   // Two more Espers seen in the 1.6 trailer, not named yet.
   // Seen in the 1.6 trailer; names from the project owner (Dec 10, 2026).
