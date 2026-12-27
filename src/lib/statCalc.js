@@ -2,9 +2,8 @@
 // The manual version of these steps is in the "Stat calculation" guide.
 //
 //   1. Base: HP, ATK and DEF from the game's level tables (data/levelStats.js);
-//      every Esper starts at CRIT Rate 5% and CRIT DMG 50%. With "ability
-//      bonus" ticked, the character's own bare bonuses are added
-//      (data/maxStats.js ABILITY_BONUS).
+//      every Esper starts at CRIT Rate 5% and CRIT DMG 50%. Account
+//      bonuses the reader ticked (lib/accountBonus.js) are added in `extra`.
 //   2. Bonuses: the Arc's secondary stat, the Cartridge main and sub stats,
 //      every Console module's stats (only sub slots unlocked at its level),
 //      the Esper's module type bonus, and the Cartridge set's 2-piece (and a
@@ -25,7 +24,6 @@ import { bonusStats } from '../data/gear.js';
 import { consoleStats } from '../data/console.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
 import { levelStats } from '../data/levelStats.js';
-import { ABILITY_BONUS } from '../data/maxStats.js';
 
 const BASE_CRIT = { 'CRIT Rate': 5, 'CRIT DMG': 50 };
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -39,7 +37,7 @@ const fl = (n) => Math.floor(n + 1e-6);
  * LEVEL_STEPS ('80', '70+', …). Returns null without level data, else
  * { rows: [{ stat, base, total, pct }], other: [{ stat, value }] }.
  */
-export function computeStats(character, gear = {}, level = '80', { abilityBonus = false } = {}) {
+export function computeStats(character, gear = {}, level = '80', { extra = [] } = {}) {
   const table = levelStats(character.id);
   if (!table) return null;
   const at = table.rows.find((r) => r.level === level) ?? table.rows.at(-1);
@@ -50,11 +48,8 @@ export function computeStats(character, gear = {}, level = '80', { abilityBonus 
       b.value,
     ]),
   );
-  // The character's own bonuses (data/maxStats.js ABILITY_BONUS): they come
-  // with progress (not every player has them), so only when asked.
-  if (abilityBonus)
-    for (const [stat, v] of Object.entries(ABILITY_BONUS[character.id] ?? {}))
-      bonus.set(stat, (bonus.get(stat) ?? 0) + v);
+  // Account bonuses come with progress (not every player has them), so only when asked.
+  for (const [stat, v] of extra) bonus.set(stat, (bonus.get(stat) ?? 0) + v);
   if (arc) {
     // Arc secondary stat (its base ATK is handled below).
     for (const b of bonusStats(arc, null)) if (b.stat !== 'ATK') bonus.set(b.stat, (bonus.get(b.stat) ?? 0) + b.value);

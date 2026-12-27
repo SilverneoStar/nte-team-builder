@@ -7,11 +7,13 @@ import { BOOK_SOURCE, LIFE_MAX, SKILL_MAX, skillCost } from './skills.js';
 // Character EXP items: Rising 1,000, Senior 5,000, Elite 20,000 EXP each.
 export const EXP_GUIDES = ['Rising Hunter Guide', 'Senior Hunter Guide', 'Elite Hunter Guide'];
 export const GUIDE_EXP = [1000, 5000, 20000];
-// Lv 1 → 80 total, approximate (Nov 2026). In-game Level Development screens:
+// Lv 1 → 80 total and the Beetle Coins levelling costs: the community sheet's
+// Materials tab (Dec 27, 2026); coins are a quarter of the EXP. In-game Level Development screens:
 // Lv 50 → 80 asks for 260 Elite + 4 Rising (≈5.20M) and Lv 40 → 49 for 27 Elite
 // + 4 Rising (≈0.54M); per-level bars of 48,090 (Lv 40), 127,580 (Lv 60) and
-// 207,810 (Lv 70) agree. Lv 1 → 40 (≈0.85M) is a community estimate.
-export const CHARACTER_EXP_TOTAL = 6_650_000;
+// 207,810 (Lv 70) agree.
+export const CHARACTER_EXP_TOTAL = 6_492_840;
+export const CHARACTER_LEVEL_COINS = 1_623_212;
 export const EXP_SOURCE = 'EXP & Beetle Coins zone';
 
 const sum = (lists) => {
@@ -84,9 +86,11 @@ export function farmList(characterId) {
         id: 'money',
         title: 'Currency and life skill',
         where: 'Coin: EXP & Beetle Coins zone · Seeds: Mall, dailies',
-        items: pick(['Beetle Coin', 'Fons', 'Dreamless Seed']),
+        items: pick(['Beetle Coin', 'Fons', 'Dreamless Seed']).map((m) =>
+          m.name === 'Beetle Coin' ? { ...m, qty: m.qty + CHARACTER_LEVEL_COINS } : m,
+        ),
       },
     ].filter(Boolean),
-    covers: `Lv 20 → ${MAX_LEVEL} ascension · 4 skills Lv 1 → ${SKILL_MAX} + passives · life skill Lv ${LIFE_MAX}`,
+    covers: `Lv 1 → ${MAX_LEVEL} with ascension · 4 skills Lv 1 → ${SKILL_MAX} + passives · life skill Lv ${LIFE_MAX}`,
   };
 }

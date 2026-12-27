@@ -21,6 +21,9 @@
 // Their condition points are 7x the usual (e.g. 90s target time: 3,500), and
 // they show no weakness. Twisted Fairy Tales is a double boss fight.
 
+// hp: boss HP on Easy, Normal, Hard and Ultra before conditions (community
+// sheet, End Game tab, Dec 27, 2026). Two numbers: two forms or two bosses.
+
 export const CRUCIBLE = {
   // Score Reward bar across all stages.
   scoreRewardTotal: 12000,
@@ -73,6 +76,7 @@ export const CRUCIBLE = {
   stages: [
     {
       id: 'no-changing-channels',
+      hp: [502176, 1000992, 1509120, 2514432],
       name: 'No Changing Channels',
       boss: 'Taygedo',
       baseLevel: 42,
@@ -91,6 +95,7 @@ export const CRUCIBLE = {
     },
     {
       id: 'whats-your-name',
+      hp: [754496, 1503765, 2267520, 3778005],
       name: 'What’s Your Name?',
       boss: 'Black Tome',
       baseLevel: 47,
@@ -108,6 +113,7 @@ export const CRUCIBLE = {
     },
     {
       id: 'heart-and-feather',
+      hp: [[1914598, 2871897], [2116386, 3174579], [2323968, 3485952], [2542242, 3813363]],
       name: 'Heart and Feather',
       tallyOnly: true,
       boss: 'The Arbiter',
@@ -130,6 +136,7 @@ export const CRUCIBLE = {
     },
     {
       id: 'the-endless-blue-flame',
+      hp: [754496, 1503765, 2267520, 3778005],
       name: 'The Endless Blue Flame',
       boss: 'Headless Rider',
       baseLevel: 47,
@@ -154,6 +161,7 @@ export const CRUCIBLE = {
     },
     {
       id: 'imaginary-friends',
+      hp: [898496, 1791765, 2699520, 4498005],
       name: 'Imaginary Friends',
       boss: 'Teehee Bear',
       baseLevel: 47,
@@ -176,6 +184,7 @@ export const CRUCIBLE = {
     {
       // Matched by elimination (8 stages, 8 bosses) and the movie ticket stubs.
       id: 'curtain-call-courtesy',
+      hp: [898496, 1791765, 2699520, 4498005],
       name: 'Curtain Call Courtesy',
       boss: 'Swallowtail',
       baseLevel: 47,
@@ -191,6 +200,7 @@ export const CRUCIBLE = {
     },
     {
       id: 'twisted-fairy-tales',
+      hp: [[3829196, 2871897], [4232772, 3174579], [4647936, 3485952], [5084484, 3813363]],
       name: 'Twisted Fairy Tales',
       tallyOnly: true,
       // Two bosses at once: Mammon (C-4103, Class V) and the castle Anomaly
@@ -210,6 +220,7 @@ export const CRUCIBLE = {
     },
     {
       id: 'settle-your-tab',
+      hp: [898496, 1791765, 2699520, 4498005],
       name: 'Settle Your Tab',
       boss: 'Debt Collector',
       baseLevel: 47,
@@ -225,6 +236,13 @@ export const CRUCIBLE = {
     },
   ],
 };
+
+/** Boss HP with a difficulty and an Enemy HP Up pick (index or -1), as a list of 1 or 2 bosses. */
+export function bossHp(stage, difficultyId, hpPick = -1) {
+  const k = Math.max(0, CRUCIBLE.difficulties.findIndex((d) => d.id === difficultyId));
+  const up = Number.parseInt(CRUCIBLE.conditions.enemyHp[hpPick]?.label ?? '0', 10);
+  return [stage.hp[k]].flat().map((x) => Math.round(x * (1 + up / 100)));
+}
 
 export const CRUCIBLE_STAGE_BY_ID = Object.fromEntries(CRUCIBLE.stages.map((s) => [s.id, s]));
 

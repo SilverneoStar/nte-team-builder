@@ -14,7 +14,8 @@ export const GIFT_LIMITS = { perCharacter: 3, perDay: 10 };
 // Heart of Bond: the permanent stat an Esper gains at Bond Lv 10.
 // technophere.com's table (24 Espers, V1.5), checked against nte.center's
 // character pages, which agree on 21 and add Exe; NTEBuild confirms Hotori.
-// Daffodill and Jiuyuan have the one source. Dec 24, 2026. Nitsa: in-game Bond
+// The community sheet's Esper tabs agree on all of them, Daffodill, Jiuyuan and
+// Exe included (Dec 27, 2026). Nitsa: in-game Bond
 // screen (project owner, Dec 24, 2026). Not published yet: Ellie. Esper Zero has no Bond level.
 export const BOND_STATS = [
   { stat: 'ATK', value: '+5%', ids: ['elyms', 'iroi', 'chiz', 'daffodill', 'jiuyuan', 'sakiri', 'aurelia', 'haniel', 'mint', 'skia'] },

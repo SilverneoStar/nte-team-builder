@@ -35,12 +35,13 @@ export const GLOSSARY = [
   {
     term: 'Cycle Intensity',
     category: 'Esper Cycle',
-    text: 'A stat that makes reactions stronger. Blossom, Scorch and Nova deal 1% more DMG for every 6 points; Stain’s bonus grows from 20% towards a limit of 44%. Remora, Charge and Discord get nothing from it.',
+    text: 'A stat that makes reactions stronger. Blossom, Scorch and Nova deal 1% more DMG for every 6 points; Stain’s and Hexed’s bonuses grow from 20% towards a limit of 44%. Remora, Charge and Discord get nothing from it.',
     calc: [
       '0 + flat bonuses from Console module sub stats (10–50 each), the Arc and Cartridge.',
       'Blossom, Scorch and Nova: DMG × (1 + Cycle Intensity ÷ 600). At 108 that’s ×1.18, at 300 it’s ×1.5.',
       'Before that, at Lv 80: 9,000 for each Blossom pistil, 2,700 for each Scorch hit and 45,000 for Nova, less the enemy’s DEF and RES (Nova is Mental, so DEF doesn’t reduce it).',
-      'Stain: 1.2 × (1 + 0.2 × Cycle Intensity ÷ (Cycle Intensity + 180)). At 108 the target takes 29% more.',
+      'Stain: 1.2 × (1 + 0.2 × Cycle Intensity ÷ (Cycle Intensity + 180)). At 108 the target takes 29% more. Hexed’s follow-up hit grows the same way, from 20% to 29% at 108. Both use the Cycle Intensity of whoever is dealing the damage.',
+      'Scorch hits 15 times over 15s and can crit: always a 50% chance, with the owner’s CRIT DMG.',
       'For Blossom, Scorch and Nova the game uses whichever of the two characters gives the stronger result, so one Esper with high Cycle Intensity and level is enough.',
     ],
   },
@@ -274,7 +275,7 @@ export const GLOSSARY = [
     term: 'Element RES',
     also: 'Esper Ability RES',
     category: 'Skills & kit',
-    text: 'An enemy’s resistance to one element. Lowering it (RES Shred) raises the damage that element deals to them. Most enemies have 20% to every element, and 10–16% to the ones they’re weak to.',
+    text: 'An enemy’s resistance to one element. Lowering it (RES Shred) raises the damage that element deals to them. Hunter’s Crucible bosses have 20% to every element and 16% to their weakness. In Beyond the Rails it’s 30%, and 10% to their weaknesses.',
     calc: [
       'RES part of a hit = 1 − RES left. Once it goes below zero, extra RES ignore still helps but counts for less.',
       'Against 20% RES, ignoring 12% is 15% more damage, and ignoring 24% is 30% more.',
@@ -551,7 +552,7 @@ export const GLOSSARY = [
   {
     term: 'Terminal Depths',
     category: 'Modes',
-    text: 'A second Anomaly Zone on the Anomaly Metro line, already on the map but not open yet (“Event not available yet”).',
+    text: 'A limited-time mode like Beyond the Rails on the same Anomaly Metro line, with 200 floors and much higher enemy HP: from 155,000 on floor 1 to 15.7 million on floor 200.',
     related: ['Beyond the Rails'],
   },
   {
@@ -759,10 +760,12 @@ export const GLOSSARY = [
   {
     term: 'Break Intensity',
     category: 'Stats',
-    text: 'Raises how much a character’s hits fill enemies’ break bars and how hard breaks hit.',
+    text: 'Raises a character’s share of the DMG an enemy takes when its break bar empties. Everyone on the team adds a share, each with their own Break Intensity.',
     related: ['Break'],
     calc: [
       '0 + flat bonuses from Console module sub stats (10–50 each), the Arc and Cartridge.',
+      'Break DMG = base DMG × (enemy’s max Break ÷ 3) × DEF part × RES part × (1 + Break Intensity ÷ 300). At 60 that’s 20% more, at 300 it’s double.',
+      'The base DMG goes by the character’s level: 854 at Lv 50, 1,440 at Lv 60, 2,384 at Lv 70 and 3,603 at Lv 80.',
     ],
   },
   {

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 // Tiny hash router: #builder, #my-espers, #characters, #character-<id>[~tab], #arcs,
 // #arcs-<type>, #arc-<id>, #console, #console-<id>, #achievements,
-// #achievements-<category>, #endgame, #endgame-<stage>, #tools, #tools-<id>, #glossary, #news.
+// #achievements-<category>, #endgame, #endgame-crucible, #endgame-<stage>, #tools, #tools-<id>, #glossary, #news.
 // Hashes stay plain tokens so links work everywhere the app is hosted.
 export const VIEWS = [
   { id: 'builder', label: 'Team Builder' },

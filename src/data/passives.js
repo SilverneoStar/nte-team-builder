@@ -49,7 +49,7 @@ export const PASSIVES = {
     p2: p('Righteous Heart', 'Adler’s DEF +20%.'),
   },
   akane: {
-    p1: p('Perfect Pitch', 'After the team first triggers Remora, until Akane leaves combat: Remora is reapplied regularly to the Overtone target and to every enemy in her Reverb Field. Reapplying Remora to a target deals extra Lakshana DMG that grows with the Remora time left on it. Exact numbers aren’t published yet.', 'Remora'),
+    p1: p('Perfect Pitch', 'After the team first triggers Remora, until Akane leaves combat: Remora is reapplied regularly to the Overtone target and to every enemy in her Reverb Field. Reapplying Remora to a target deals extra Lakshana DMG equal to 150% of her ATK, 20% stronger for each second of Remora left on it (up to 160%). It counts as Redirect Skill DMG.', 'Remora'),
     p2: p('Starlit Anthem', 'Akane’s DMG dealt +20% for 25s after casting Sonic Boom. Doesn’t stack; casting it again resets the duration.'),
     trait: p('Play It by Ear', 'In the open world, Akane can pick up her guitar at any time and play whatever melody comes to mind.'),
   },

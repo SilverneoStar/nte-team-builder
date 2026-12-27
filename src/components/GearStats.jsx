@@ -5,7 +5,9 @@ import { computeStats } from '../lib/statCalc.js';
 import { LEVEL_STEPS } from '../data/levelStats.js';
 import { formatStat } from '../data/gear.js';
 import { fmt } from '../lib/format.js';
-import { ABILITY_BONUS } from '../data/maxStats.js';
+import { BOOT_CAMP, SCREEN_PASSIVE } from '../data/maxStats.js';
+import { bondStat } from '../data/bond.js';
+import { accountStats, setAccountBonus, useAccountBonus } from '../lib/accountBonus.js';
 
 const NAMES = { 'DMG%': 'DMG Bonus' };
 const show = (row, v) => (row.pct ? `${Number.isInteger(v) ? v : v.toFixed(1)}%` : fmt(v));
@@ -13,10 +15,16 @@ const show = (row, v) => (row.pct ? `${Number.isInteger(v) ? v : v.toFixed(1)}%`
 // Stats with the chosen gear.
 export default function GearStats({ character: c, gear, title = 'Stats with this gear' }) {
   const [level, setLevel] = useState('80');
-  const [withAbility, setWithAbility] = useState(false);
+  const account = useAccountBonus();
   if (c.upcoming) return null;
-  const ab = ABILITY_BONUS[c.id];
-  const s = computeStats(c, gear, level, { abilityBonus: withAbility });
+  const bond = bondStat(c.id);
+  const passive = SCREEN_PASSIVE[c.id];
+  const on =
+    Number(account.property) +
+    Number(!!bond && account.bond.includes(c.id)) +
+    Number(!!passive && account.passive) +
+    Number(account.camp > 0);
+  const s = computeStats(c, gear, level, { extra: accountStats(c.id, account) });
   if (!s)
     return (
       <section className="gear-totals" aria-label={title}>
@@ -46,22 +54,66 @@ export default function GearStats({ character: c, gear, title = 'Stats with this
           </select>
         </label>
       </div>
-      {ab && (
+      <details className="gear-totals__account">
+        <summary>
+          Account bonuses <span className="muted">{on ? `${on} counted` : 'none counted'}</span>
+        </summary>
         <label className="gear-totals__ability">
-          <input type="checkbox" checked={withAbility} onChange={(e) => setWithAbility(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={account.property}
+            onChange={(e) => setAccountBonus({ property: e.target.checked })}
+          />
           <span>
-            Count {c.name}’s own bonuses (
-            {Object.entries(ab)
-              .map(([st, v]) => formatStat(st, v))
-              .join(', ')}
-            )
-            <span className="muted small">
-              {' '}
-              · they come with progress, so tick this if your bare in-game stats show them
-            </span>
+            Property bonus, fully raised <span className="muted small">ATK +20, DEF +30, CRIT DMG +4%</span>
           </span>
         </label>
-      )}
+        {bond && (
+          <label className="gear-totals__ability">
+            <input
+              type="checkbox"
+              checked={account.bond.includes(c.id)}
+              onChange={(e) =>
+                setAccountBonus({
+                  bond: e.target.checked ? [...account.bond, c.id] : account.bond.filter((x) => x !== c.id),
+                })
+              }
+            />
+            <span>
+              {c.name} is at Bond Lv 10 <span className="muted small">{bond}</span>
+            </span>
+          </label>
+        )}
+        {passive && (
+          <label className="gear-totals__ability">
+            <input
+              type="checkbox"
+              checked={account.passive}
+              onChange={(e) => setAccountBonus({ passive: e.target.checked })}
+            />
+            <span>
+              {passive.name} unlocked{' '}
+              <span className="muted small">
+                {Object.entries(passive.stats)
+                  .map(([st, v]) => formatStat(st, v))
+                  .join(', ')}
+              </span>
+            </span>
+          </label>
+        )}
+        <label className="gear-totals__level">
+          <span>Puka Boot Camp level</span>
+          <select value={account.camp} onChange={(e) => setAccountBonus({ camp: Number(e.target.value) })}>
+            <option value={0}>None</option>
+            {BOOT_CAMP.map((_, i) => (
+              <option key={i} value={i + 1}>
+                {i + 1}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="muted small">Remembered on this device and used for every Esper.</p>
+      </details>
       <table className="gear-totals__table">
         <thead>
           <tr>
@@ -92,7 +144,7 @@ export default function GearStats({ character: c, gear, title = 'Stats with this
       {cycle && (
         <p className="muted small">
           Cycle Intensity {fmt(ci)}: Blossom, Scorch and Nova deal {Math.round((cycle.damage - 1) * 100)}% more DMG, and
-          Stain raises DMG by {Math.round(cycle.stain)}% instead of 20%.
+          Stain and Hexed add {Math.round(cycle.stain)}% instead of 20%.
         </p>
       )}
       <p className="muted small">Conditional bonuses (Arc passives, 4-piece set effects) aren’t counted.</p>

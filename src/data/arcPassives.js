@@ -3,8 +3,9 @@
 // change when the Arc is fully mixed (M5). Everything else stays the same.
 // Sources (Oct 2026): GameWith Arc pages (Default and max mixing), Icy Veins
 // weapon pages for Crime and Punishment, Ravenous Blade and Voice of the
-// Voyager (base text only, so no `max` line), and the in-game text for
-// Far Side of the Moon.
+// Voyager. Dec 27, 2026: every Arc checked against the community sheet's Arcs
+// tab; where they differed (Blushing Mirage, What's Desired, Far Side of the
+// Moon, Drawn Blade, Time Bandit) Icy Veins agreed with the sheet.
 
 export const ARC_PASSIVES = {
   // e8=Q#: release text (Icy Veins, NTEBuild, Dec 23, 2026); fully mixed
@@ -22,17 +23,18 @@ export const ARC_PASSIVES = {
       'HP +30%.',
       'Healing an ally gives them universal DMG +0.3% and Cycle Intensity +1 for every 1,000 Max HP the wearer has, up to 50 stacks (+15% and +50 at 50,000 HP). Lasts 20s; healing them again resets the duration.',
     ],
+    max: 'HP +60%; universal DMG +0.6% and Cycle Intensity +2 per 1,000 Max HP (+30% and +100 at 50,000 HP).',
   },
   // Version 1.5 Arcs. Dotted Horizon: Mixing T1 text from an in-game
-  // screenshot posted by CN players (Nov 2026); the top-mix values follow the
-  // usual doubling but aren't confirmed yet. Materials: NTE Updates on X, Nov 2026.
+  // screenshot posted by CN players (Nov 2026); the top-mix values from
+  // Icy Veins' Arc list and the community sheet (Dec 27, 2026). Materials: NTE Updates on X, Nov 2026.
   'dotted-horizon': {
     name: 'Ethereal Bond',
     text: [
       'CRIT DMG +28%.',
       'The wearer’s ATK +28%. Whenever the wearer deals Chaos DMG, DMG dealt by their summons increases by 2% for 20s, up to 10 stacks (triggering again resets the duration).',
     ],
-    max: 'About CRIT DMG +56%, ATK +56% and +4% summon DMG per stack (not confirmed yet).',
+    max: 'CRIT DMG +40%; ATK +56%; summon DMG +4% per stack.',
   },
   // Echoes on Hold: confirmed by the CN 1.5 release (translated in-game
   // text shared by NTE Updates on X, Nov 5 2026).
@@ -57,15 +59,15 @@ export const ARC_PASSIVES = {
   'blushing-mirage': {
     name: 'Moonphase Shift',
     text: [
-      'ATK +16%.',
-      'After the wearer uses their Ultimate, their Cosmos DMG +30% and they ignore 12% of enemy DEF for 20s. Triggering it again resets the duration.',
+      'ATK +20%.',
+      'After the wearer uses their Ultimate, their Cosmos DMG +32% and they ignore 12% of enemy DEF for 20s. Triggering it again resets the duration.',
     ],
-    max: 'ATK +32%; Cosmos DMG +60%; ignores 24% DEF.',
+    max: 'ATK +32%; Cosmos DMG +51.2%; ignores 19.2% DEF.',
   },
   'camellia-society': {
     name: 'Silent Garden',
     text: [
-      'When the wearer loses HP while at full HP, their CRIT DMG +12% for 5s (up to 4 stacks), and the Arc Effect “Silent Garden” becomes available.',
+      'When the wearer’s HP drops without taking damage (such as an HP cost), their CRIT DMG +12% for 5s (up to 4 stacks), and the Arc Effect “Silent Garden” becomes available.',
       'Silent Garden consumes 5% of the wearer’s current HP and randomly casts one of two attacks (25s cooldown): Scathing Reproach, 5 hits of Incantation DMG at 24% ATK each, or Endless Slander, 6 hits at 18% ATK each with the final hit dealing double.',
     ],
     max: 'CRIT DMG +20% per stack; Scathing Reproach 40% ATK per hit; Endless Slander 30% ATK per hit.',
@@ -81,6 +83,7 @@ export const ARC_PASSIVES = {
       'Cycle Intensity +72. The wearer’s Psyche DMG +20%.',
       'For 15s after the wearer casts their Ultimate, the whole team’s CRIT DMG +16%, and the wearer gains an extra +32% CRIT DMG. Triggering it again resets the duration.',
     ],
+    max: 'Cycle Intensity +144; Psyche DMG +40%; team CRIT DMG +32%, wearer another +64%.',
   },
   'day-off': {
     name: 'Eclipse',
@@ -96,11 +99,12 @@ export const ARC_PASSIVES = {
     max: 'HP +32%; Mental DMG +18%.',
   },
   'far-side-of-the-moon': {
-    name: 'Far Side of the Moon',
+    name: 'Gravitide',
     text: [
-      'CRIT Rate +15%. The wearer’s Redirect Skill DMG +7%.',
-      'For 15s after casting a Redirect Skill, the wearer’s Basic Attack DMG +28% and Lakshana DMG +16%.',
+      'CRIT Rate +15%. The wearer’s Redirect Skill DMG +28%.',
+      'For 15s after casting a Redirect Skill, the wearer’s Basic Attack DMG +28% and Lakshana DMG +20%.',
     ],
+    max: 'CRIT Rate +27%; Redirect Skill and Basic Attack DMG +56%; Lakshana DMG +40%.',
   },
   'fluff-of-fearlessness': {
     name: 'Popping Candy',
@@ -166,6 +170,7 @@ export const ARC_PASSIVES = {
       'CRIT Rate +16%.',
       'When the wearer deals Incantation DMG, their CRIT DMG +9% for 15s (up to 7 stacks, at most 1 stack every 0.3s). Triggering it again resets the duration.',
     ],
+    max: 'CRIT Rate +32%; CRIT DMG +18% per stack.',
   },
   'ready-ready': {
     name: 'Commander Tiger Talisman',
@@ -236,14 +241,15 @@ export const ARC_PASSIVES = {
       'ATK +24%. The wearer’s Support Skill CRIT DMG +66%.',
       'Dealing DMG with a triggered Support Skill raises the wearer’s Ultimate CRIT DMG +22% for 3s (up to 3 stacks). Triggering it again resets the duration.',
     ],
+    max: 'ATK +48%; Support Skill CRIT DMG +132%; Ultimate CRIT DMG +44% per stack.',
   },
   'whats-desired': {
     name: 'Golden Fleece',
     text: [
-      'The wearer’s Lakshana DMG +25%.',
+      'The wearer’s Lakshana DMG +20%.',
       'When the wearer casts a Redirect Skill or Ultimate, their CRIT DMG +40% for 20s. Triggering it again resets the duration.',
     ],
-    max: 'Lakshana DMG +50%; CRIT DMG +80%.',
+    max: 'Lakshana DMG +40%; CRIT DMG +80%.',
   },
   'your-happiness-is-priceless': {
     name: 'Nacupeda',
@@ -291,9 +297,9 @@ export const ARC_PASSIVES = {
   },
   'drawn-blade': {
     text: [
-      "Each Parry Attack deals extra Incantation DMG equal to 2% of the wearer’s ATK.",
+      "Each Parry Attack deals extra Incantation DMG equal to 200% of the wearer’s ATK.",
     ],
-    max: "Extra Incantation DMG equal to 3.2% of ATK.",
+    max: "Extra Incantation DMG equal to 320% of ATK.",
   },
   'failing-you-heavy-in-my-heart': {
     name: "Spider Knowledge Collector",
@@ -350,7 +356,7 @@ export const ARC_PASSIVES = {
   },
   'time-bandit': {
     text: [
-      "After the wearer casts a Redirect Skill, Break Intensity +90 for 10s. Also summons Picky to open nearby locks.",
+      "After the wearer casts a Redirect Skill, Break Intensity +90 for 50s. Doesn’t stack. Also summons Picky to open nearby locks.",
     ],
     max: "Break Intensity +162.",
   },

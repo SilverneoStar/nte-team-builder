@@ -76,6 +76,28 @@ export default function CommunityAlt({ character: c }) {
           <dt>Subs</dt>
           <dd>{b.sub}</dd>
         </div>
+        {b.crit && (
+          <div>
+            <dt>Crit</dt>
+            <dd>
+              {b.crit[0]}
+              {b.crit[1] && ' with a CRIT Arc'}
+              {b.crit[1] && <>, {b.crit[1]} without</>}
+              <span className="muted"> · CRIT Rate : CRIT DMG at Lv 80</span>
+            </dd>
+          </div>
+        )}
+        {b.pull && (
+          <div>
+            <dt>Pulls</dt>
+            <dd>
+              {b.pull}
+              {/\b[RT]\d/.test(b.pull) && (
+                <span className="muted"> · R: more copies{/\bT\d/.test(b.pull) && ', T: Arc Mixing'}</span>
+              )}
+            </dd>
+          </div>
+        )}
       </dl>
       <CommunityAwaken character={c} nested />
     </section>

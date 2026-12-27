@@ -5,7 +5,8 @@
 //   a hit. Mental DMG skips DEF.
 //   RES part = 1 − RES left; below zero it still helps, but less and less:
 //   1 − RES / (1 − RES).
-// Usual enemies have 20% RES to every element (10–16% to the ones they're weak to).
+// Hunter's Crucible bosses have 20% RES to every element (16% to their weakness);
+// Beyond the Rails enemies 30% (10% to their weaknesses).
 export const ENEMY_RES = 20;
 
 const levelBase = (level) => 600 + 6 * level;
@@ -28,7 +29,7 @@ export const defGain = (ignored, mental = 0) => mental + ((1 - mental) * defPart
 /** The same for RES ignored or lowered. */
 export const resGain = (removed) => resPart(removed) / resPart(0);
 
-/** Cycle Intensity's effect: `damage` for Blossom, Scorch and Nova (×), `stain` for Stain's DMG bonus (%). */
+/** Cycle Intensity's effect: `damage` for Blossom, Scorch and Nova (×), `stain` for the bonus from Stain and Hexed (%). */
 export const cycleGain = (ci) => ({
   damage: 1 + ci / 600,
   stain: (1.2 * (1 + (0.2 * ci) / (ci + 180)) - 1) * 100,

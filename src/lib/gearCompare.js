@@ -5,7 +5,7 @@
 // Arc and set, not from rolls.
 //
 // Numbers:
-// - Attributes screen: lib/statCalc.js (Lv 80, with the Esper's own bonuses).
+// - Attributes screen: lib/statCalc.js (Lv 80, with the full Property bonus).
 // - In combat: plus the Arc passive at its Mixing tier (its own fully mixed
 //   values, data/arcMix.js: from 1.3 to 2 times the single copy), the set's
 //   4-piece, the Esper's passives, chosen Awakenings and their 3- and
@@ -27,11 +27,13 @@ import { bestBuild } from '../data/bestBuild.js';
 import { cartStatMax } from '../data/cartValues.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
 import { CARTRIDGE_BY_ID, cartridgesFor } from '../data/gear.js';
+import { PROPERTY_BONUS } from '../data/maxStats.js';
 import { PASSIVES } from '../data/passives.js';
 import { parseBuffs } from './buffText.js';
 import { defGain, resGain } from './damage.js';
 import { computeStats } from './statCalc.js';
 
+const PROPERTY = Object.entries(PROPERTY_BONUS);
 const cap = (x) => `${x[0].toUpperCase()}${x.slice(1)}`;
 const DAMAGE_STATS = new Set(['ATK%', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored', 'RES ignored']);
 
@@ -155,7 +157,7 @@ function sideOf(character, { arc, mix = 1, cartridge, main }, kitList, own) {
   const cs = build.cartStats;
   if (main && main !== cs?.main?.stat)
     build = { ...build, cartStats: { subs: [], ...cs, main: { stat: main, value: cartStatMax('main', main) } } };
-  const stats = computeStats(character, build, '80', { abilityBonus: true });
+  const stats = computeStats(character, build, '80', { extra: PROPERTY });
   if (!stats) return null;
   const row = (s) => stats.rows.find((r) => r.stat === s)?.total ?? stats.other.find((r) => r.stat === s)?.value ?? 0;
   const els = SPLIT[character.id] ?? [character.element];

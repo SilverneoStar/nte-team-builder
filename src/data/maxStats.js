@@ -53,24 +53,50 @@ const MEASURED = {
   // neverness.gg's stats-by-level table (Dec 2026); matches the level rule exactly.
   exe: s(15271, 676, 884, { critRate: 5, critDmg: 50, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
   // Bare Level 80 Attributes screen (project owner, Nov 2026): 15,392 HP,
-  // 660 + 6 ATK, 909 + 12 DEF, CRIT DMG 64% (the + parts: ABILITY_BONUS).
+  // 660 + 6 ATK, 909 + 12 DEF, CRIT DMG 64% (the + parts: PROPERTY_BONUS and Pity System).
   elyms: s(15392, 666, 921, { critRate: 5, critDmg: 64, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
   // Bare Level 80 Attributes screen (project owner, Dec 23, 2026): 15,756 HP,
-  // 652 + 6 ATK, 897 + 12 DEF, CRIT DMG 54% (the + parts: ABILITY_BONUS).
+  // 652 + 6 ATK, 897 + 12 DEF, CRIT DMG 54% (the + parts: PROPERTY_BONUS).
   nitsa: s(15756, 658, 909, { critRate: 5, critDmg: 54, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
   // neverness.gg's stats-by-level table (Dec 23, 2026), before her release.
   ellie: s(17332, 588, 909, { critRate: 5, critDmg: 50, charge: 100, cycle: 0, breakInt: 0, universal: 0 }),
 };
 
-// Bonuses a character can have with nothing equipped, on top of the level
-// tables (the game shows them as the green "+" on bare stats). They come with
-// progress, most likely Esper Ability nodes: a player without them sees 14%
-// less CRIT DMG on Elyms (Nov 2026). So the stat totals add them only when
-// the player ticks the box. Counted as flat until a screen with an Arc shows
-// whether the ATK and DEF parts are percentages.
-export const ABILITY_BONUS = {
-  elyms: { ATK: 6, DEF: 12, 'CRIT DMG': 14 },
-  nitsa: { ATK: 6, DEF: 12, 'CRIT DMG': 4 },
+// Bonuses every Esper gets from the account, at their maximum (community
+// sheet, Consoles tab, Dec 27, 2026). The game shows them in the green "+" on
+// bare stats: Elyms's and Nitsa's screens (Nov and Dec 2026) had CRIT DMG +4%
+// with ATK +6 and DEF +12, a partly raised Property bonus.
+export const PROPERTY_BONUS = { ATK: 20, DEF: 30, 'CRIT DMG': 4 };
+
+// Puka Boot Camp: total stats at each level, 1 to 20 (community sheet, Random
+// tab). [ATK, DEF, HP, CRIT Rate, CRIT DMG, Cycle Intensity, Break Intensity]
+export const CAMP_STATS = ['ATK', 'DEF', 'HP', 'CRIT Rate', 'CRIT DMG', 'Cycle Intensity', 'Break Intensity'];
+export const BOOT_CAMP = [
+  [2, 0, 0, 0.1, 0, 0, 0],
+  [2, 2, 0, 0.1, 0.2, 0, 0],
+  [2, 2, 20, 0.1, 0.2, 1, 0],
+  [2, 2, 20, 0.2, 0.2, 1, 1],
+  [7, 7, 100, 0.7, 1.2, 3, 3],
+  [7, 9, 100, 0.7, 1.2, 4, 3],
+  [7, 9, 120, 0.7, 1.2, 4, 4],
+  [7, 11, 120, 0.8, 1.2, 4, 4],
+  [9, 11, 120, 0.8, 1.4, 4, 4],
+  [14, 16, 200, 1.3, 2.4, 6, 6],
+  [14, 16, 220, 1.3, 2.4, 6, 7],
+  [14, 16, 240, 1.4, 2.4, 6, 7],
+  [16, 16, 240, 1.4, 2.6, 6, 7],
+  [16, 18, 240, 1.4, 2.6, 7, 7],
+  [21, 23, 320, 1.9, 3.6, 9, 9],
+  [23, 23, 320, 1.9, 3.8, 9, 9],
+  [23, 25, 320, 1.9, 4, 9, 9],
+  [23, 25, 340, 1.9, 4, 10, 9],
+  [23, 25, 340, 2, 4, 10, 10],
+  [28, 30, 420, 2.5, 5, 12, 12],
+];
+
+// Passives that sit on the Attributes screen all the time (Elyms's bare screen, Nov 2026).
+export const SCREEN_PASSIVE = {
+  elyms: { name: 'Pity System', stats: { 'CRIT DMG': 10 } },
 };
 
 // Estimated Level 80 HP, ATK and DEF for characters without in-game values yet,

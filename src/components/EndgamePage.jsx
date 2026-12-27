@@ -1,8 +1,9 @@
-// The Endgame page: Hunter's Crucible bosses (weakness, resistance
+// The Endgame page: Beyond the Rails first (RailsPage), then Hunter's Crucible bosses (weakness, resistance
 // conditions, bonus objectives, rewards) with a score calculator.
 // Special Route will join it later.
 import { useMemo, useState } from 'react';
-import { CRUCIBLE, CRUCIBLE_STAGE_BY_ID, bossLevel, conditionPoints, crucibleScore } from '../data/crucible.js';
+import RailsPage from './RailsPage.jsx';
+import { CRUCIBLE, CRUCIBLE_STAGE_BY_ID, bossHp, bossLevel, conditionPoints, crucibleScore } from '../data/crucible.js';
 import { CHARACTERS, CHARACTER_BY_ID } from '../data/characters.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
 import { navigate } from '../lib/route.js';
@@ -65,8 +66,37 @@ function ElementName({ id }) {
   );
 }
 
-// The Endgame page.
+// The Endgame page: #endgame is Beyond the Rails, #endgame-crucible and
+// #endgame-<stage> are Hunter's Crucible.
 export default function EndgamePage({ stageId, activeTeam }) {
+  const items = [
+    { id: 'endgame', label: 'Beyond the Rails', on: !stageId },
+    { id: 'endgame-crucible', label: 'Hunter’s Crucible', on: !!stageId },
+  ];
+  return (
+    <div className="page">
+      <header className="page__head">
+        <h2 className="page__title">Endgame</h2>
+        <p className="muted">
+          {stageId
+            ? 'Hunter’s Crucible: pick a boss for its rules, rewards and a score calculator.'
+            : 'Beyond the Rails: this Circle’s buff, the enemies at the last stops and who to bring.'}
+        </p>
+      </header>
+      <nav className="toolswitch" aria-label="Endgame modes">
+        {items.map((it) => (
+          <a key={it.id} href={`#${it.id}`} className="chip" aria-current={it.on ? 'page' : undefined}>
+            {it.label}
+          </a>
+        ))}
+      </nav>
+      {stageId ? <CruciblePage stageId={stageId} activeTeam={activeTeam} /> : <RailsPage activeTeam={activeTeam} />}
+    </div>
+  );
+}
+
+// Hunter's Crucible: one boss at a time.
+function CruciblePage({ stageId, activeTeam }) {
   const stage = CRUCIBLE_STAGE_BY_ID[stageId] ?? STAGES[0];
   // Picks per stage, kept while you switch between bosses.
   const [allPicks, setAllPicks] = useState({});
@@ -79,6 +109,10 @@ export default function EndgamePage({ stageId, activeTeam }) {
     setMineState(m);
     saveMine(m);
   };
+  // Boss HP with these picks, and the damage per second the target time asks for.
+  const hps = bossHp(stage, picks.difficulty, picks.hp);
+  const hpTotal = hps.reduce((a, b) => a + b, 0);
+  const seconds = Number.parseInt(CRUCIBLE.conditions.targetTime[picks.time]?.label ?? '0', 10);
   const [exporting, setExporting] = useState(false);
   const C = CRUCIBLE.conditions;
 
@@ -91,14 +125,7 @@ export default function EndgamePage({ stageId, activeTeam }) {
   const hitters = stage.weakness ? CHARACTERS.filter((c) => c.element === stage.weakness && !c.upcoming) : [];
 
   return (
-    <div className="page">
-      <header className="page__head">
-        <h2 className="page__title">Endgame</h2>
-        <p className="muted">
-          Hunter’s Crucible: pick a boss for its rules, rewards and a score calculator. Special Route comes later.
-        </p>
-      </header>
-
+    <>
       <div className="chips crux-stages" role="group" aria-label="Hunter’s Crucible stages">
         {STAGES.map((s) => (
           <button
@@ -259,6 +286,17 @@ export default function EndgamePage({ stageId, activeTeam }) {
           </p>
         )}
 
+        <p className="crux-hp">
+          Boss HP: <strong>{hps.map(fmt).join(' + ')}</strong>
+          {seconds > 0 && (
+            <>
+              . Clearing in {seconds}s takes about <strong>{fmt(Math.ceil(hpTotal / seconds / 100) * 100)}</strong>{' '}
+              damage per second
+            </>
+          )}
+          . <span className="muted small">Bonus objectives that raise HP aren’t counted.</span>
+        </p>
+
         <div className="crux-total" aria-live="polite">
           <span>
             ({fmt(score.basic)} basic + {fmt(score.conditions)} conditions) × {score.multiplier}
@@ -327,6 +365,6 @@ export default function EndgamePage({ stageId, activeTeam }) {
           render={(opts) => import('../lib/crucibleCard.js').then((m) => m.renderCrucibleCard(mine, opts))}
         />
       )}
-    </div>
+    </>
   );
 }

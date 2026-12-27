@@ -8291,6 +8291,14 @@ th[aria-sort='descending'] .th-btn {
   margin: 4px 0 8px;
   font-size: 0.9rem;
 }
+.gear-totals__account {
+  margin: 4px 0 10px;
+  font-size: 0.9rem;
+}
+.gear-totals__account summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
 .gear-totals__ability input {
   margin-top: 3px;
 }
@@ -9212,6 +9220,116 @@ th[aria-sort='descending'] .th-btn {
   background: var(--surface-2);
   font-size: 0.85rem;
   color: var(--muted);
+}
+.crux-hp {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.rails__head,
+.rails__enemy-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.rails__head p,
+.rails__buff p,
+.rails__enemy p,
+.rails__enemy h5 {
+  margin: 0;
+}
+.rails__head img,
+.rails__enemy-head img {
+  flex: none;
+  object-fit: contain;
+}
+.rails__enemy-head img {
+  border-radius: 8px;
+}
+.rails__buff {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.rails__counts,
+.rails__espers,
+.rails__list,
+.rails__hp {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rails__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.rails__own {
+  font: 400 0.85rem var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.rails__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.rails__enemy {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.rails__enemy h5 {
+  font: 700 1.1rem var(--font-display);
+}
+.rails__weak,
+.rails__espers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.rails__espers {
+  gap: 6px;
+}
+.rails__fit {
+  color: var(--good);
+}
+.rails__hp {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+.rails__hp li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 3.2rem;
+  gap: 8px;
+  align-items: center;
+}
+.rails__hp .crux-pts {
+  text-align: right;
+}
+.rails__bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+.rails__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--muted);
+}
+.rails__hp .is-on {
+  font-weight: 700;
+}
+.rails__hp .is-on .rails__bar i {
+  background: var(--accent);
 }
 .crux-total strong {
   font: 700 1.8rem var(--font-display);
