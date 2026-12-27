@@ -164,11 +164,7 @@ export default function RailsPage({ activeTeam }) {
       ) : (
         <>
           <p className="muted">
-            This Circle’s enemies aren’t on the site;{' '}
-            <a href="https://nte.ano.space/train" rel="noreferrer">
-              Ano’s Space
-            </a>{' '}
-            lists them stop by stop.
+            This Circle’s enemies aren’t on the site.
             {circle.buffEls.length > 0 && ' Damage Espers its buff favours:'}
           </p>
           <Espers list={hittersFor(circle.buffEls)} />
