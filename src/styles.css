@@ -12519,7 +12519,11 @@ th[aria-sort='descending'] .th-btn {
 .gloss-handbook img {
   flex: none;
 }
+.gloss-handbook > div {
+  min-width: 0;
+}
 .gloss-handbook__actions a.btn {
+  white-space: normal;
   color: var(--fg);
   text-decoration: none;
   display: inline-flex;

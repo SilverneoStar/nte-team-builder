@@ -1,5 +1,6 @@
 // Stat totals for a character with their gear on, base → total, at a chosen level.
 import { useState } from 'react';
+import { cycleGain } from '../lib/damage.js';
 import { computeStats } from '../lib/statCalc.js';
 import { LEVEL_STEPS } from '../data/levelStats.js';
 import { formatStat } from '../data/gear.js';
@@ -26,6 +27,8 @@ export default function GearStats({ character: c, gear, title = 'Stats with this
         </p>
       </section>
     );
+  const ci = s.rows.find((r) => r.stat === 'Cycle Intensity')?.total;
+  const cycle = ci ? cycleGain(ci) : null;
   return (
     <section className="gear-totals" aria-label={title}>
       <div className="gear-totals__head">
@@ -85,6 +88,12 @@ export default function GearStats({ character: c, gear, title = 'Stats with this
       </table>
       {s.other.length > 0 && (
         <p className="muted small">Also: {s.other.map((o) => formatStat(o.stat, o.value)).join(' · ')}</p>
+      )}
+      {cycle && (
+        <p className="muted small">
+          Cycle Intensity {fmt(ci)}: Blossom, Scorch and Nova deal {Math.round((cycle.damage - 1) * 100)}% more DMG, and
+          Stain raises DMG by {Math.round(cycle.stain)}% instead of 20%.
+        </p>
       )}
       <p className="muted small">Conditional bonuses (Arc passives, 4-piece set effects) aren’t counted.</p>
     </section>

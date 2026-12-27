@@ -11,7 +11,7 @@
 //   4-piece, the Esper's passives, chosen Awakenings and their 3- and
 //   6-awakening bonuses, read from their text
 //   at full stacks (lib/buffText.js). Buffs for some hits count at half.
-// - Damage: ATK × crit × (1 + DMG%) × DEF ignored × RES ignored, relative between sides.
+// - Damage: ATK × crit × (1 + DMG%) × DEF × RES (lib/damage.js), relative between sides.
 // - Fit: 0–100 from what the gear gives, not from guide rankings: 40 from
 //   what it does for this Esper (effectFit: how many of its effects turn on,
 //   weighted by what their role uses), 60 from Damage (Damage Espers) or from
@@ -29,6 +29,7 @@ import { ELEMENT_BY_ID } from '../data/elements.js';
 import { CARTRIDGE_BY_ID, cartridgesFor } from '../data/gear.js';
 import { PASSIVES } from '../data/passives.js';
 import { parseBuffs } from './buffText.js';
+import { defGain, resGain } from './damage.js';
 import { computeStats } from './statCalc.js';
 
 const cap = (x) => `${x[0].toUpperCase()}${x.slice(1)}`;
@@ -181,7 +182,9 @@ function sideOf(character, { arc, mix = 1, cartridge, main }, kitList, own) {
       if (e.squad && e.stat in squad) squad[e.stat] += e.value;
       if (e.squad) squadList.push({ ...e, from: label(e) });
       const text = e.res
-        ? `ignores ${e.value}%${e.el ? ` ${cap(e.el)}` : ''} RES`
+        ? e.shred
+          ? `lowers ${cap(e.el)} RES by ${e.value}%`
+          : `ignores ${e.value}%${e.el ? ` ${cap(e.el)}` : ''} RES`
         : `${nice[e.stat] ?? e.stat} +${e.value}%${e.el ? ` (${cap(e.el)})` : ''}`;
       effects.push({
         set,
@@ -237,14 +240,15 @@ function sideOf(character, { arc, mix = 1, cartridge, main }, kitList, own) {
   const dmgPct = screen['DMG%'] + combat['DMG%'];
   // DMG% shares a bucket with team buffs, so a typical +40% already in the
   // fight keeps one set's +10% from counting as a full 10%.
-  // RES ignored is its own multiplier: each % of the enemy's RES removed is
-  // about 1% more damage of that element (it doesn't share the DMG% bucket).
+  // DEF and RES are their own multipliers, against a usual enemy of the same
+  // level. Mental hits skip DEF, so DEF ignored does nothing for them.
+  const mental = els.filter((e) => e === 'mental').length / els.length;
   const output =
     atk *
     (1 + (cr / 100) * (cd / 100)) *
     (1 + (40 + dmgPct) / 100) *
-    (1 + combat['DEF ignored'] / 200) *
-    (1 + combat['RES ignored'] / 100);
+    defGain(combat['DEF ignored'], mental) *
+    resGain(combat['RES ignored']);
 
   const arcs = rankedArcs(character);
   const sets = cartridgesFor(character);

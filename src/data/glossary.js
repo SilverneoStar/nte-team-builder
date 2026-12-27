@@ -35,9 +35,13 @@ export const GLOSSARY = [
   {
     term: 'Cycle Intensity',
     category: 'Esper Cycle',
-    text: 'A stat that increases the damage dealt by reactions such as Blossom buds or Nova.',
+    text: 'A stat that makes reactions stronger. Blossom, Scorch and Nova deal 1% more DMG for every 6 points; Stain’s bonus grows from 20% towards a limit of 44%. Remora, Charge and Discord get nothing from it.',
     calc: [
       '0 + flat bonuses from Console module sub stats (10–50 each), the Arc and Cartridge.',
+      'Blossom, Scorch and Nova: DMG × (1 + Cycle Intensity ÷ 600). At 108 that’s ×1.18, at 300 it’s ×1.5.',
+      'Before that, at Lv 80: 9,000 for each Blossom pistil, 2,700 for each Scorch hit and 45,000 for Nova, less the enemy’s DEF and RES (Nova is Mental, so DEF doesn’t reduce it).',
+      'Stain: 1.2 × (1 + 0.2 × Cycle Intensity ÷ (Cycle Intensity + 180)). At 108 the target takes 29% more.',
+      'For Blossom, Scorch and Nova the game uses whichever of the two characters gives the stronger result, so one Esper with high Cycle Intensity and level is enough.',
     ],
   },
   {
@@ -260,13 +264,21 @@ export const GLOSSARY = [
   {
     term: 'DEF ignore',
     category: 'Skills & kit',
-    text: 'Effects that “ignore X% DEF” skip that share of the target’s DEF for the hit: ignoring 20% means only the other 80% of its DEF reduces the damage, so the hit lands harder. It’s different from DEF shred, which lowers the enemy’s DEF itself for everyone attacking it.',
+    text: 'Effects that “ignore X% DEF” skip that share of the target’s DEF for the hit: ignoring 20% means only the other 80% of its DEF reduces the damage, so the hit lands harder. It’s different from DEF shred, which lowers the enemy’s DEF itself for everyone attacking it. Mental DMG skips DEF, so DEF ignore does nothing for it.',
+    calc: [
+      'DEF part of a hit = A ÷ (A + enemy DEF left), where A = 600 + 6 × your level. A usual enemy has 600 + 6 × its level DEF.',
+      'At the same level, half the damage gets through. Ignoring 25% DEF makes hits land 14% harder, 50% makes it 33%.',
+    ],
   },
   {
     term: 'Element RES',
     also: 'Esper Ability RES',
     category: 'Skills & kit',
-    text: 'An enemy’s resistance to one element. Lowering it (RES Shred) raises the damage that element deals to them.',
+    text: 'An enemy’s resistance to one element. Lowering it (RES Shred) raises the damage that element deals to them. Most enemies have 20% to every element, and 10–16% to the ones they’re weak to.',
+    calc: [
+      'RES part of a hit = 1 − RES left. Once it goes below zero, extra RES ignore still helps but counts for less.',
+      'Against 20% RES, ignoring 12% is 15% more damage, and ignoring 24% is 30% more.',
+    ],
     related: ['RES Shred'],
   },
   {
@@ -340,13 +352,13 @@ export const GLOSSARY = [
     text: 'Exe’s resource, gained by hitting enemies (faster at higher Rating). Spending 10 Frames summons a Digital Echo: on the fifth Basic Attack hit, his Critical Riposte and other moves. His Redirect Skill spends a large number at once for several Echoes, and in Shader Compile every attack can spend them.',
     related: ['Digital Echo'] },
   { term: 'Rating', also: 'B to SSS', who: ['exe'], category: 'Esper mechanics',
-    text: 'Exe’s combat grade: B, A, S, SS, then SSS. It climbs with his hits, skills, Ultimate, Support Skill, perfect dodges and counters, and every team Esper Cycle, and drains when he’s idle or gets hit. Higher Ratings earn Frames faster. His Redirect Skill raises it quickly, and his Passive 1 (Extra Score) lifts it straight to SS when he triggers Nova below SS.',
+    text: 'Exe’s combat grade: B, A, S, SS, then SSS. It climbs with his hits, skills, Ultimate, Support Skill, perfect dodges and counters, and every team Esper Cycle, and drains when he’s idle or gets hit. Higher Ratings earn Frames faster. His Redirect Skill raises it quickly, and his Passive 1 (Extra Score) lifts it straight to SS when anyone on the team triggers Nova.',
     related: ['Frames'] },
   { term: 'Digital Echo', who: ['exe'], category: 'Esper mechanics',
     text: 'Summons Exe creates by spending Frames, which perform coordinated attacks alongside him. His Basic Attack and Redirect Skill summon them, and in Shader Compile (his Ultimate state) every attack can. Each Echo hit shortens his Redirect Skill cooldown (Burst Overclock).',
     related: ['Summoner'] },
   { term: 'Shader Compile', who: ['exe'], category: 'Esper mechanics',
-    text: 'The state Exe enters after casting his Ultimate: all his attacks can spend Frames to summon Digital Echoes, and his Network Penetration (hold Basic Attack) can execute non-Boss enemies below an HP threshold, which extends Shader Compile.' },
+    text: 'The state Exe enters for 15s after casting his Ultimate: all his attacks can spend Frames to summon Digital Echoes, and his Network Penetration (hold Basic Attack) can execute non-Boss enemies below 15% HP, which extends Shader Compile by 2s.' },
   { term: 'Scattered Thoughts', who: ['nitsa'], category: 'Esper mechanics',
     text: 'Nitsa’s combat resource, up to 100. Her Basic Attacks and Redirect Skill (Sow Fear) build it; at 100, her Redirect Skill spends it all to enter Hyperempathy.',
     related: ['Hyperempathy'] },

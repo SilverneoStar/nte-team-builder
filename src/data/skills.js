@@ -344,14 +344,14 @@ export const SKILLS = {
   },
   exe: {
     combat: [
-      s(B, 'Brute-Force Hacking', 'The Hand of Y attacks up to 5 times for Chaos DMG; the last hit can spend 10 Frames to summon 1 Digital Echo. Hold Basic Attack for Network Penetration, which resets the combo; in Shader Compile it executes the non-Boss enemy with the lowest HP once it drops below 15%, extending Shader Compile. His Critical Riposte (Zero-Latency Response) also spends 10 Frames for an Echo.'),
-      s(R, 'Data Exfiltration', 'Spends a large number of Frames to summon up to 5 Digital Echoes at once and rapidly raises his Rating.'),
-      s(U, 'Mesh Collision', 'Puts Exe into the Shader Compile state and summons several Digital Echoes; while it lasts, all his attacks can spend Frames to summon Digital Echoes.'),
-      s(S, 'Remote Control', 'Streams of data bind the target, then a data surge on entry deals 1 instance of Chaos DMG; Exe can spend 10 Frames to summon 1 Digital Echo as he comes in.'),
+      s(B, 'Brute-Force Hacking', 'The Hand of Y attacks up to 5 times for Chaos DMG; the last hit can spend 10 Frames to summon 1 Digital Echo. Hold Basic Attack for Network Penetration, which resets the combo; in Shader Compile it executes the non-Boss enemy with the lowest HP once it drops below 15%, extending Shader Compile by 2s. His Critical Riposte (Zero-Latency Response) also spends 10 Frames for an Echo.'),
+      s(R, 'Data Exfiltration', 'Several Chaos hits that spend his Frames to summon up to 5 Digital Echoes at once (10 in Shader Compile) and rapidly raise his Rating. At Lv 10 each Echo hits for 155% of ATK; that number follows his Basic Attack level.'),
+      s(U, 'Mesh Collision', 'A long string of Chaos hits that spends Frames for up to 10 Digital Echoes and starts Shader Compile for 15s; while it lasts, he’s harder to interrupt and all his attacks can spend Frames to summon Digital Echoes.'),
+      s(S, 'Remote Control', 'Streams of data bind the target, then a data surge on entry deals 1 instance of Chaos DMG (400% at Lv 10); Exe can spend 10 Frames to summon 1 Digital Echo as he comes in.'),
     ],
-    // Closed-beta text (machine-translated), Nov 2026. Name not published yet.
     life: [
-      s('Life', null, 'As a Logistics Center assistant: driver rest time −25% at Lv 1 and −25% more at Lv 3, delivery time −5% at Lv 2 and −5% more at Lv 4, and +1 daily order refresh at Lv 5.'),
+      s('Life', 'Streamlined Operations', 'As a Logistics Center assistant: driver rest time −25% at Lv 1 and −25% more at Lv 3, delivery time −5% at Lv 2 and −5% more at Lv 4, and +1 driver dispatched at a time at Lv 5.'),
+      s('Life', 'Energy Audit', 'Shadow-n-Seek matches can use 1 more City Stamina at Lv 1, and 1 more again at Lv 2.'),
     ],
   },
   adler: {

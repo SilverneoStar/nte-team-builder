@@ -441,7 +441,8 @@ export default function GearCompare({ character: c }) {
           )}
           <p className="muted small">
             Fit: 40 from what the gear does for {c.name}, 60 from{' '}
-            {res.damage ? 'Damage in combat' : 'team buffs (40) and Damage (20)'}. Buffs at full stacks.
+            {res.damage ? 'Damage in combat' : 'team buffs (40) and Damage (20)'}. Buffs at full stacks, against a
+            same-level enemy with 20% RES.
           </p>
         </>
       )}

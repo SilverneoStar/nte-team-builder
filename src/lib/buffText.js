@@ -2,12 +2,13 @@
 // passives, Awakenings) for the Tools page's gear comparison, at full stacks:
 // [{ stat, value, squad, part, el, res, note }].
 // Stats: 'ATK%', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'DEF ignored', 'HP%'.
-// `el` limits a buff to that element's hits; `res` marks ignored RES (counted
-// as DMG); `part` buffs that only cover some hits (counted at half by the
+// `el` limits a buff to that element's hits; `res` marks RES that is
+// ignored, or lowered (`shred`); `part` buffs that only cover some hits (counted at half by the
 // caller). Heuristic, written against this site's wording.
 
 const ELS = 'Cosmos|Anima|Incantation|Chaos|Psyche|Lakshana|Mental';
-const MOVES = /(Basic Attack|Skill|Ultimate|Charged|Plunge|Dodge|summon|Redirect|follow-up|Canon Chorus|Heavy)/i;
+const MOVES = /(Basic Attack|Skill|Ultimate|Charged|Plunge|Dodge|summon|Digital Echo|Redirect|follow-up|Canon Chorus|Heavy)/i;
+const LIST = `(?:${ELS})(?:(?:, and |, | and )(?:${ELS}))*`;
 const n = (s) => Number(String(s).replace(/,/g, ''));
 
 function stacksOf(text) {
@@ -63,6 +64,14 @@ export function parseBuffs(texts) {
       take(new RegExp(`ignores? (?:another )?([\\d.]+)% of (?:enemy|the enemy['’]s) (${ELS}) RES`, 'gi'), (m) =>
         push('RES ignored', n(m[1]) / k, { el: m[2].toLowerCase(), res: true }),
       );
+      // "lowers their Chaos RES by 15%", "loses 10% Anima RES", "Lakshana RES -12%".
+      const lower = (els, v) => {
+        for (const el of els.match(new RegExp(ELS, 'gi')))
+          push('RES ignored', n(v), { el: el.toLowerCase(), res: true, shred: true });
+      };
+      take(new RegExp(`lowers? [^.;]*?\\b(${LIST}) RES by ([\\d.]+)%`, 'gi'), (m) => lower(m[1], m[2]));
+      take(new RegExp(`loses? ([\\d.]+)% (${LIST}) RES`, 'gi'), (m) => lower(m[2], m[1]));
+      take(new RegExp(`(${LIST}) RES [-−]([\\d.]+)%`, 'gi'), (m) => lower(m[1], m[2]));
       take(/ignores? (?:another )?([\d.]+)% (?:of )?(?:enemy |the enemy['’]s |enemy['’]s )?DEF/gi, (m) =>
         push('DEF ignored', n(m[1]) / k),
       );

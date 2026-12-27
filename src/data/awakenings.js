@@ -236,14 +236,15 @@ export const AWAKENINGS = {
     ['Act III: Chorus of Blossoms', 'Stringed Waltz Denouement DMG +30%. After Intermezzo she can cast Stringed Waltz Denouement at once (once every 16s; this cast gives teammates no Ultimate charge).'],
     ['Epilogue: Happily Ever After', 'While Showstopper is active, when a Spotlight target is defeated the mark jumps to a nearby unmarked enemy and resets to 20s. A mark that jumped can’t jump again.'],
   ),
-  // Exe: kit posted by CN-server players (Nov 2026), so confirmed; X = not published yet.
+  // Exe: release values (Icy Veins, NTEBuild; Dec 27, 2026). A5's share of ATK is
+  // left out: guides disagree on it (it grows with his Basic Attack level).
   exe: a(
-    ['print Hello, My World!', 'Chaos DMG +X% while his Rating is SS or higher.'],
-    ['define X/Y', 'ATK +10% / 12% / 15% / 20% / 30% at Rating B / A / S / SS / SSS.'],
-    ['for Playing Together Forever', 'Data Exfiltration pulls in enemies within range and lowers their Chaos RES by X% for Xs.'],
-    ['kill Process', 'Summons on the field deal X% more DMG, and Digital Echoes gain a further X% DMG Bonus.'],
-    ['null Pointer', 'While Shader Compile from Mesh Collision is active, Digital Echoes release a shockwave when they vanish, dealing X% of Exe’s ATK to targets in range.'],
-    ['log Bone-Animating Code', 'Each time Exe gains Frames he restores HP (X% of ATK per Rating point gained); each time he spends Frames he gains extra Rating, a multiple of the Rating gained.'],
+    ['print Hello, My World!', 'Chaos DMG +20% while his Rating is SS or higher.'],
+    ['define X/Y', 'ATK +30% at Rating SSS (10% / 12% / 15% / 20% at B / A / S / SS).'],
+    ['for Playing Together Forever', 'Data Exfiltration pulls in enemies within range and lowers their Chaos RES by 15% for 12s.'],
+    ['kill Process', 'Summons on the field deal DMG +10%, which covers all of Exe’s hits. Digital Echoes get another DMG Bonus +30%.'],
+    ['null Pointer', 'While Shader Compile from Mesh Collision is active, Digital Echoes release a shockwave when they vanish, dealing extra DMG based on Exe’s ATK to targets in range. It grows with his Basic Attack level.'],
+    ['log Bone-Animating Code', 'Each Frame Exe gains restores HP equal to 2% of his ATK. Spending Frames raises his Rating, more the more he spends.'],
   ),
 };
 
@@ -272,7 +273,7 @@ export const RESONANCES = {
   hotori: r(['Eternity Shattered', 'Misty Moon Style, Present Replay and World’s Tide +1 skill level.'], ['The Ultimate Treasure of Clear Understanding', 'Team ATK +10% while Hotori is on the team and alive.']),
   iroi: r(['Primate Among All Things', 'Three skills +1 level; all team members’ DEF +30%.'], ['Self-Proclaimed Crown of Creation', 'Team Crit DMG +25% while Iroi is on the team; her DMG +15% and Crit Rate +5%.']),
   jiuyuan: r(['Doubled Capacity', 'When Secrets Take Shape, Intel Hunter and Final Reckoning +1 skill level.'], ['Unhindered Passage', 'Lethal Rose Pact targets lose 10% Anima RES.']),
-  lacrimosa: r(['The Heart’s Drowsy Flames', 'Sweet and Sour, Morning Tomato, Devilish Gift and Working Day Judgement +1 skill level.'], ['Lullaby', 'Effect not published yet.']),
+  lacrimosa: r(['The Heart’s Drowsy Flames', 'Sweet and Sour, Morning Tomato, Devilish Gift and Working Day Judgement +1 skill level.'], ['Lullaby', 'Lacrimosa’s DMG ignores 20% of enemy DEF. Flying in bat form costs 30% less Stamina.']),
   linko: r(['Shared Pulse', 'Spectral Cross, Full-Frequency Pulse and Oversync +1 skill level; Linko ATK +20%.'], ['Perfect Reception', 'Resonance Field lasts 5s longer; allies’ Anima and Incantation DMG +30% inside it.']),
   mint: r(['Minty Bubble Tea', 'Perfect Containment, Super Claws and Thunderous Whirlwind Slash +1 skill level.'], ['Fluffy Mousse', 'Super Claws grants 5 extra Cycle Rate.']),
   nanally: r(['Colucci Secrets: Part 1', 'Colucci Secret Skill, Howling Technique and Ultimate Technique +1 skill level.'], ['Colucci Secrets: Part 2', 'Nanally’s DMG +10%.']),
@@ -285,8 +286,9 @@ export const RESONANCES = {
   ellie: r(['We Are Such Stuff as Dreams Are Made On', 'Monologue, Intermezzo and Stringed Waltz Denouement +1 skill level. String Stage’s DMG cap rises to 10,000% of Base ATK, and it records every DMG type except settlement DMG (its own String DMG still doesn’t count). Healing Bonus +300% for 20s on entering battle (10-minute cooldown).'], ['All the World’s a Stage', 'The final hits of Intermezzo and Stringed Waltz Denouement get Crit DMG +100%. The Showstopper holder can trigger Scene Change too, and Showstopper passes to whoever you switch in, any number of times.']),
   // Nitsa: Icy Veins' release page (Dec 22, 2026).
   nitsa: r(['The Heart’s Riddle', 'Lockdown, Sow Fear and Unraveled Alter Ego +1 skill level. The base DMG Ratio of Unraveled Alter Ego and of its Reforged Self and Renewed Resolve hits +40%. Starts battle with 3 Reforged Self and 3 Renewed Resolve. Sky Patrol costs 20% less Stamina.'], ['Remaking Myself', 'Gains 1 Renewed Resolve whenever she uses Sow Fear or Final Piece, and 1 Reforged Self whenever a teammate uses a Support Skill or Ultimate. Each stack her Ultimate spends becomes Crit DMG +10% for 30s, up to 5 stacks. Sky Patrol costs 40% less Stamina.']),
-  // Exe: closed-beta text, values not out yet.
-  exe: r(['Save an Unimaginable Future', 'Basic Attack, Redirect Skill and Ultimate +1 skill level; Charge Efficiency +X%; his Rating no longer drops until he leaves battle.'], ['Load Unprovable Treasure', 'Rating builds X% faster and unlocks Ω Rating, where define X/Y gives +50% ATK instead; in Shader Compile his Basic Attack can finish off bosses under 10% HP.']),
+  // Exe: Icy Veins' release page (Dec 27, 2026). Lacrimosa's Lullaby: Icy Veins
+  // and BuffHub say 20%; TheGamer's launch guide said 10%.
+  exe: r(['Save A Future We Never Imagined', 'Basic Attack, Redirect Skill and Ultimate +1 skill level; Charge Efficiency +25%; his Rating no longer drops for the rest of the battle.'], ['Load The Unprovable Treasure', 'Rating builds 50% faster and Interrupt RES +50%. Unlocks Ω Rating, with faster Frame gain, where define X/Y gives an additional +50% ATK. In Shader Compile, Network Penetration can also finish off bosses under 5% HP.']),
   zero: r(['Discern', 'Appraisal, Appraise and Engrave and Divide by Zero +1 skill level.'], ['Zero Display', 'Team ATK +10% for 20s when Zero triggers a Cosmos Esper Cycle.']),
 };
 
