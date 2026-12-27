@@ -10,14 +10,17 @@ const listeners = new Set();
 
 function clean(d) {
   const camp = Math.round(Number(d?.camp) || 0);
+  // Before Dec 27, 2026 this was one yes/no (`property`) for everything at its maximum.
+  const furniture = Object.fromEntries(
+    STAT_FURNITURE.map((f) => {
+      const lv = Math.round(Number(d?.furniture?.[f.id] ?? (d?.property ? FURNITURE_MAX : 0)) || 0);
+      return [f.id, Math.min(FURNITURE_MAX, Math.max(0, lv))];
+    }),
+  );
   return {
-    // Before Dec 27, 2026 this was one yes/no for everything at its maximum.
-    furniture: Object.fromEntries(
-      STAT_FURNITURE.map((f) => {
-        const lv = Math.round(Number(d?.furniture?.[f.id] ?? (d?.property ? FURNITURE_MAX : 0)) || 0);
-        return [f.id, Math.min(FURNITURE_MAX, Math.max(0, lv))];
-      }),
-    ),
+    furniture,
+    // Off keeps the levels, so they come back when it's switched on again.
+    furnitureOn: d?.furnitureOn ?? Object.values(furniture).some(Boolean),
     camp: Math.min(BOOT_CAMP.length, Math.max(0, camp)),
     bond: Array.isArray(d?.bond) ? d.bond.filter((x) => typeof x === 'string') : [],
     passive: !!d?.passive,
@@ -42,6 +45,13 @@ export function setAccountBonus(patch) {
   listeners.forEach((fn) => fn());
 }
 
+/** Switches the furniture stats on or off. With no levels picked yet, on starts at the maximum. */
+export function setFurnitureOn(on) {
+  const none = !Object.values(state.furniture).some(Boolean);
+  const full = Object.fromEntries(STAT_FURNITURE.map((f) => [f.id, FURNITURE_MAX]));
+  setAccountBonus({ furnitureOn: on, ...(on && none ? { furniture: full } : {}) });
+}
+
 const subscribe = (fn) => {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -54,7 +64,7 @@ const PCT = new Set(['ATK', 'HP', 'DEF']);
 export function accountStats(id, s) {
   const out = [];
   for (const f of STAT_FURNITURE) {
-    const lv = s.furniture[f.id];
+    const lv = s.furnitureOn ? s.furniture[f.id] : 0;
     if (lv) out.push([f.stat, Math.round(f.step * lv * 10) / 10]);
   }
   if (s.camp) BOOT_CAMP[s.camp - 1].forEach((v, i) => v && out.push([CAMP_STATS[i], v]));

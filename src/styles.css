@@ -7467,6 +7467,11 @@ th[aria-sort='descending'] .th-btn {
   gap: 0.4rem;
   font-size: 0.85rem;
 }
+.gear-totals__sub {
+  margin: 0 0 0.5rem 0.4rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--line);
+}
 .gear-totals__furniture {
   display: flex;
   justify-content: space-between;

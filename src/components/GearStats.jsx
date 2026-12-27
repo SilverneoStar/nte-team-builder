@@ -7,7 +7,7 @@ import { formatStat } from '../data/gear.js';
 import { fmt } from '../lib/format.js';
 import { BOOT_CAMP, SCREEN_PASSIVE, FURNITURE_MAX, STAT_FURNITURE } from '../data/maxStats.js';
 import { bondStat } from '../data/bond.js';
-import { accountStats, setAccountBonus, useAccountBonus } from '../lib/accountBonus.js';
+import { accountStats, setAccountBonus, setFurnitureOn, useAccountBonus } from '../lib/accountBonus.js';
 
 const NAMES = { 'DMG%': 'DMG Bonus' };
 const show = (row, v) => (row.pct ? `${Number.isInteger(v) ? v : v.toFixed(1)}%` : fmt(v));
@@ -20,7 +20,7 @@ export default function GearStats({ character: c, gear, title = 'Stats with this
   const bond = bondStat(c.id);
   const passive = SCREEN_PASSIVE[c.id];
   const on =
-    Object.values(account.furniture).filter(Boolean).length +
+    Number(account.furnitureOn && Object.values(account.furniture).some(Boolean)) +
     Number(!!bond && account.bond.includes(c.id)) +
     Number(!!passive && account.passive) +
     Number(account.camp > 0);
@@ -58,24 +58,40 @@ export default function GearStats({ character: c, gear, title = 'Stats with this
         <summary>
           Account bonuses <span className="muted">{on ? `${on} counted` : 'none counted'}</span>
         </summary>
-        {STAT_FURNITURE.map((f) => (
-          <label key={f.id} className="gear-totals__level gear-totals__furniture">
-            <span>
-              {f.name} <span className="muted small">{f.stat}</span>
-            </span>
-            <select
-              value={account.furniture[f.id]}
-              onChange={(e) => setAccountBonus({ furniture: { ...account.furniture, [f.id]: Number(e.target.value) } })}
-            >
-              <option value={0}>None</option>
-              {Array.from({ length: FURNITURE_MAX }, (_, i) => (
-                <option key={i} value={i + 1}>
-                  Lv {i + 1} · {formatStat(f.stat, Math.round(f.step * (i + 1) * 10) / 10)}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
+        <label className="gear-totals__ability">
+          <input type="checkbox" checked={account.furnitureOn} onChange={(e) => setFurnitureOn(e.target.checked)} />
+          <span>
+            Furniture stats <span className="muted small">up to ATK +20, DEF +30, CRIT DMG +4%</span>
+          </span>
+        </label>
+        {account.furnitureOn && (
+          <div className="gear-totals__sub">
+            {STAT_FURNITURE.map((f) => (
+              <label key={f.id} className="gear-totals__level gear-totals__furniture">
+                <span>
+                  {f.name} <span className="muted small">{f.stat}</span>
+                </span>
+                <select
+                  value={account.furniture[f.id]}
+                  onChange={(e) =>
+                    setAccountBonus({ furniture: { ...account.furniture, [f.id]: Number(e.target.value) } })
+                  }
+                >
+                  <option value={0}>None</option>
+                  {Array.from({ length: FURNITURE_MAX }, (_, i) => (
+                    <option key={i} value={i + 1}>
+                      Lv {i + 1} · {formatStat(f.stat, Math.round(f.step * (i + 1) * 10) / 10)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <p className="muted small">
+              Anomaly Furniture in your homes. Lv {FURNITURE_MAX} needs Skyview Halls for the first two and Golden
+              Capital for Resting Boxer.
+            </p>
+          </div>
+        )}
         {bond && (
           <label className="gear-totals__ability">
             <input
@@ -120,10 +136,7 @@ export default function GearStats({ character: c, gear, title = 'Stats with this
             ))}
           </select>
         </label>
-        <p className="muted small">
-          The first three are Anomaly Furniture in your homes: the first two reach Lv {FURNITURE_MAX} at Skyview Halls,
-          Resting Boxer at Golden Capital. Remembered on this device and used for every Esper.
-        </p>
+        <p className="muted small">Remembered on this device and used for every Esper.</p>
       </details>
       <table className="gear-totals__table">
         <thead>
