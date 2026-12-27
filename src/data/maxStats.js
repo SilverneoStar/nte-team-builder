@@ -68,6 +68,18 @@ const MEASURED = {
 // with ATK +6 and DEF +12, a partly raised Property bonus.
 export const PROPERTY_BONUS = { ATK: 20, DEF: 30, 'CRIT DMG': 4 };
 
+// Where that bonus comes from: Anomaly Furniture in your homes, Lv 1 to 10,
+// growing by the same step each level (GameWith, Dec 27, 2026; its Lv 8-10 ATK
+// and DEF were blank, filled from the sheet's maximum). City Tycoon levels
+// themselves give no stats. Full Lv 10 at
+// Skyview Halls (blade, shell) or Golden Capital (boxer); Lv 6 elsewhere.
+export const STAT_FURNITURE = [
+  { id: 'blade', name: 'Nameless Blade', stat: 'ATK', step: 2 },
+  { id: 'shell', name: 'Empty Shell', stat: 'DEF', step: 3 },
+  { id: 'boxer', name: 'Resting Boxer', stat: 'CRIT DMG', step: 0.4 },
+];
+export const FURNITURE_MAX = 10;
+
 // Puka Boot Camp: total stats at each level, 1 to 20 (community sheet, Random
 // tab). [ATK, DEF, HP, CRIT Rate, CRIT DMG, Cycle Intensity, Break Intensity]
 export const CAMP_STATS = ['ATK', 'DEF', 'HP', 'CRIT Rate', 'CRIT DMG', 'Cycle Intensity', 'Break Intensity'];

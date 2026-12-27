@@ -881,7 +881,8 @@ export const GLOSSARY = [
   {
     term: 'Tycoon Level',
     category: 'City & currency',
-    text: 'Your progress in city life, raised by earning Fons. Higher levels unlock activities such as cafes and Pink Paws Heist.',
+    text: 'Your progress in city life, raised by earning Fons. Higher levels unlock activities such as cafes and Pink Paws Heist, and homes to buy. The levels themselves add no combat stats; furniture in those homes does.',
+    related: ['Property'],
   },
   {
     term: 'Hethereau Hobbies',
@@ -1093,9 +1094,9 @@ export const GLOSSARY = [
   },
   {
     term: 'Property',
-    also: 'Stillmeadow House, Figurine Cabinet, Comfort, Collection',
+    also: 'Stillmeadow House, Figurine Cabinet, Comfort, Collection, Anomaly Furniture, Nameless Blade, Empty Shell, Resting Boxer',
     category: 'City & currency',
-    text: 'Homes you buy with Fons and decorate, like Stillmeadow House (1.3), where crops you grow sell for Fons. Furniture adds Collection for each piece you own and Comfort when it’s displayed at home. Figurines can stand anywhere on it.',
+    text: 'Homes you buy with Fons and decorate, like Stillmeadow House (1.3), where crops you grow sell for Fons. Furniture adds Collection for each piece you own and Comfort when it’s displayed at home. Figurines can stand anywhere on it. Three pieces of Anomaly Furniture raise every Esper’s stats, up to Lv 10: Nameless Blade (ATK +20), Empty Shell (DEF +30) and Resting Boxer (CRIT DMG +4%).',
   },
   {
     term: 'Vehicles',

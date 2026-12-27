@@ -4,6 +4,7 @@ import { ARC_SOURCES, FIELD_EFFECTS, RECOMMENDED } from '../data/arcs.js';
 import BetaHidden from './BetaHidden.jsx';
 import { BETA_ARCS, useShowBeta } from '../lib/betaInfo.js';
 import { ARC_PASSIVES } from '../data/arcPassives.js';
+import { ARC_MIX, arcTextAt } from '../data/arcMix.js';
 import { CHARACTERS, CHARACTER_BY_ID } from '../data/characters.js';
 import {
   ARC_DYES,
@@ -36,6 +37,7 @@ export default function ArcDetail({ arc: a, onClose }) {
   const [from, setFrom] = useState(20);
   const [to, setTo] = useState(ARC_MAX_LEVEL);
   const [showPhases, setShowPhases] = useState(false);
+  const [mix, setMix] = useState(1);
   const [sharing, setSharing] = useState(false);
 
   const sig = a.signature && CHARACTER_BY_ID[a.signature];
@@ -106,12 +108,28 @@ export default function ArcDetail({ arc: a, onClose }) {
               Translated pre-release text. Likely real, but wording and values may change at launch.
             </p>
           )}
-          {full.text.map((t) => (
-            <p key={t}>
+          {ARC_MIX[a.id] && (
+            <div className="arc-passive__tiers">
+              <span className="small">Mixing</span>
+              <div className="chips" role="group" aria-label="Mixing tier">
+                {[1, 2, 3, 4, 5].map((m) => (
+                  <button key={m} type="button" className="chip" aria-pressed={mix === m} onClick={() => setMix(m)}>
+                    T{m}
+                  </button>
+                ))}
+              </div>
+              <span className="muted small">
+                {mix === 1 ? 'one copy' : `${mix} copies in all`}
+                {mix === 5 && ', fully mixed'}
+              </span>
+            </div>
+          )}
+          {(arcTextAt(a.id, full.text, mix) ?? full.text).map((t, i) => (
+            <p key={i}>
               <StatText>{t}</StatText>
             </p>
           ))}
-          {full.max && (
+          {full.max && !ARC_MIX[a.id] && (
             <p className="arc-passive__max">
               <strong>Fully mixed (4 duplicates):</strong> <StatText>{full.max}</StatText>
             </p>

@@ -7,6 +7,7 @@ import { useShowBeta } from '../lib/betaInfo.js';
 import { cartPurpose, compareGear, critMainRule, damageMains, rankedArcs } from '../lib/gearCompare.js';
 import { loadMyBuilds } from '../lib/myBuilds.js';
 import { ARC_PASSIVES } from '../data/arcPassives.js';
+import { arcTextAt } from '../data/arcMix.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { PRESETS } from '../data/presets.js';
 import Carousel from './Carousel.jsx';
@@ -165,7 +166,10 @@ export function HowItWorks({ k, s, mates = [] }) {
           purpose={
             a.signature && CHARACTER_BY_ID[a.signature] ? `${first(CHARACTER_BY_ID[a.signature])}’s signature.` : null
           }
-          lines={ARC_PASSIVES[a.id]?.text ?? [a.passive]}
+          lines={
+            (ARC_PASSIVES[a.id] && arcTextAt(a.id, ARC_PASSIVES[a.id].text, s.mix ?? 1)) ??
+            ARC_PASSIVES[a.id]?.text ?? [a.passive]
+          }
           effects={fx('arc')}
         />
       )}
