@@ -68,7 +68,13 @@ export const ALL_PRESETS = [
   { name: 'Nitsa Stain', members: ['nitsa', 'akane', 'blackbird', 'lacrimosa'], why: 'Akane Rin and Blackbird keep Stain up for more Psyche and Lakshana DMG while Lacrimosa (with her A6) and Nitsa keep Nova. Swap: Iroi for Lacrimosa for healing, without Nova.' },
   { name: 'Nitsa Discord (Zankou)', members: ['nitsa', 'lacrimosa', 'blackbird', 'zankou'], why: 'Discord team: Zankou applies Scorch off damage over time, and Lacrimosa is the Chaos member with her own DoT.' },
   // FroGGy's Nitsa guide on X (Dec 2026).
-  { name: 'Nitsa Exe Sakiri', members: ['nitsa', 'exe', 'blackbird', 'sakiri'], why: 'Nova with two damage dealers: Sakiri buffs both while Exe and Nitsa keep Nova up with Blackbird. No healer.' },
+  { name: 'Nitsa Exe Sakiri', members: ['nitsa', 'exe', 'blackbird', 'sakiri'], why: 'Nova with two damage dealers: Sakiri buffs both while Exe and Nitsa keep Nova up with Blackbird. No healer. Cleared Muted Circle’s stop 12 first half in 0:33 in StormCars’ team test.' },
+  // StormCars' Nitsa team test (Dec 24, 2026; everyone at A0, one run each against
+  // Bopp, Muted Circle stop 12, first half) and his guide's sub-DPS team (test server).
+  { name: 'Nitsa Zankou', members: ['nitsa', 'zankou', 'lacrimosa', 'sakiri'], why: 'Zankou and Nitsa both deal damage while Lacrimosa gives Scorch with Zankou or Sakiri, and Discord now and then. Fastest in StormCars’ test: Muted Circle’s stop 12 first half in 0:30. No healer.' },
+  { name: 'Nitsa Standard', members: ['nitsa', 'daffodill', 'haniel', 'sakiri'], why: 'Nitsa is the only limited Esper. Daffodill gives Nova and Scorch, Haniel and Sakiri buff. About as fast as the limited teams in StormCars’ test. No healer.' },
+  { name: 'Nitsa Blossom', members: ['nitsa', 'daffodill', 'iroi', 'elyms'], why: 'Simple to play: Iroi and Elyms buff and leave Blossom hitting on the side while Daffodill and Nitsa keep Nova up. From StormCars’ team test.' },
+  { name: 'Nitsa sub-DPS (Akane)', members: ['akane', 'nitsa', 'blackbird', 'elyms'], why: 'Akane Rin stays on field while Nitsa’s Condensed Emotion is spent from the bench. Blackbird gives Stain with Akane Rin and Elyms buffs. Expensive; from StormCars’ guide, made on the test server. Swap: Haniel for Blackbird.' },
   { name: 'Nitsa low investment', members: ['nitsa', 'daffodill', 'haniel', 'edgar'], why: 'Easier to build: Daffodill gives Nova with Nitsa, Haniel buffs ATK and Edgar keeps the team alive.' },
   { name: 'Nitsa budget', members: ['nitsa', 'skia', 'haniel', 'daffodill'], why: 'Nova and Stain with Nitsa as the only limited Esper.' },
   { name: 'Nitsa Discord (Fadia)', members: ['nitsa', 'fadia', 'lacrimosa', 'sakiri'], why: 'Discord with Nitsa and Lacrimosa both dealing damage; Fadia keeps the team alive, and her Mental DMG gains from Nitsa’s passive.' },

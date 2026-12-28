@@ -115,7 +115,8 @@ export const ENDGAME = {
   // NTEBuild and GamingonPhone (Dec 22-23, 2026): all pick Devil's Blood with a
   // CRIT Rate main stat; they differ on DMG % against ATK %. Set comparison:
   // Reinx's damage sheet (Dec 23, 2026), recalculated for this site with the same
-  // CRIT cap and 2-block ATK bonus for every set.
+  // CRIT cap and 2-block ATK bonus for every set. Quiet Manor's stack time: gateoo's
+  // video guide (Dec 27, 2026).
   nitsa: {
     slug: 'nitsa',
     // Shown in small print on her Overview and Stats tabs.
@@ -131,6 +132,7 @@ export const ENDGAME = {
       'Shadow Creed 2-piece with all 2-block modules is on par with Devil’s Blood, sometimes stronger depending on how invested she is. It doesn’t need Nova: on enemies without Nova it is 7–9% ahead in the same calcs.',
       'As main DPS the three sets are about equal: within 2% of each other in Reinx’s calcs (perfect stats, full Quiet Manor stacks, Nova active for Devil’s Blood). Wear the one with your best rolls.',
       'As sub-DPS use Devil’s Blood or Shadow Creed: Quiet Manor is about 6–8% behind them there, because more of her damage is Psyche. Some players’ tests also put it below all 2-block modules as main DPS.',
+      'Quiet Manor’s stacks last only 6s and can run out before her held Basic Attack and Ultimate. gateoo’s guide suggests it only below 3 awakenings, and only if yours already has great rolls.',
     ],
   },
   ellie: {

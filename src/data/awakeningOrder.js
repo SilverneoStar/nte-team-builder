@@ -28,7 +28,8 @@ export const AWAKENING_ORDER = {
   mint: o(['A1', 'A5', 'A3', 'A2', 'A4', 'A6']),
   // Nitsa: 轩儿Zero’s CN 1.6 build guide (Dec 17, 2026); A4 and A2 tie. NTEBuild
   // and Inven Global also start A1, A3; Icy Veins goes A1, A6, A3 (Dec 2026).
-  nitsa: o(['A1', 'A3', 'A4', 'A2', 'A6', 'A5'], 'A1 is best against groups, A3 against a single boss. If her enhanced Redirect Skills often get interrupted, take A6 third.'),
+  // gateoo's video guide: A1, A3, A4, A6, A2, A5; StormCars': A4, A1, A3, A6, A2, A5.
+  nitsa: o(['A1', 'A3', 'A4', 'A2', 'A6', 'A5'], 'A1 is best against groups, A3 against a single boss. If her enhanced Redirect Skills often get interrupted, take A6 third. Short on CRIT Rate, with no e8=Q# or CRIT Rate Cartridge? Take A2 first.'),
   nanally: o(['A6', 'A3', 'A5', 'A1', 'A2', 'A4']),
   sakiri: o(['A4', 'A5', 'A3', 'A2', 'A1', 'A6']),
   shinku: o(['A2', 'A3', 'A6', 'A1', 'A4', 'A5'], 'For smoother play, take A5 (interrupt resistance) first.'),
