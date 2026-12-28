@@ -11,6 +11,7 @@ import { parsePlaylist, thumb, usePlaylistPlayer, playlistCover } from '../lib/y
 import { MOODS, SPECTRUM, guessMood, useBeatEngine, useMicAnalyser } from '../lib/beatEngine.js';
 import { navigate } from '../lib/route.js';
 import { Tail } from './Mascot.jsx';
+import MatchaTails from './MatchaTails.jsx';
 
 const BASE = import.meta.env.BASE_URL;
 // The songs: public/music/playlist.txt, one per line as "Song name | YouTube link".
@@ -948,10 +949,9 @@ export default function MusicRoom() {
         </button>
         <Cortado chill={yt.playing} />
         <Disc id={coverOf(song, yt.videoId)} playing={yt.playing} index={yt.index} type={room.disc} />
-        {/* Matcha with her two tails as their own layers, so they can sway. */}
+        {/* Matcha, with her two tails drawn behind her so they can sway. */}
         <span className="music__pal music__pal--matcha music-matcha">
-          <img className="music-matcha__tail music-matcha__tail--up" src={`${BASE}matcha/tail-upper.webp`} alt="" />
-          <img className="music-matcha__tail music-matcha__tail--low" src={`${BASE}matcha/tail-lower.webp`} alt="" />
+          <MatchaTails seconds={yt.playing ? (60 / bpm) * 2 : 4.2} still={!room.moving} />
           <img
             className="music-matcha__body"
             src={`${BASE}matcha/body-${yt.playing ? 'starry' : 'neutral'}.webp`}
