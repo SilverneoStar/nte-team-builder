@@ -40,7 +40,7 @@ const C = {
   fg: '#e7eaf2',
   muted: '#cdd2de',
   accent: '#8e9cff',
-  sig: '#f3d03e',
+  sig: '#f2c14e',
   num: '#ffc061',
   label: '#dadde6',
 };
@@ -303,22 +303,44 @@ function pressSymbols(ctx, img, x, y, w, h, i) {
 }
 let stripNow = null;
 
+// Band colours: pink on the dark cards, the site's teal on the light ones.
+const bandFill = (ctx, dark) => (ctx.cardTheme === 'light' ? 'rgba(47, 170, 182, 0.2)' : dark);
+const bandLine = (ctx, dark) => (ctx.cardTheme === 'light' ? 'rgba(23, 112, 122, 0.4)' : dark);
+
+/** The light site's soft peach and mint corners, on light cards only. */
+export function lightGlow(ctx, w, h) {
+  if (ctx.cardTheme !== 'light') return;
+  keepColors(ctx, () => {
+    for (const [x, y, r, color] of [
+      [w * 0.9, h * 0.06, 0.55, '240, 170, 130'],
+      [w * 0.05, h * 0.75, 0.5, '120, 205, 205'],
+    ]) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * r);
+      g.addColorStop(0, `rgba(${color}, 0.34)`);
+      g.addColorStop(1, `rgba(${color}, 0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }
+  });
+}
+
 // The banded background.
 export function drawBandBackdrop(ctx, w, h, bands) {
   ctx.fillStyle = '#121318';
   ctx.fillRect(0, 0, w, h);
+  lightGlow(ctx, w, h);
   ctx.save();
   ctx.translate(w / 2, h / 2);
   ctx.rotate((-14 * Math.PI) / 180);
   ctx.translate(-w / 2, -h / 2);
   bands.forEach((b, i) => {
     ctx.globalAlpha = b.a;
-    ctx.fillStyle = 'rgba(194, 24, 91, 0.2)';
+    keepColors(ctx, () => (ctx.fillStyle = bandFill(ctx, 'rgba(194, 24, 91, 0.2)')));
     roundRect(ctx, -400, b.y, w + 800, b.h, b.h / 2);
     ctx.fill();
     pressSymbols(ctx, stripNow, -400, b.y, w + 800, b.h, i);
     ctx.setLineDash([12, 9]);
-    ctx.strokeStyle = 'rgba(232, 72, 140, 0.28)';
+    keepColors(ctx, () => (ctx.strokeStyle = bandLine(ctx, 'rgba(232, 72, 140, 0.28)')));
     ctx.lineWidth = 2;
     roundRect(ctx, -300, b.y + 24, w + 600, b.h - 48, (b.h - 48) / 2);
     ctx.stroke();
@@ -576,8 +598,8 @@ const RANK_GRADIENTS = {
   A: ['#ff7ad9', '#e04cff', '#9c46ff'],
   B: ['#c35bff', '#7f7dff', '#47d9ff'],
 };
-// A rank badge.
-export function drawRank(ctx, rank, x, centerY, size) {
+// A rank badge. Same colours on light cards, like the site's.
+export const drawRank = kept(function drawRank(ctx, rank, x, centerY, size) {
   const stops = RANK_GRADIENTS[rank] ?? ['#d7dbe4', '#a9b0bf', '#7d869a'];
   const r = size / 2;
   const cx = x + r;
@@ -608,7 +630,7 @@ export function drawRank(ctx, rank, x, centerY, size) {
   ctx.fillStyle = g;
   ctx.fillText(rank, lx, base);
   ctx.restore();
-}
+});
 
 // Tilted pink rounded bands with dashed inner tracks, matching the app's backdrop.
 function drawBands(ctx, W = CARD_W, H = CARD_H) {
@@ -621,13 +643,13 @@ function drawBands(ctx, W = CARD_W, H = CARD_H) {
   for (const [i, b] of bands.entries()) {
     const w = W * 1.6;
     ctx.globalAlpha = b.a;
-    ctx.fillStyle = 'rgba(194, 24, 91, 0.16)';
+    keepColors(ctx, () => (ctx.fillStyle = bandFill(ctx, 'rgba(194, 24, 91, 0.16)')));
     roundRect(ctx, b.x, b.y, w, b.h, b.h / 2);
     ctx.fill();
     pressSymbols(ctx, stripNow, b.x, b.y, w, b.h, i);
     ctx.setLineDash([10, 8]);
     ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(232, 72, 140, 0.24)';
+    keepColors(ctx, () => (ctx.strokeStyle = bandLine(ctx, 'rgba(232, 72, 140, 0.24)')));
     const inset = 22;
     roundRect(ctx, b.x + 90, b.y + inset, w - 180, b.h - inset * 2, (b.h - inset * 2) / 2);
     ctx.stroke();

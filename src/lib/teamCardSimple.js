@@ -5,7 +5,17 @@ import { cardContext, keepColors, kept } from './cardTheme.js';
 import { loadImage } from './loadImage.js';
 import { loadArcArt } from './arcPlayer.js';
 import { faceY, portraitPath } from './portraits.js';
-import { BODY, DISPLAY, MONO, OPAQUE_PORTRAITS, ensureFonts, fadedSides, rankFace, roundRect } from './teamCard.js';
+import {
+  lightGlow,
+  BODY,
+  DISPLAY,
+  MONO,
+  OPAQUE_PORTRAITS,
+  ensureFonts,
+  fadedSides,
+  rankFace,
+  roundRect,
+} from './teamCard.js';
 import { setPortraitShadow } from './arcPattern.js';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
@@ -423,16 +433,19 @@ export async function renderSimpleCard(team, { base = '/', scale = 2, theme = 'd
   // Binder page: black leather with a soft pink glow, silver stitching.
   ctx.fillStyle = '#0d0c0f';
   ctx.fillRect(0, 0, W, H);
-  const g1 = ctx.createRadialGradient(W * 0.8, 0, 0, W * 0.8, 0, 800);
-  g1.addColorStop(0, 'rgba(150,40,100,0.26)');
-  g1.addColorStop(1, 'rgba(150,40,100,0)');
-  ctx.fillStyle = g1;
-  ctx.fillRect(0, 0, W, H);
-  const g2 = ctx.createRadialGradient(0, H, 0, 0, H, 600);
-  g2.addColorStop(0, 'rgba(200,205,215,0.07)');
-  g2.addColorStop(1, 'rgba(120,80,255,0)');
-  ctx.fillStyle = g2;
-  ctx.fillRect(0, 0, W, H);
+  if (theme === 'light') lightGlow(ctx, W, H);
+  else {
+    const g1 = ctx.createRadialGradient(W * 0.8, 0, 0, W * 0.8, 0, 800);
+    g1.addColorStop(0, 'rgba(150,40,100,0.26)');
+    g1.addColorStop(1, 'rgba(150,40,100,0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+    const g2 = ctx.createRadialGradient(0, H, 0, 0, H, 600);
+    g2.addColorStop(0, 'rgba(200,205,215,0.07)');
+    g2.addColorStop(1, 'rgba(120,80,255,0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+  }
   ctx.strokeStyle = 'rgba(211,214,220,0.4)';
   ctx.lineWidth = 2;
   ctx.setLineDash([7, 6]);
