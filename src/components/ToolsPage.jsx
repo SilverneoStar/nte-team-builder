@@ -7,6 +7,7 @@ import GearCompare from './GearCompare.jsx';
 import CompareTool from './CompareTool.jsx';
 import MatchaPeek from './MatchaPeek.jsx';
 import Portrait from './Portrait.jsx';
+import Inventory from './Inventory.jsx';
 import ToolSwitch from './ToolSwitch.jsx';
 import CartridgeChecker from './CartridgeChecker.jsx';
 import EsperCollection from './EsperCollection.jsx';
@@ -30,7 +31,7 @@ export default function ToolsPage({ characterId, tool }) {
       <header className="page__head page__head--peek">
         <MatchaPeek />
         <h2 className="page__title">Tools</h2>
-        <p className="muted">Helpers for planning gear and pulls, kept here so Esper pages stay tidy.</p>
+        <p className="muted">Helpers for planning gear, farming and pulls, kept here so Esper pages stay tidy.</p>
         <ToolSwitch
           current={
             tool === 'collection'
@@ -41,16 +42,19 @@ export default function ToolsPage({ characterId, tool }) {
                   ? 'pull-calculator'
                   : tool === 'sim'
                     ? 'pull-simulator'
-                    : tool === 'worth'
-                      ? 'worth-pulling'
-                      : tool === 'compare'
-                        ? 'compare'
-                        : 'tools'
+                    : tool === 'inventory'
+                      ? 'inventory'
+                      : tool === 'worth'
+                        ? 'worth-pulling'
+                        : tool === 'compare'
+                          ? 'compare'
+                          : 'tools'
           }
         />
       </header>
       {tool === 'compare' && <CompareTool />}
       {tool === 'collection' && <EsperCollection />}
+      {tool === 'inventory' && <Inventory />}
       {tool === 'worth' && <EsperCollection key="worth" mode="pulls" />}
       {tool === 'cartridges' && <CartridgeChecker />}
       {tool === 'pulls' && <PullCalculator />}

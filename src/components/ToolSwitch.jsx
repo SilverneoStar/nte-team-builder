@@ -7,6 +7,7 @@ export default function ToolSwitch({ current }) {
     { id: 'compare', label: 'Compare' },
     { id: 'cartridge-checker', label: 'Cartridge checker' },
     { id: 'collection', label: 'Esper collection' },
+    { id: 'inventory', label: 'Inventory' },
     { id: 'worth-pulling', label: 'Worth pulling' },
     { id: 'pull-calculator', label: 'Pull calculator' },
     { id: 'pull-simulator', label: 'Pull simulator' },

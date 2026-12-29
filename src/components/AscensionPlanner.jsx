@@ -3,6 +3,7 @@ import { useState } from 'react';
 import MaterialIcon from './MaterialIcon.jsx';
 import { ASCENSION_PHASES, MAX_LEVEL, ascensionCost, ascensionTable } from '../data/ascension.js';
 import { fmt } from '../lib/format.js';
+import { canPlan, track } from '../lib/inventory.js';
 
 const CAPS = [20, 30, 40, 50, 60, 70, 80];
 
@@ -110,6 +111,11 @@ export default function AscensionPlanner({ character }) {
             </tbody>
           </table>
         </div>
+      )}
+      {canPlan(character.id) && (
+        <a className="btn btn--quiet ascend__toggle" href="#inventory" onClick={() => track(character.id)}>
+          Track what I’m missing
+        </a>
       )}
       <p className="muted small">
         {ASCENSION_PHASES.length} ascensions take the cap from 20 to {MAX_LEVEL}. Amounts follow S-rank guides; check
