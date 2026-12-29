@@ -574,7 +574,7 @@ export async function renderSimpleCard(team, { base = '/', scale = 2, theme = 'd
   ctx.font = `400 10.5px ${BODY}`;
   ctx.fillStyle = SILVER_D;
   ctx.fillText(
-    'Made with the NTE Team Builder · fan-made, unofficial · art © Hotta Studio / Perfect World Games · SilverStarneo',
+    'Made with the NTE Team Builder · fan-made, unofficial · art © Hotta Studio / Perfect World Games · SilverStarNeo',
     88,
     H - 28,
   );
