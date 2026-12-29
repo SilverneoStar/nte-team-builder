@@ -23,6 +23,10 @@
 # only on the official NTE Global channel (Covers & specials), and AmaLee's
 # English version of Play On! from her own channel.
 
+# Halfway to Somewhere: Nitsa's EP (feat. Shymie), a 2-song album from the official NTE10AM channel.
+[Halfway to Somewhere | 2026-12-24]
+Halfway to Somewhere (feat. Shymie) | https://www.youtube.com/playlist?list=OLAK5uy_mB7Zp0d1pC1LXrH8FEEy1G3PvE6vGfcq0
+
 # Blue Light: a 2-song album from the official NTE10AM channel, added Dec 3 2026 (date = when it was added).
 [Blue Light | 2026-12-03]
 Blue Light | https://www.youtube.com/playlist?list=OLAK5uy_ncyFyvHL--3qD3cQSKtTsLVv8LU9MV-x4
