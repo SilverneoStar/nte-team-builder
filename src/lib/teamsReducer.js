@@ -4,7 +4,7 @@ import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
 import { CARTRIDGE_SUB_SLOTS, LEGACY_MODULE_STATS, MODULE_SLOTS, MODULE_STATS } from '../data/gear.js';
 import { MAX_ARC_DUPES, MAX_DUPES } from '../data/awakenings.js';
-import { presetLoadouts } from '../data/presets.js';
+import { EXAMPLES, onlyOldExamples, presetLoadouts } from '../data/presets.js';
 
 // All team changes go through this reducer, so the rules live in one place.
 // State shape: { teams: [{ id, name, members: [id|null x4], loadouts }], activeId, notice }
@@ -65,19 +65,8 @@ export function loadoutOf(team, charId) {
 
 // Starting state, from saved teams.
 export function initialState(saved) {
-  if (saved) return { ...saved, notice: null };
-  const teams = [
-    makeTeam(
-      'Mono Blossom',
-      ['nanally', 'jiuyuan', 'zero', 'hotori'],
-      presetLoadouts(['nanally', 'jiuyuan', 'zero', 'hotori']),
-    ),
-    makeTeam(
-      'Lacrimosa Scorch',
-      ['lacrimosa', 'sakiri', 'adler', 'fadia'],
-      presetLoadouts(['lacrimosa', 'sakiri', 'adler', 'fadia']),
-    ),
-  ];
+  if (saved && !onlyOldExamples(saved.teams)) return { ...saved, notice: null };
+  const teams = EXAMPLES.map((p) => makeTeam(p.name, p.members, presetLoadouts(p.members)));
   return { teams, activeId: teams[0].id, notice: null, isExample: true };
 }
 

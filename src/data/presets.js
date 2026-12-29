@@ -204,3 +204,31 @@ export function presetLoadouts(members) {
     }),
   );
 }
+
+// The two teams a new visitor starts with: strong in the current version
+// (checked for 1.6 in Dec 2026) and with no Esper in both.
+export const EXAMPLES = ['Nitsa Daffodill Blackbird', 'Zankou Discord DoT'].map((name) =>
+  PRESETS.find((p) => p.name === name),
+);
+
+// The example teams the site started with before that.
+const OLD_EXAMPLES = [
+  { name: 'Mono Blossom', members: ['nanally', 'jiuyuan', 'zero', 'hotori'] },
+  { name: 'Lacrimosa Scorch', members: ['lacrimosa', 'sakiri', 'adler', 'fadia'] },
+];
+
+// True when a visitor's saved teams are still just those two, never changed,
+// so they can be swapped for the current examples without losing anything.
+export function onlyOldExamples(teams) {
+  return (
+    teams.length === OLD_EXAMPLES.length &&
+    OLD_EXAMPLES.every((p, i) => {
+      const t = teams[i];
+      return (
+        t.name === p.name &&
+        p.members.every((id, k) => t.members?.[k] === id) &&
+        JSON.stringify(t.loadouts) === JSON.stringify(presetLoadouts(p.members))
+      );
+    })
+  );
+}
