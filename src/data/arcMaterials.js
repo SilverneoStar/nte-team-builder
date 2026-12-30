@@ -94,6 +94,9 @@ export const ARC_MATERIALS = {
   // e8=Q#: Delusions from an in-game material screen (CN 1.6); Cold Dessert per
   // the project owner (Dec 17, 2026). A null first entry would mean no Bubble Can material.
   'e8-q': ['dessert', 'delusions'],
+  // The Flower Theater: Fukurok1muraaa's material image (Dec 30, 2026), before
+  // release; its amounts match the S-rank totals here. Check when it's out.
+  'the-flower-theater': ['drama', 'numeral'],
 };
 
 export const ARC_MATERIAL_SOURCE = 'Bubble Can Factory';
