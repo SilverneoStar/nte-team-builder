@@ -50,6 +50,35 @@ export const CIRCLES = [
       'Chaos and Cosmos DMG +30%, summon DMG +15%.',
       'The team ignores 25% of every RES, Mental included. Ultimate DMG +30%.',
     ],
+    // A 3-Seal clear of stop 12, one team per enemy in order: a player's
+    // in-game screen, used with permission (Dec 31, 2026). The reasons are this
+    // site's own, from the enemies and buffs above.
+    clears: [
+      {
+        line: 'Inbound',
+        team: ['nitsa', 'exe', 'sakiri', 'haniel'],
+        time: '0:14',
+        why: 'Nitsa with Exe gives Nova, which is Mental DMG. Nitsa, Haniel and Sakiri all hit a weakness, and each Esper Cycle feeds this enemy’s buff.',
+      },
+      {
+        line: 'Midline',
+        team: ['shinku', 'elyms', 'akane', 'iroi'],
+        time: '0:17',
+        why: 'None of them hits a weakness, but the buff gives Cosmos DMG +30%, which suits Shinku and Elyms. Saves your Psyche and Incantation Espers for the other two.',
+      },
+      {
+        line: 'Outbound',
+        team: ['zankou', 'daffodill', 'blackbird', 'linko'],
+        time: '0:08',
+        why: 'Daffodill and Blackbird hit both weaknesses and give Nova. Zankou adds Scorch, and Ultimates get DMG +30%.',
+      },
+    ],
+    // Linked with their makers' permission (project owner, Dec 31, 2026).
+    videos: [
+      'https://www.youtube.com/watch?v=2h4jTRcM-_E',
+      'https://www.youtube.com/watch?v=8nqnxtx7nZ4',
+      'https://www.youtube.com/watch?v=yADds1RkLQE',
+    ],
   },
 ];
 

@@ -9319,6 +9319,17 @@ th[aria-sort='descending'] .th-btn {
 .rails__fit {
   color: var(--good);
 }
+.rails__clear-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+.rails__clear-head b {
+  margin-left: auto;
+  font: 700 1.3rem var(--font-display);
+  color: var(--accent);
+}
 .rails__hp {
   display: grid;
   gap: 4px;

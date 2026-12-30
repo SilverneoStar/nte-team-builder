@@ -93,7 +93,7 @@ export default function RailsPage({ activeTeam }) {
           <h3 className="crux__boss">Beyond the Rails</h3>
           <p className="muted small">
             12 stops on the Ghost Train, reset about every two weeks. From stop 6 on you need two teams that share no
-            Esper. Fast clears earn up to 3 Seals per stop, 36 in all.
+            Esper, and three at stop 12. Fast clears earn up to 3 Seals per stop, 36 in all.
           </p>
         </div>
       </div>
@@ -160,6 +160,44 @@ export default function RailsPage({ activeTeam }) {
               </ul>
             </div>
           ))}
+
+          {circle.clears && (
+            <>
+              <h4 className="crux__h">
+                A full clear of stop 12 <span className="muted small rails__own">three teams, all 3 Seals</span>
+              </h4>
+              <ul className="rails__list">
+                {circle.clears.map((c, i) => (
+                  <li key={c.line} className="rails__enemy">
+                    <div className="rails__clear-head">
+                      <h5>{enemies.find((x) => x.stop === 12 && x.part === i + 1)?.name}</h5>
+                      <span className="muted small">{c.line}</span>
+                      <b>{c.time}</b>
+                    </div>
+                    <Espers list={c.team.map((m) => CHARACTER_BY_ID[m])} />
+                    <p className="small">{c.why}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="muted small">
+                One player’s run, shared with permission. We don’t know their awakenings or Arcs, so don’t expect the
+                same times.
+              </p>
+            </>
+          )}
+          {circle.videos && (
+            <p className="small">
+              {circle.name} on YouTube:{' '}
+              {circle.videos.map((v, i) => (
+                <span key={v}>
+                  {i > 0 && ' · '}
+                  <a href={v} target="_blank" rel="noreferrer">
+                    Video {i + 1}
+                  </a>
+                </span>
+              ))}
+            </p>
+          )}
         </>
       ) : (
         <>
