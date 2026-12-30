@@ -5,7 +5,19 @@
 export const LEAKS = {
   ellie: {
     when: 'Nov 2026, 1.6 files',
+    note: 'The reported changes come from a community recap instead, and aren’t confirmed yet.',
     groups: [
+      // Community recap passed on by the project owner (Dec 30, 2026). Once
+      // confirmed, move into awakenings.js and passives.js and drop this group.
+      {
+        title: 'Reported changes (Dec 30, not confirmed)',
+        items: [
+          'A1: DMG +15%, down from 20%.',
+          'Resonance at 3 awakenings: String Stage’s DMG cap is 8,000% of Base ATK, down from 10,000%.',
+          'Resonance at 6 awakenings: a value on the final hits of Intermezzo and her Ultimate drops from 1,200% to 800%.',
+          'Team buffs without awakenings: Summon DMG +10% (the beta text said 25%), ATK +15% and Cycle Intensity +50.',
+        ],
+      },
       {
         title: 'Ultimate: Spotlight',
         items: [
