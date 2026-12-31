@@ -75,6 +75,18 @@ export const CIRCLES = [
     picks: [
       {
         title: 'Stops 10 and 11',
+        free: [
+          { boss: 'Serenetti', team: ['baicang', 'daffodill', 'sakiri', 'adler'], why: 'Both weaknesses, plus Scorch. Adler shields.' },
+          { boss: 'Black Tome', team: ['hathor', 'zero', 'haniel', 'jiuyuan'], why: 'Hathor is Lakshana, Haniel adds Stain.' },
+          { boss: 'Mammon', team: ['mint', 'sakiri', 'zero', 'jiuyuan'], why: 'Anima and Incantation give Hexed.' },
+          { boss: 'Debt Collector', team: ['aurelia', 'daffodill', 'haniel', 'fadia'], why: 'Psyche and Chaos give Nova. Fadia protects.' },
+        ],
+        one: [
+          { boss: 'Serenetti', team: ['exe', 'daffodill', 'sakiri', 'haniel'], why: 'Exe carries, Sakiri and Haniel buff him.' },
+          { boss: 'Black Tome', team: ['chaos', 'hathor', 'zero', 'jiuyuan'], why: 'Two Lakshana damage dealers with Remora.' },
+          { boss: 'Mammon', team: ['linko', 'mint', 'sakiri', 'zero'], why: 'Same idea, with Linko’s Synced Strikes.' },
+          { boss: 'Debt Collector', team: ['nitsa', 'daffodill', 'haniel', 'edgar'], why: 'Nitsa carries, Edgar keeps you alive.' },
+        ],
         weakness: [
           { boss: 'Serenetti', team: ['zankou', 'lacrimosa', 'haniel', 'sakiri'], why: 'Zankou and Sakiri are Incantation, Lacrimosa is Chaos. Her damage over time feeds Zankou’s Scorch.' },
           { boss: 'Black Tome', team: ['akane', 'nitsa', 'blackbird', 'elyms'], why: 'Akane Rin is Lakshana, Nitsa and Blackbird are Psyche, and together they give Stain.' },
@@ -88,6 +100,16 @@ export const CIRCLES = [
       },
       {
         title: 'Stop 12',
+        free: [
+          { boss: 'Bopp', team: ['baicang', 'sakiri', 'adler', 'mint'], why: 'Baicang and Sakiri are Incantation. Mint stands in for Linko in Baicang’s usual Hexed team, which is our own idea.' },
+          { boss: 'Teehee Bear', team: ['chiz', 'jiuyuan', 'hathor', 'zero'], why: 'Built on the Cosmos DMG +30%: Chiz carries with Charge.' },
+          { boss: 'Nestbound Bird', team: ['aurelia', 'daffodill', 'haniel', 'fadia'], why: 'Psyche and Chaos give Nova. Fadia protects.' },
+        ],
+        one: [
+          { boss: 'Bopp', team: ['linko', 'mint', 'sakiri', 'zero'], why: 'Linko and Mint give Hexed with Sakiri, and Zero is Cosmos.' },
+          { boss: 'Teehee Bear', team: ['elyms', 'chiz', 'hathor', 'jiuyuan'], why: 'The same team with Elyms, a second Cosmos Esper.' },
+          { boss: 'Nestbound Bird', team: ['nitsa', 'daffodill', 'haniel', 'edgar'], why: 'Nitsa carries and Edgar keeps the team alive.' },
+        ],
         weakness: [
           { boss: 'Bopp', team: ['shinku', 'elyms', 'akane', 'iroi'], why: 'Shinku and Elyms hit its Cosmos weakness, which saves your Psyche and Incantation Espers.' },
           { boss: 'Teehee Bear', team: ['zankou', 'linko', 'lacrimosa', 'sakiri'], why: 'Zankou and Sakiri are Incantation, with Hexed and Scorch on top.' },
@@ -138,6 +160,42 @@ export const CIRCLES = [
             play: 'In the video (0:32): Daffodill’s and Linko’s Ultimates, then Blackbird’s witch form. Zankou and Daffodill fill the gaps, and Zankou’s Ultimate ends it.',
             why: 'Daffodill and Blackbird hit both weaknesses and give Nova. Zankou adds Scorch, and Ultimates get DMG +30%.',
           },
+        ],
+      },
+      {
+        by: 'a community player',
+        note: 'Passed on by the project owner. Awakenings and Arcs not shown.',
+        teams: [
+          { line: 'Inbound', team: ['zankou', 'daffodill', 'sakiri', 'linko'], time: '0:25', why: 'Zankou and Sakiri hit Incantation, Linko gives Hexed and Daffodill Scorch.' },
+          { line: 'Midline', team: ['akane', 'elyms', 'iroi', 'fadia'], time: '1:02', why: 'Akane Rin leads, Elyms uses the Cosmos buff and Fadia adds Stain.' },
+          { line: 'Outbound', team: ['nitsa', 'lacrimosa', 'haniel', 'blackbird'], time: '0:43', why: 'All four hit a weakness, and Nova adds Mental DMG.' },
+        ],
+      },
+      {
+        by: 'a community player',
+        note: 'Passed on by the project owner. Awakenings and Arcs not shown.',
+        teams: [
+          { line: 'Inbound', team: ['shinku', 'akane', 'elyms', 'iroi'], time: '0:25', why: 'Shinku and Elyms hit its Cosmos weakness.' },
+          { line: 'Midline', team: ['blackbird', 'daffodill', 'fadia', 'sakiri'], time: '0:55', why: 'Blackbird is the only limited Esper. Daffodill uses the Chaos DMG +30%.' },
+          { line: 'Outbound', team: ['zankou', 'lacrimosa', 'haniel', 'nitsa'], time: '0:59', why: 'Nitsa and Lacrimosa give Nova, Zankou adds Scorch.' },
+        ],
+      },
+      {
+        by: 'a community player',
+        note: 'Passed on by the project owner. Awakenings and Arcs not shown.',
+        teams: [
+          { line: 'Inbound', team: ['nanally', 'adler', 'zero', 'linko'], time: '0:50', why: 'Nanally carries with Linko’s Synced Strikes. Adler is A-rank and Zero is free.' },
+          { line: 'Midline', team: ['shinku', 'iroi', 'elyms', 'hathor'], time: '0:34', why: 'Built on the Cosmos DMG +30%, with Hathor for Remora.' },
+          { line: 'Outbound', team: ['blackbird', 'zankou', 'lacrimosa', 'sakiri'], time: '0:45', why: 'Blackbird and Lacrimosa hit both weaknesses, with Discord.' },
+        ],
+      },
+      {
+        by: 'a community player',
+        note: 'Passed on by the project owner. Awakenings and Arcs not shown.',
+        teams: [
+          { line: 'Inbound', team: ['zankou', 'lacrimosa', 'sakiri', 'linko'], time: '0:34', why: 'Hexed and Scorch together, with two Incantation Espers.' },
+          { line: 'Midline', team: ['shinku', 'akane', 'elyms', 'iroi'], time: '1:03', why: 'Built on the Cosmos DMG +30%.' },
+          { line: 'Outbound', team: ['blackbird', 'daffodill', 'haniel', 'nitsa'], time: '0:55', why: 'All four hit a weakness. Daffodill keeps Nova going.' },
         ],
       },
     ],

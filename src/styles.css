@@ -9341,6 +9341,12 @@ th[aria-sort='descending'] .th-btn {
   color: #fff;
   background: #17707a;
 }
+.rails__tag--free {
+  background: #13806b;
+}
+.rails__tag--one {
+  background: #2867c9;
+}
 .rails__tag--buff {
   background: #a3650a;
 }

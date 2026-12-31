@@ -100,7 +100,8 @@ export default function RailsPage({ activeTeam }) {
           <h3 className="crux__boss">Beyond the Rails</h3>
           <p className="muted small">
             12 stops on the Ghost Train, reset about every two weeks. From stop 6 on you need two teams that share no
-            Esper, and three at stop 12. Fast clears earn up to 3 Seals per stop, 36 in all.
+            Esper, and three at stop 12. Fast clears earn up to 3 Seals per stop, 36 in all. For all 3 at stop 12, beat
+            each stage with more than 150 seconds left.
           </p>
         </div>
       </div>
@@ -197,33 +198,37 @@ export default function RailsPage({ activeTeam }) {
           {circle.picks && (
             <>
               <h4 className="crux__h">
-                Teams to try <span className="muted small rails__own">by weakness or by buff</span>
+                Teams to try <span className="muted small rails__own">by budget, weakness or buff</span>
               </h4>
               <p className="muted small">
-                Our own matching of community teams to these bosses, not tested on them yet. Within a stop, the weakness
-                teams share no Esper, and neither do the buff teams.
+                Our own matching of community teams to these bosses, not tested on them yet. Within a stop, teams with
+                the same label share no Esper.
               </p>
               {circle.picks.map((g) => (
                 <div key={g.title}>
                   {[
+                    ['free', 'No limited Espers'],
+                    ['one', 'One limited'],
                     ['weakness', 'Weakness'],
                     ['buff', 'Buff'],
-                  ].map(([k, label]) => (
-                    <div key={k} className="rails__picks">
-                      <h5>
-                        {g.title} <span className={`rails__tag rails__tag--${k}`}>{label}</span>
-                      </h5>
-                      <ul className="rails__list">
-                        {g[k].map((t) => (
-                          <li key={t.boss + t.team[0]} className="rails__enemy">
-                            <b>{t.boss}</b>
-                            <Espers list={t.team.map((m) => CHARACTER_BY_ID[m])} />
-                            <p className="small">{t.why}</p>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+                  ]
+                    .filter(([k]) => g[k])
+                    .map(([k, label]) => (
+                      <div key={k} className="rails__picks">
+                        <h5>
+                          {g.title} <span className={`rails__tag rails__tag--${k}`}>{label}</span>
+                        </h5>
+                        <ul className="rails__list">
+                          {g[k].map((t) => (
+                            <li key={t.boss + t.team[0]} className="rails__enemy">
+                              <b>{t.boss}</b>
+                              <Espers list={t.team.map((m) => CHARACTER_BY_ID[m])} />
+                              <p className="small">{t.why}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                 </div>
               ))}
             </>
@@ -235,7 +240,7 @@ export default function RailsPage({ activeTeam }) {
                 Real clears of stop 12 <span className="muted small rails__own">three teams, all 3 Seals</span>
               </h4>
               {circle.clears.map((run) => (
-                <div key={run.by} className="rails__picks">
+                <div key={run.by + run.teams[0].time} className="rails__picks">
                   <h5>By {run.by}</h5>
                   <ul className="rails__list">
                     {run.teams.map((c, i) => (
