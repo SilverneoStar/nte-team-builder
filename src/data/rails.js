@@ -86,11 +86,12 @@ export const CIRCLES = [
         why: 'Daffodill and Blackbird hit both weaknesses and give Nova. Zankou adds Scorch, and Ultimates get DMG +30%.',
       },
     ],
-    // Linked with their makers' permission (project owner, Dec 31, 2026).
+    // Used with the maker's permission (project owner, Dec 31, 2026).
+    videosBy: 'Mayonakarasu',
     videos: [
-      'https://www.youtube.com/watch?v=2h4jTRcM-_E',
-      'https://www.youtube.com/watch?v=8nqnxtx7nZ4',
-      'https://www.youtube.com/watch?v=yADds1RkLQE',
+      ['Inbound', 'https://www.youtube.com/watch?v=yADds1RkLQE'],
+      ['Midline', 'https://www.youtube.com/watch?v=8nqnxtx7nZ4'],
+      ['Outbound', 'https://www.youtube.com/watch?v=2h4jTRcM-_E'],
     ],
   },
 ];

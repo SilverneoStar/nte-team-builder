@@ -197,12 +197,12 @@ export default function RailsPage({ activeTeam }) {
           )}
           {circle.videos && (
             <p className="small">
-              {circle.name} on YouTube:{' '}
-              {circle.videos.map((v, i) => (
+              Stop 12 on video, by {circle.videosBy} on YouTube:{' '}
+              {circle.videos.map(([line, v], i) => (
                 <span key={v}>
                   {i > 0 && ' · '}
                   <a href={v} target="_blank" rel="noreferrer">
-                    Video {i + 1}
+                    {line}
                   </a>
                 </span>
               ))}
