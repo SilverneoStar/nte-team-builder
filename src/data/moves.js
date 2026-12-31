@@ -7,6 +7,7 @@
 // kind picks the DMG Bonus that raises it. always: passives that stay on in a fight.
 // stacks: RES the moves ignore per stack; el and me: the rows that count the stacks.
 // after: buffs the listed moves get when `from` is in the combo (max: how many add up).
+// defOn: DEF ignored by one move. fixedCrit (on a move): its CRIT Rate, whatever yours is.
 // three, six: what this Esper gains from having any 3, or all 6, awakenings.
 // with: more from the same source while another awakening is picked too.
 // awakenings: what each one adds to this Esper's own damage. dmg, atk, critRate, critDmg
@@ -17,6 +18,8 @@ const R = 'redirect';
 const U = 'ultimate';
 const S = 'support';
 const F = 'followup';
+// Damage from passives and damage over time: no DMG Bonus for one kind of move raises it.
+const X = 'other';
 
 export const KIND_LABEL = { basic: 'Basic Attack', redirect: 'Redirect Skill', ultimate: 'Ultimate', support: 'Support Skill', followup: 'Follow-up Attack' };
 
@@ -124,6 +127,91 @@ export const MOVES = {
     },
     six: { resCut: 12 },
     missing: 'Her own damage only: what she adds to your main Esper (team ATK, Cosmos DMG from Charge, CRIT DMG) goes under Teammates’ buffs on their page. For the longer version, count Attack ×3, the last Redirect and the two Strong rows, and set the Medium Ultimate and its off-field hits to 0. Her passive’s Cosmos DMG, the DEF ignored by A2 and the extra hit at 6 awakenings aren’t counted.',
+  },
+  nanally: {
+    note: 'Her usual visit: Redirect, Ultimate, the full combo and the held one while Underboss is out.',
+    moves: [
+      ['re', 'Redirect', 'CRIT DMG up for 12 seconds, in Ichi-daime’s Authority', 999.5, R, 1],
+      ['ult', 'Ultimate', 'Calls Underboss for 6 seconds', 1999.2, U, 1],
+      ['ba', 'Attack ×5', 'The full combo', 862.3, B, 1],
+      ['ub', 'Underboss joins Attack ×5', 'His hits along with yours', 660.1, F, 1],
+      ['hb', 'Hold Attack ×3', 'The held combo', 679, B, 1],
+      ['uh', 'Underboss joins Hold Attack ×3', 'His hits along with yours', 568.9, F, 1],
+      ['du', 'Her follow-up', 'When a teammate’s Esper Cycle deals damage, every 2 seconds', 119.9, F, 5],
+      ['a3', 'Follow-up from A3', 'Every second in Authority; count it only with that awakening', 99.9, F, 0],
+      ['su', 'Cycle swap', 'A spinning kick', 399.8, S, 0],
+    ],
+    after: [{ from: 're', moves: ['ult', 'ba', 'ub', 'hb', 'uh', 'du', 'a3'], critDmg: 24 }],
+    awakenings: { A1: {}, A2: {}, A3: {}, A4: { on: { ub: 100, uh: 100 } }, A5: { atk: 20 }, A6: {} },
+    six: { dmg: 15 },
+    missing: 'Redirect’s CRIT DMG is 30% at Lv. 13 on the page we have; 24% at Lv. 10 is worked out from how the skill grows. A5 is counted at its most. With A2 Underboss stays 3 seconds longer, so add another combo. Blossom isn’t counted, even though her passive doubles its shots.',
+  },
+  chaos: {
+    note: 'One round: mark, Ultimate, then attack to fill Crime and hold for the big hit twice.',
+    always: { dmg: 30 },
+    moves: [
+      ['re', 'Redirect', 'Puts Warrant on up to 2 enemies', 599.7, R, 1],
+      ['ult', 'Ultimate', 'Warrant again, and Crime fills fast', 1599.5, U, 1],
+      ['ba', 'Attack ×5', 'Fills Crime', 727.6, B, 3],
+      ['ho', 'Hold Attack at full Crime', 'Final Verdict, both hits', 1829, B, 2],
+      ['rb', 'Remora ends', 'His passive makes it explode', 800, X, 1],
+      ['rs', 'Each second of Remora past 5', 'Makes that explosion bigger; Hathor gives 7 more', 342.9, X, 0],
+      ['su', 'Cycle swap', 'One scythe swing', 399.8, S, 0],
+    ],
+    awakenings: {
+      A1: {},
+      A2: { defCut: 20 },
+      A3: { after: [{ from: 'ult', moves: ['re', 'ba', 'ho', 'rb', 'rs'], critDmg: 30 }] },
+      A4: {},
+      A5: { dmg: 20 },
+      A6: {},
+    },
+    six: { resCut: 10 },
+    missing: 'The enemy is counted as marked with Warrant the whole time (DMG +30% with his second passive). With A6 his Ultimate fills Crime at once, so add one more Hold Attack. Seven extra seconds of Remora is the most: +300%.',
+  },
+  lacrimosa: {
+    note: 'Jelly mode: two full combos, her Ultimate and Redirect, with Nightmare ticking.',
+    moves: [
+      ['ba', 'Attack ×5, jelly mode', '10 Nightmare stacks', 1127.6, B, 2],
+      ['bm', 'Attack ×5, pan mode', '15 or so stacks if every hit lands', 1072.7, B, 0],
+      ['ult', 'Ultimate', 'Truck or car, the same total; 5 stacks', 1999.2, U, 1],
+      ['re', 'Redirect', 'Her own one; 5 stacks', 599.7, R, 1],
+      // 12% a second for 3 seconds.
+      ['nm', 'Each Nightmare stack', 'Damage over time, for its 3 seconds', 36, X, 30, { fixedCrit: 50 }],
+      ['di', 'Discord on a broken enemy', 'Her passive’s extra hit', 400, X, 0],
+      ['su', 'Cycle swap', 'One area hit', 399.8, S, 0],
+    ],
+    awakenings: {
+      A1: { times: { nm: 50 } },
+      A2: { dmg: 15 },
+      A3: {},
+      A4: { times: { nm: 100 }, with: { A1: { times: { nm: 50 } } } },
+      A5: {},
+      A6: {},
+    },
+    six: { defCut: 20 },
+    missing: 'Only 10 stacks fit on an enemy at once, so very fast combos waste some. A5 also cuts the enemy’s max HP by 200% of each Nightmare tick, which isn’t counted and is worth a lot against big bosses. Skills copied from enemies aren’t counted. That a tick has a fixed 50% CRIT Rate comes from a guide made in August.',
+  },
+  hotori: {
+    note: 'One Time Stop: record, then her Ultimate, two katana combos and the finisher.',
+    moves: [
+      ['re', 'Redirect', 'Records for 5 seconds', 600.1, R, 1],
+      ['ult', 'Ultimate', 'Stops time for 10 seconds', 1598.9, U, 1],
+      ['ka', 'Katana, Attack ×5', 'During Time Stop', 1099.5, U, 2],
+      ['fi', 'Finisher', 'After 10 hits; doubled by her second passive', 1199.4, U, 1],
+      ['ba', 'Attack ×5', 'Outside Time Stop', 714.2, B, 0],
+      ['su', 'Cycle swap', 'Throws her umbrella', 399.8, S, 0],
+    ],
+    awakenings: {
+      A1: { on: { ult: 36, ka: 36, fi: 36 } },
+      A2: { on: { ult: 20, ka: 20, fi: 20 } },
+      A3: {},
+      A4: {},
+      A5: { dmg: 15 },
+      A6: { defOn: { ult: 30, ka: 30, fi: 30 } },
+    },
+    six: { atk: 30 },
+    missing: 'The teammates’ skills she replays aren’t counted: they hit with your teammates’ stats, not hers. A1 is counted with 3 skills recorded. Up to four falling attacks fit in the Time Stop too, because they don’t use up the 10 hits.',
   },
   jiuyuan: {
     note: 'As the main damage: bind, fire six bullets, then the Ultimate.',

@@ -71,9 +71,9 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
     }, 0);
     return resPart(sum('resCut') + (stats.resCut || 0) + ignored + lowered, foe.res);
   };
-  const def = defPart((stats.defCut || 0) + sum('defCut'), 80, foe.level ?? 80);
+  const defFor = (id) => defPart((stats.defCut || 0) + sum('defCut') + on('defOn', id), 80, foe.level ?? 80);
   const more = stain ? 1 + p(stainBonus()) : 1;
-  const rows = kit.moves.map(([id, press, does, ratio, kind, , { mental = 0, neutral } = {}]) => {
+  const rows = kit.moves.map(([id, press, does, ratio, kind, , { mental = 0, neutral, fixedCrit } = {}]) => {
     const after = (k) =>
       afters
         .filter((b) => b.moves.includes(id))
@@ -83,11 +83,11 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
     const el =
       p((ratio + on('extra', id)) * grow) *
       (1 + p(own + (neutral ? 0 : stats.element || 0) + after('element'))) *
-      def *
+      defFor(id) *
       resWith(id, 'el');
     const me = p(mental * grow) * (1 + p(own + (stats.mental || 0) + after('mental'))) * resWith(id, 'me');
     const plain = (atk + stats.baseAtk * p(after('atk'))) * (el * more + me);
-    const rate = Math.min(1, p((stats.critRate || 0) + sum('critRate') + on('crit', id)));
+    const rate = Math.min(1, p(fixedCrit ?? (stats.critRate || 0) + sum('critRate') + on('crit', id)));
     const crit = plain * (1 + p((stats.critDmg || 0) + sum('critDmg') + after('critDmg')));
     const count = countOf[id];
     const average = plain + (crit - plain) * rate;
