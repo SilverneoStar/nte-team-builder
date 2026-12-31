@@ -7,7 +7,8 @@
 // caller). Heuristic, written against this site's wording.
 
 const ELS = 'Cosmos|Anima|Incantation|Chaos|Psyche|Lakshana|Mental';
-const MOVES = /(Basic Attack|Skill|Ultimate|Charged|Plunge|Dodge|summon|Digital Echo|Redirect|follow-up|Canon Chorus|Heavy)/i;
+const MOVES =
+  /(Basic Attack|Skill|Ultimate|Charged|Plunge|Dodge|summon|Digital Echo|Redirect|follow-up|Canon Chorus|Heavy)/i;
 const LIST = `(?:${ELS})(?:(?:, and |, | and )(?:${ELS}))*`;
 const n = (s) => Number(String(s).replace(/,/g, ''));
 
@@ -57,6 +58,8 @@ export function parseBuffs(texts) {
           return ' ';
         });
       };
+      // Break DMG is only the break hit, and Zankou's Hunt multiplies on its own: neither adds to DMG%.
+      take(/Break DMG \+[\d.]+%|Hunt \(\+[\d.]+% DMG\)/gi, () => {});
       // "Ignores 12% Chaos RES; 24% for 20s after ...": full stacks takes the higher one.
       take(new RegExp(`ignores? (?:another )?([\\d.]+)% (${ELS}) RES(?:; ([\\d.]+)% for \\d+s)?`, 'gi'), (m) =>
         push('RES ignored', Math.max(n(m[1]), m[3] ? n(m[3]) : 0) / k, { el: m[2].toLowerCase(), res: true }),

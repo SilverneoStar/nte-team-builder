@@ -4,7 +4,8 @@ import { ENEMIES } from '../data/moves.js';
 // community from game data and tests (sources in SOURCES.md):
 //   DEF part = A / (A + enemy DEF left), where A = 600 + 6 × attacker level.
 //   A usual enemy has 600 + 6 × its level DEF, so at the same level DEF halves
-//   a hit. Mental DMG skips DEF.
+//   a hit. Beyond the Rails enemies have the DEF of enemies 10 levels lower.
+//   Mental DMG skips DEF.
 //   RES part = 1 − RES left; below zero it still helps, but less and less:
 //   1 − RES / (1 − RES).
 // Hunter's Crucible bosses have 20% RES to every element (16% to their weakness);
@@ -44,7 +45,8 @@ const p = (x) => (Number(x) || 0) / 100;
 
 /**
  * A whole combo with your stats, buffs and awakenings: average damage, CRITs included.
- * One hit = ATK (DEF or Max HP for a few moves) × % × DMG Bonus × CRIT × DEF part × RES part × Stain. Mental DMG skips DEF.
+ * One hit = ATK (DEF or Max HP for a few moves) × % × DMG Bonus × CRIT × DEF part × RES part × Stain
+ * × the few buffs that multiply on their own (Warrant, Zankou's Hunt). Mental DMG skips DEF.
  */
 export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucible', stain = false } = {}) {
   const parts = [
@@ -73,7 +75,8 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
     }, 0);
     return resPart(sum('resCut') + (stats.resCut || 0) + ignored + lowered, foe.res);
   };
-  const defFor = (id) => defPart((stats.defCut || 0) + sum('defCut') + on('defOn', id), 80, foe.level ?? 80);
+  const defFor = (id) =>
+    defPart((stats.defCut || 0) + sum('defCut') + on('defOn', id), 80, foe.defLevel ?? foe.level ?? 80);
   const more = stain ? 1 + p(stainBonus()) : 1;
   const rows = kit.moves.map(
     ([id, press, does, ratio, kind, , { mental = 0, neutral, fixedCrit, by, flat, from } = {}]) => {
@@ -82,7 +85,7 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
           .filter((b) => b.moves.includes(id))
           .reduce((t, b) => t + (b[k] || 0) * Math.min(b.max ?? 1, countOf[b.from]), 0);
       const own = shared + (stats[kind] || 0) + on('on', id) + after('dmg');
-      const grow = 1 + p(on('times', id));
+      const grow = (1 + p(on('times', id))) * (1 + p(on('lift', id)));
       const el =
         (flat ? grow : p((ratio + on('extra', id)) * grow)) *
         (1 + p(own + (neutral ? 0 : stats.element || 0) + after('element'))) *
@@ -90,7 +93,8 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
         resWith(id, 'el');
       const me = p(mental * grow) * (1 + p(own + (stats.mental || 0) + after('mental'))) * resWith(id, 'me');
       const base = flat ?? { def, hp }[by] ?? atk + stats.baseAtk * p(after('atk'));
-      const plain = base * (el * more + me);
+      const special = 1 + p(parts.reduce((n, b) => n + (b.special?.[id] ?? (Number(b.special) || 0)), 0));
+      const plain = base * (el * more + me) * special;
       const rate = Math.min(1, p(fixedCrit ?? (stats.critRate || 0) + sum('critRate') + on('crit', id)));
       const crit = plain * (1 + p((stats.critDmg || 0) + sum('critDmg') + after('critDmg')));
       const count = countOf[id];

@@ -10,6 +10,9 @@
 // stacks: RES the moves ignore per stack; el and me: the rows that count the stacks.
 // after: buffs the listed moves get when `from` is in the combo (max: how many add up).
 // defOn: DEF ignored by one move. fixedCrit (on a move): its CRIT Rate, whatever yours is.
+// special: a buff that multiplies on its own instead of adding to DMG% (Warrant, Zankou's Hunt):
+//   a number for every move, or a % for each move; what one Esper has adds up first.
+// lift: the same for +1 skill level (8% a level), on top of times.
 // three, six: what this Esper gains from having any 3, or all 6, awakenings.
 // with: more from the same source while another awakening is picked too.
 // awakenings: what each one adds to this Esper's own damage. dmg, atk, critRate, critDmg
@@ -35,6 +38,8 @@ export const MOVES = {
       ['hy', 'Redirect at 100', 'Enters Hyperempathy', 195.6, R, 1, { mental: 169.9 }],
       ['dm', 'Redirect ×3', 'Three strikes, the last one heavy', 890.6, R, 1, { mental: 846.2 }],
       ['ch', 'Hold Attack', 'Spends Condensed Emotion on a burst', 167.9, R, 1, { mental: 105.2 }],
+      // Per stack spent: from Reinx's sheet (428.69% at Lv. 10, 462.98% at Lv. 11).
+      ['ce', 'Hold Attack, each Condensed Emotion', 'The big Mental part of the burst, up to 3', 0, R, 3, { mental: 428.7 }],
       ['fr', 'Teammate’s skill', 'Her hit from off the field, instead of Hold Attack', 628.1, R, 0],
       ['ult', 'Ultimate', 'Heavy Psyche hits', 816.4, U, 1],
       // Mental: the game's skill screen in gateoo's guide says 432.84% per stack
@@ -43,16 +48,24 @@ export const MOVES = {
       // hit in two runs, 554.7% (gateoo, 3 stacks) and 554.1% (Mayonakarasu, 5).
       ['rr', 'Ultimate, each Renewed Resolve', 'Extra Mental hit; Hold Attack gives up to 3', 0, U, 3, { mental: 400.8 }],
       ['rs', 'Ultimate, each Reforged Self', 'Extra Psyche hit; teammates’ skills give up to 3', 554.4, U, 0],
+      // Discovered Check: 600% ×2, counted as Redirect Skill DMG.
+      ['dc', 'A Cycle swap that starts Nova or Stain', 'Two extra Mental hits, once every 18 seconds', 0, R, 1, { mental: 1200 }],
       ['su', 'Cycle swap', 'Pulls the enemy in and kicks', 399.8, S, 0],
     ],
-    awakenings: { A1: { resBy: { me: ['ch', 12], el: ['fr', 4] } }, A2: { critRate: 12 }, A3: {}, A4: { dmg: 20 }, A5: {}, A6: { atk: 20 } },
+    // A3: +50%, and one more hit of 36% against a single enemy.
+    awakenings: { A1: { resBy: { me: ['ch', 12], el: ['fr', 4] } }, A2: { critRate: 12 }, A3: { times: { ce: 86, fr: 86 } }, A4: { dmg: 20 }, A5: {}, A6: { atk: 20 } },
     stacks: { moves: ['ult', 'rr', 'rs'], el: 'rs', me: 'rr', per: 4, max: 5 },
     after: [
-      { from: 'ch', moves: ['ch', 'ult', 'rr', 'rs'], atk: 7.5, critDmg: 10, mental: 12 },
+      { from: 'ch', moves: ['ch', 'ce', 'ult', 'rr', 'rs'], atk: 7.5, critDmg: 10, mental: 12 },
       { from: 'fr', moves: ['ult', 'rs'], element: 8, max: 3 },
+      { from: 'dc', moves: ['re', 'ba', 'hy', 'dm', 'ch', 'ce', 'fr', 'ult', 'rr', 'rs', 'dc', 'su'], element: 20, mental: 20 },
     ],
-    three: { times: { ult: 40, rr: 40, rs: 40 } },
-    missing: 'Counted for you: the RES her stacks ignore on the Ultimate (4% each, up to 20%), Hold Attack’s buffs with three Condensed Emotion, the Psyche DMG from teammates’ skills, and the +40% on her Ultimate and its stacks once you pick 3 or more awakenings. Not counted: A3, her two extra hits after an Esper Cycle, Nova and the 6-awakening Crit DMG. Each Ultimate can spend 5 stacks of each kind at most.',
+    three: {
+      times: { ult: 40, rr: 40, rs: 40 },
+      lift: { re: 8, ba: 8, hy: 8, dm: 8, ch: 8, ce: 8, fr: 8, ult: 8, rr: 8, rs: 8 },
+    },
+    six: { critDmg: 50 },
+    missing: 'Counted for you: the RES her stacks ignore on the Ultimate (4% each, up to 20%), Hold Attack’s buffs with three Condensed Emotion, the Psyche DMG from teammates’ skills, and Psyche and Mental DMG +20% from her first passive at both stacks, while a Cycle swap starts Nova or Stain. With 3 or more awakenings: +40% on her Ultimate and its stacks, and +1 skill level. With all 6: Crit DMG +50%, for 5 stacks spent. Not counted: Nova and the hit it leaves behind. Spend 3 Condensed Emotion on Hold Attack or on teammates’ skills, not both. Each Ultimate can spend 5 stacks of each kind at most.',
   },
   exe: {
     always: { dmg: 10 },
@@ -150,7 +163,7 @@ export const MOVES = {
   },
   chaos: {
     note: 'One round: mark, Ultimate, then attack to fill Crime and hold for the big hit twice.',
-    always: { dmg: 30 },
+    always: { special: 30 }, // Warrant
     moves: [
       ['re', 'Redirect', 'Puts Warrant on up to 2 enemies', 599.7, R, 1],
       ['ult', 'Ultimate', 'Warrant again, and Crime fills fast', 1599.5, U, 1],
@@ -169,7 +182,7 @@ export const MOVES = {
       A6: {},
     },
     six: { resCut: 10 },
-    missing: 'The enemy is counted as marked with Warrant the whole time (DMG +30% with his second passive). With A6 his Ultimate fills Crime at once, so add one more Hold Attack. Seven extra seconds of Remora is the most: +300%.',
+    missing: 'The enemy is counted as marked with Warrant the whole time (+30% with his second passive), which multiplies on its own instead of adding to your DMG%. With A6 his Ultimate fills Crime at once, so add one more Hold Attack. Seven extra seconds of Remora is the most: +300%.',
   },
   lacrimosa: {
     note: 'Jelly mode: two full combos, her Ultimate and Redirect, with Nightmare ticking.',
@@ -319,7 +332,8 @@ export const MOVES = {
   },
   zankou: {
     note: 'Her basic round: hold Attack, Redirect into Illusion, hold and attack again, Redirect, then both Ultimates.',
-    always: { on: { ho: 25, h5: 25, sd: 25 } },
+    // Hunt: 25%, or 40% and always on with A1.
+    always: { special: { ho: 25, h5: 25, sd: 25 } },
     moves: [
       ['ho', 'Hold Attack', 'Lights up the stronger Redirect', 521.8, B, 1],
       ['h5', 'Attack after it', 'The fifth hit, which pulls enemies in', 515.6, B, 0],
@@ -331,7 +345,7 @@ export const MOVES = {
       ['su', 'Cycle swap', 'One hit', 399.8, S, 0],
     ],
     awakenings: {
-      A1: { on: { ho: 15, h5: 15, sd: 15, wa: 40, sc: 40, br: 40, inf: 40 } },
+      A1: { special: { ho: 15, h5: 15, sd: 15, wa: 40, sc: 40, br: 40, inf: 40 } },
       A2: { times: { inf: 150 } },
       A3: {},
       A4: { with: { A2: { times: { br: 150 } } } },
@@ -341,7 +355,7 @@ export const MOVES = {
     },
     three: { times: { br: 20, inf: 20 } },
     six: { atk: 40 },
-    missing: 'Her direct hits only. Heartwrench, Vile Ash and Scorch aren’t counted, and they’re most of what she does with few awakenings. A2 needs a Scorch or Hexed first, and A6 is counted at 20 stacks.',
+    missing: 'Hunt multiplies on its own instead of adding to your DMG%. Her direct hits only. Heartwrench, Vile Ash and Scorch aren’t counted, and they’re most of what she does with few awakenings. A2 needs a Scorch or Hexed first, and A6 is counted at 20 stacks.',
   },
   iroi: {
     note: 'Her support visit. Raise the last two to try her as the main damage.',
@@ -595,9 +609,10 @@ export const MOVES = {
   },
 };
 
+// defLevel: Beyond the Rails enemies have the DEF of enemies 10 levels lower.
 export const ENEMIES = {
   crucible: { label: 'Hunter’s Crucible', res: 20 },
   weak: { label: 'Hunter’s Crucible, weak to them', res: 16 },
-  rails: { label: 'Beyond the Rails, last stop', res: 30, level: 90 },
-  railsWeak: { label: 'Beyond the Rails, last stop, weak to them', res: 10, level: 90 },
+  rails: { label: 'Beyond the Rails, last stop', res: 30, level: 90, defLevel: 80 },
+  railsWeak: { label: 'Beyond the Rails, last stop, weak to them', res: 10, level: 90, defLevel: 80 },
 };
