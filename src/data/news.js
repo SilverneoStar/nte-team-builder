@@ -88,7 +88,13 @@ export const EVENTS = [
 export const CODES = {
   checked: 'Dec 31',
   list: [
-    { code: 'MIRTH', official: true, rewards: 'Rewards not confirmed yet', note: 'New on Dec 31. No end date known yet, so redeem it soon.' },
+    {
+      code: 'MIRTH',
+      official: true,
+      ends: '2027-01-31T00:00:00+08:00',
+      rewards: 'Annulith ×50, Fons ×20,000, Senior Hunter Guide ×3',
+      note: 'New Year gift. Until Jan 31, 2027, 0:00 (UTC+8), so Jan 30 is the last full day.',
+    },
     {
       code: 'WINTERGIFTNTE',
       official: true,
