@@ -54,18 +54,35 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
   const atk = stats.atk + stats.baseAtk * p(sum('atk') + (stats.teamAtk || 0));
   const shared = sum('dmg') + (stats.dmg || 0) + (stats.teamDmg || 0);
   const foe = ENEMIES[enemy] ?? ENEMIES.crucible;
-  const res = resPart(sum('resCut') + (stats.resCut || 0), foe.res);
+  const countOf = Object.fromEntries(kit.moves.map(([id, , , , , n]) => [id, counts[id] ?? n]));
+  const resWith = (id, row) => {
+    const s = kit.stacks;
+    const ignored = s?.moves.includes(id) ? s.per * Math.min(s.max, countOf[s[row]]) : 0;
+    const lowered = parts.reduce((t, b) => {
+      const [from, each] = b.resBy?.[row] ?? [];
+      return from ? t + Math.min(12, each * countOf[from]) : t;
+    }, 0);
+    return resPart(sum('resCut') + (stats.resCut || 0) + ignored + lowered, foe.res);
+  };
   const def = defPart(stats.defCut || 0, 80, foe.level ?? 80);
   const more = stain ? 1 + p(stainBonus()) : 1;
-  const rows = kit.moves.map(([id, press, does, ratio, kind, n, { mental = 0 } = {}]) => {
+  const rows = kit.moves.map(([id, press, does, ratio, kind, , { mental = 0 } = {}]) => {
     const own = shared + (stats[kind] || 0) + on('on', id);
+    const after = (k) =>
+      (kit.after ?? [])
+        .filter((b) => b.moves.includes(id))
+        .reduce((t, b) => t + (b[k] || 0) * Math.min(b.max ?? 1, countOf[b.from]), 0);
     const grow = 1 + p(on('times', id));
-    const el = p((ratio + on('extra', id)) * grow) * (1 + p(own + (stats.element || 0))) * def;
-    const me = p(mental * grow) * (1 + p(own + (stats.mental || 0)));
-    const plain = atk * (el * more + me) * res;
+    const el =
+      p((ratio + on('extra', id)) * grow) *
+      (1 + p(own + (stats.element || 0) + after('element'))) *
+      def *
+      resWith(id, 'el');
+    const me = p(mental * grow) * (1 + p(own + (stats.mental || 0) + after('mental'))) * resWith(id, 'me');
+    const plain = (atk + stats.baseAtk * p(after('atk'))) * (el * more + me);
     const rate = Math.min(1, p((stats.critRate || 0) + sum('critRate') + on('crit', id)));
-    const crit = plain * (1 + p((stats.critDmg || 0) + sum('critDmg')));
-    const count = counts[id] ?? n;
+    const crit = plain * (1 + p((stats.critDmg || 0) + sum('critDmg') + after('critDmg')));
+    const count = countOf[id];
     const average = plain + (crit - plain) * rate;
     return {
       id,

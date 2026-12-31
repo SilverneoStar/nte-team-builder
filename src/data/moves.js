@@ -4,9 +4,11 @@
 //   uses in the default combo, { mental, group, unit }]
 //   mental: the part of the hit that is Mental DMG, also % of ATK (skips DEF).
 // kind picks the DMG Bonus that raises it. always: passives that stay on in a fight.
+// stacks: RES the moves ignore per stack; el and me: the rows that count the stacks.
+// after: buffs the listed moves get when `from` is in the combo (max: how many add up).
 // three: what this Esper gains from having any 3 awakenings.
 // awakenings: what each one adds to this Esper's own damage. dmg, atk, critRate, critDmg
-//   and resCut count for everything; on: DMG Bonus for one move; crit: CRIT Rate for one
+//   and resCut count for everything; resBy: RES lowered by using a row, up to 12; on: DMG Bonus for one move; crit: CRIT Rate for one
 //   move; times: a bigger % of ATK for one move, by this much.
 const B = 'basic';
 const R = 'redirect';
@@ -27,18 +29,22 @@ export const MOVES = {
       ['ch', 'Hold Attack', 'Spends Condensed Emotion on a burst', 167.9, R, 1, { mental: 105.2 }],
       ['fr', 'Teammate’s skill', 'Her hit from off the field, instead of Hold Attack', 628.1, R, 0],
       ['ult', 'Ultimate', 'Heavy Psyche hits', 816.4, U, 1],
-      // Per stack at 3 stacks, without the 3-awakening bonus, RES they ignore
-      // included. Measured against her other hits in StormCars' guide (no
-      // awakenings: 3 stacks hit for 285,270 and 215,691) and Mayonakarasu's
-      // Inbound run (3 or more awakenings, 5 of each: 887,342 Mental, 513,046
-      // Psyche). The runs give 290 to 365% Mental; Psyche is from the second only.
-      ['rr', 'Ultimate, each Renewed Resolve', 'Extra Mental hit; Hold Attack gives up to 3', 0, U, 3, { mental: 325 }],
-      ['rs', 'Ultimate, each Reforged Self', 'Extra Psyche hit; teammates’ skills give up to 3', 515, U, 0],
+      // Mental: the game's skill screen in gateoo's guide says 432.84% per stack
+      // at Lv. 11, where the Ultimate is 73.4% ×6 + 441.1%; scaled to Lv. 10.
+      // Psyche: that row is off screen, so measured next to the Ultimate's last
+      // hit in two runs, 554.7% (gateoo, 3 stacks) and 554.1% (Mayonakarasu, 5).
+      ['rr', 'Ultimate, each Renewed Resolve', 'Extra Mental hit; Hold Attack gives up to 3', 0, U, 3, { mental: 400.8 }],
+      ['rs', 'Ultimate, each Reforged Self', 'Extra Psyche hit; teammates’ skills give up to 3', 554.4, U, 0],
       ['su', 'Cycle swap', 'Pulls the enemy in and kicks', 399.8, S, 0],
     ],
-    awakenings: { A1: { resCut: 12 }, A2: { critRate: 12 }, A3: {}, A4: { dmg: 20 }, A5: {}, A6: { atk: 20 } },
+    awakenings: { A1: { resBy: { me: ['ch', 12], el: ['fr', 4] } }, A2: { critRate: 12 }, A3: {}, A4: { dmg: 20 }, A5: {}, A6: { atk: 20 } },
+    stacks: { moves: ['ult', 'rr', 'rs'], el: 'rs', me: 'rr', per: 4, max: 5 },
+    after: [
+      { from: 'ch', moves: ['ch', 'ult', 'rr', 'rs'], atk: 7.5, critDmg: 10, mental: 12 },
+      { from: 'fr', moves: ['ult', 'rs'], element: 8, max: 3 },
+    ],
     three: { times: { ult: 40, rr: 40, rs: 40 } },
-    missing: 'Nobody has published what her stacks add to the Ultimate, so we worked it out from runs by StormCars and Mayonakarasu: treat it as an estimate, about 15% either way. With 3 or more awakenings picked, her Ultimate and its stacks get their +40%. The buffs of Hold Attack, A3 and the 6-awakening Crit DMG aren’t counted.',
+    missing: 'Counted for you: the RES her stacks ignore on the Ultimate (4% each, up to 20%), Hold Attack’s buffs with three Condensed Emotion, the Psyche DMG from teammates’ skills, and the +40% on her Ultimate and its stacks once you pick 3 or more awakenings. Not counted: A3, her two extra hits after an Esper Cycle, Nova and the 6-awakening Crit DMG. Each Ultimate can spend 5 stacks of each kind at most.',
   },
   exe: {
     always: { dmg: 10 },
