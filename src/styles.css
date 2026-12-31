@@ -9327,6 +9327,23 @@ th[aria-sort='descending'] .th-btn {
 .rails__named img {
   flex: none;
 }
+.rails__picks {
+  margin-top: 14px;
+}
+.rails__picks h5 {
+  margin: 0;
+  font: 700 1.1rem var(--font-display);
+}
+.rails__tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font: 700 0.75rem var(--font-body);
+  color: #fff;
+  background: #17707a;
+}
+.rails__tag--buff {
+  background: #a3650a;
+}
 .rails__clear-head {
   display: flex;
   flex-wrap: wrap;

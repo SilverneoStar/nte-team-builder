@@ -171,28 +171,65 @@ export default function RailsPage({ activeTeam }) {
             </div>
           ))}
 
+          {circle.picks && (
+            <>
+              <h4 className="crux__h">
+                Teams to try <span className="muted small rails__own">by weakness or by buff</span>
+              </h4>
+              <p className="muted small">
+                Our own matching of community teams to these bosses, not tested on them yet. Within a stop, the weakness
+                teams share no Esper, and neither do the buff teams.
+              </p>
+              {circle.picks.map((g) => (
+                <div key={g.title}>
+                  {[
+                    ['weakness', 'Weakness'],
+                    ['buff', 'Buff'],
+                  ].map(([k, label]) => (
+                    <div key={k} className="rails__picks">
+                      <h5>
+                        {g.title} <span className={`rails__tag rails__tag--${k}`}>{label}</span>
+                      </h5>
+                      <ul className="rails__list">
+                        {g[k].map((t) => (
+                          <li key={t.boss + t.team[0]} className="rails__enemy">
+                            <b>{t.boss}</b>
+                            <Espers list={t.team.map((m) => CHARACTER_BY_ID[m])} />
+                            <p className="small">{t.why}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </>
+          )}
+
           {circle.clears && (
             <>
               <h4 className="crux__h">
-                A full clear of stop 12 <span className="muted small rails__own">three teams, all 3 Seals</span>
+                Real clears of stop 12 <span className="muted small rails__own">three teams, all 3 Seals</span>
               </h4>
-              <ul className="rails__list">
-                {circle.clears.map((c, i) => (
-                  <li key={c.line} className="rails__enemy">
-                    <div className="rails__clear-head">
-                      <h5>{enemies.find((x) => x.stop === 12 && x.part === i + 1)?.name}</h5>
-                      <span className="muted small">{c.line}</span>
-                      <b>{c.time}</b>
-                    </div>
-                    <Espers list={c.team.map((m) => CHARACTER_BY_ID[m])} />
-                    <p className="small">{c.why}</p>
-                  </li>
-                ))}
-              </ul>
-              <p className="muted small">
-                {circle.clearsBy}’s run, shared with permission. We don’t know their awakenings or Arcs, so don’t expect
-                the same times.
-              </p>
+              {circle.clears.map((run) => (
+                <div key={run.by} className="rails__picks">
+                  <h5>By {run.by}</h5>
+                  <ul className="rails__list">
+                    {run.teams.map((c, i) => (
+                      <li key={c.line} className="rails__enemy">
+                        <div className="rails__clear-head">
+                          <h5>{enemies.find((x) => x.stop === 12 && x.part === i + 1)?.name}</h5>
+                          <span className="muted small">{c.line}</span>
+                          <b>{c.time}</b>
+                        </div>
+                        <Espers list={c.team.map((m) => CHARACTER_BY_ID[m])} />
+                        <p className="small">{c.why}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="muted small">{run.note}</p>
+                </div>
+              ))}
             </>
           )}
           {circle.videos && (

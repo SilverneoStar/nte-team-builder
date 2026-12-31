@@ -63,28 +63,73 @@ export const CIRCLES = [
         text: 'The team ignores 25% of every RES, Mental included. Ultimate DMG +30%.',
       },
     ],
+    // Teams to try: this site's own matching (Dec 31, 2026) of teams already in
+    // presets.js to each boss's weaknesses, or to its buff. Not tested on these
+    // bosses. Within a stop, teams of the same kind never share an Esper.
+    picks: [
+      {
+        title: 'Stops 10 and 11',
+        weakness: [
+          { boss: 'Serenetti', team: ['zankou', 'lacrimosa', 'haniel', 'sakiri'], why: 'Zankou and Sakiri are Incantation, Lacrimosa is Chaos. Her damage over time feeds Zankou’s Scorch.' },
+          { boss: 'Black Tome', team: ['akane', 'nitsa', 'blackbird', 'elyms'], why: 'Akane Rin is Lakshana, Nitsa and Blackbird are Psyche, and together they give Stain.' },
+          { boss: 'Mammon', team: ['zankou', 'linko', 'lacrimosa', 'sakiri'], why: 'Zankou and Linko cover both weaknesses, and give Hexed together.' },
+          { boss: 'Debt Collector', team: ['nitsa', 'daffodill', 'blackbird', 'iroi'], why: 'Hits both elements, and Daffodill keeps Nova going, which is Mental DMG.' },
+        ],
+        buff: [
+          { boss: 'Any boss', team: ['blackbird', 'hotori', 'fadia', 'lacrimosa'], why: 'Blackbird, Hotori and Fadia lean on their Ultimates.' },
+          { boss: 'Any boss', team: ['shinku', 'elyms', 'akane', 'iroi'], why: 'Shinku does her big damage inside her Ultimate, and Elyms’ Ultimate buffs the team.' },
+        ],
+      },
+      {
+        title: 'Stop 12',
+        weakness: [
+          { boss: 'Bopp', team: ['shinku', 'elyms', 'akane', 'iroi'], why: 'Shinku and Elyms hit its Cosmos weakness, which saves your Psyche and Incantation Espers.' },
+          { boss: 'Teehee Bear', team: ['zankou', 'linko', 'lacrimosa', 'sakiri'], why: 'Zankou and Sakiri are Incantation, with Hexed and Scorch on top.' },
+          { boss: 'Nestbound Bird', team: ['nitsa', 'daffodill', 'blackbird', 'haniel'], why: 'All four hit a weakness, and Nova adds Mental DMG. No healer.' },
+        ],
+        buff: [
+          { boss: 'Bopp', team: ['shinku', 'akane', 'zero', 'iroi'], why: 'Zero fills the Esper Cycle by himself, so the DMG +20% keeps coming back.' },
+          { boss: 'Teehee Bear', team: ['exe', 'daffodill', 'sakiri', 'haniel'], why: 'Exe and Daffodill are Chaos (+30%), and Exe’s Echoes are summons (+15%).' },
+          { boss: 'Nestbound Bird', team: ['blackbird', 'hotori', 'fadia', 'lacrimosa'], why: 'Three Espers who lean on their Ultimates (+30%), and it hits both weaknesses too.' },
+        ],
+      },
+    ],
     // A 3-Seal clear of stop 12, one team per enemy in order: a player's
     // in-game screen, used with permission (Dec 31, 2026). The reasons are this
     // site's own, from the enemies and buffs above.
-    clearsBy: 'Mayonakarasu',
     clears: [
       {
-        line: 'Inbound',
-        team: ['nitsa', 'exe', 'sakiri', 'haniel'],
-        time: '0:14',
-        why: 'Nitsa with Exe gives Nova, which is Mental DMG. Nitsa, Haniel and Sakiri all hit a weakness, and each Esper Cycle feeds this enemy’s buff.',
+        by: 'SilverStarneo',
+        note: 'The project owner’s own run, all 36 Seals. Haniel was only Lv 70.',
+        teams: [
+          { line: 'Inbound', team: ['nitsa', 'lacrimosa', 'haniel', 'sakiri'], time: '1:10', why: 'Nitsa and Lacrimosa give Nova, which is Mental DMG, and Nitsa, Haniel and Sakiri all hit a weakness.' },
+          { line: 'Midline', team: ['shinku', 'elyms', 'hathor', 'iroi'], time: '1:19', why: 'Built on the Cosmos DMG +30%. Hathor does Akane Rin’s job here: Remora for Shinku’s Charge.' },
+          { line: 'Outbound', team: ['zankou', 'daffodill', 'blackbird', 'exe'], time: '1:14', why: 'Exe, Daffodill and Blackbird hit both weaknesses and give Nova, and Zankou adds Scorch.' },
+        ],
       },
       {
-        line: 'Midline',
-        team: ['shinku', 'elyms', 'akane', 'iroi'],
-        time: '0:17',
-        why: 'None of them hits a weakness, but the buff gives Cosmos DMG +30%, which suits Shinku and Elyms. Saves your Psyche and Incantation Espers for the other two.',
-      },
-      {
-        line: 'Outbound',
-        team: ['zankou', 'daffodill', 'blackbird', 'linko'],
-        time: '0:08',
-        why: 'Daffodill and Blackbird hit both weaknesses and give Nova. Zankou adds Scorch, and Ultimates get DMG +30%.',
+        by: 'Mayonakarasu',
+        note: 'Shared with permission. We don’t know their awakenings or Arcs, so don’t expect the same times.',
+        teams: [
+          {
+            line: 'Inbound',
+            team: ['nitsa', 'exe', 'sakiri', 'haniel'],
+            time: '0:14',
+            why: 'Nitsa with Exe gives Nova, which is Mental DMG. Nitsa, Haniel and Sakiri all hit a weakness, and each Esper Cycle feeds this enemy’s buff.',
+          },
+          {
+            line: 'Midline',
+            team: ['shinku', 'elyms', 'akane', 'iroi'],
+            time: '0:17',
+            why: 'None of them hits a weakness, but the buff gives Cosmos DMG +30%, which suits Shinku and Elyms. Saves your Psyche and Incantation Espers for the other two.',
+          },
+          {
+            line: 'Outbound',
+            team: ['zankou', 'daffodill', 'blackbird', 'linko'],
+            time: '0:08',
+            why: 'Daffodill and Blackbird hit both weaknesses and give Nova. Zankou adds Scorch, and Ultimates get DMG +30%.',
+          },
+        ],
       },
     ],
     // Used with the maker's permission (project owner, Dec 31, 2026).
