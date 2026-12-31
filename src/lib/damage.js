@@ -73,7 +73,7 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
   };
   const def = defPart((stats.defCut || 0) + sum('defCut'), 80, foe.level ?? 80);
   const more = stain ? 1 + p(stainBonus()) : 1;
-  const rows = kit.moves.map(([id, press, does, ratio, kind, , { mental = 0 } = {}]) => {
+  const rows = kit.moves.map(([id, press, does, ratio, kind, , { mental = 0, neutral } = {}]) => {
     const after = (k) =>
       afters
         .filter((b) => b.moves.includes(id))
@@ -82,7 +82,7 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
     const grow = 1 + p(on('times', id));
     const el =
       p((ratio + on('extra', id)) * grow) *
-      (1 + p(own + (stats.element || 0) + after('element'))) *
+      (1 + p(own + (neutral ? 0 : stats.element || 0) + after('element'))) *
       def *
       resWith(id, 'el');
     const me = p(mental * grow) * (1 + p(own + (stats.mental || 0) + after('mental'))) * resWith(id, 'me');

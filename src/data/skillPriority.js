@@ -47,7 +47,7 @@ export const SKILL_PRIORITY = {
   iroi: p('S > U > B > P', 'Her Skill is her main healing and also hits hard.'),
   jiuyuan: p('U = B > S > P', 'Most of her damage is her Ultimate and Rose Pact Bullets.'),
   lacrimosa: p('B > S = U > P', 'Her Basic Attack scales the Nightmare damage over time.'),
-  linko: p('P > U > B > S', 'Her Support Skill level sets her Synced Strikes’ damage.'),
+  linko: p('P > U > S > B', 'Her Support Skill level sets her Synced Strikes’ damage. She has no time for Basic Attacks, so level them last.'),
   mint: p('S > B > U > P', 'Her Skill is her main damage.'),
   nanally: p('B = U > S > P', 'Most of her damage is her Basic Attacks and the enhanced ones from her Ultimate.'),
   sakiri: p('U > S > B > P', 'Her Ultimate gives most of her damage and her team ATK buff.'),

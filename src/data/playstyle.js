@@ -131,7 +131,7 @@ export const PLAYSTYLE = {
   linko: {
     points: [
       ['Synced Strikes', 'Her Redirect Skill makes the teammate you pick attack along with her and lowers the enemy’s RES to that teammate’s element. Pick your main DPS.'],
-      ['Ultimate', 'It links up to 3 teammates. Press Redirect during it to set off their strikes.'],
+      ['Ultimate', 'It links up to 3 teammates. Press Redirect during it to set off their strikes. The last burst grows 4% for each different debuff on the enemy, up to 20%, so Hexed, Stain and the like help.'],
       ['Swap early', 'Swap out during her Redirect animation, and Xiaozhen does the strike for her.'],
       ['Free follow-up', 'Every 8 seconds Xiaozhen marks an enemy; a teammate’s Redirect Skill on it triggers an extra hit.'],
       ['Hexed', 'With an Incantation teammate, Hexed follow-up damage goes up, which suits Zankou.'],

@@ -3,6 +3,7 @@
 // moves: [id, button, what it does, % of ATK at skill Lv. 10 (all hits), kind,
 //   uses in the default combo, { mental, group, unit }]
 //   mental: the part of the hit that is Mental DMG, also % of ATK (skips DEF).
+//   neutral: another element than the Esper's own, so their element DMG doesn't raise it.
 // kind picks the DMG Bonus that raises it. always: passives that stay on in a fight.
 // stacks: RES the moves ignore per stack; el and me: the rows that count the stacks.
 // after: buffs the listed moves get when `from` is in the combo (max: how many add up).
@@ -139,17 +140,49 @@ export const MOVES = {
     missing: 'The bind’s own damage over time (30% of ATK a second) and A2, A3 and A6 aren’t counted.',
   },
   linko: {
-    note: 'One visit with a strike from Xiaozhen, then her Ultimate.',
+    note: 'One visit: a strike from her Redirect, one from each teammate in her Ultimate, and Xiaozhen’s mark set off once.',
     moves: [
-      ['re', 'Redirect', 'Several hits, then a Synced Strike', 200, R, 1],
-      ['xz', 'Xiaozhen’s strike', 'When he does the strike', 399.7, S, 1],
-      ['ss', 'Linko’s own strike', 'When she’s the one you picked', 999.5, S, 0],
+      ['re', 'Redirect', 'Several hits, then a teammate’s strike', 200, R, 1],
+      ['ts', 'A teammate’s Synced Strike', 'Hits with Linko’s stats: 1 from Redirect, 3 from her Ultimate', 999.5, F, 4, { neutral: true }],
+      ['ss', 'Linko’s own strike', 'When a teammate’s skill hits the enemy Xiaozhen marked', 999.5, F, 1],
       ['ult', 'Ultimate', 'Links your team, ends in a big burst', 2307.4, U, 1],
-      ['ba', 'Attack ×5', 'The full combo', 689.9, B, 1],
+      // The burst (1,469.9%) grows 4% for each different debuff, up to 5.
+      ['db', 'Each debuff on the enemy', 'Makes that last burst 4% stronger, up to 5', 58.8, U, 2],
+      ['xz', 'Xiaozhen’s strike', 'If you don’t pick anyone in time', 399.7, F, 0],
+      ['ba', 'Attack ×5', 'Skip it: she has no time for this', 689.9, B, 0],
       ['su', 'Cycle swap', 'Xiaozhen hits an area', 399.8, S, 0],
     ],
-    awakenings: { A2: { extra: { ult: 441 } } },
-    missing: 'Your teammates’ own Synced Strikes aren’t counted here: they’re most of what she brings.',
+    awakenings: { A1: {}, A2: { extra: { ult: 441 } }, A3: {}, A4: {}, A5: {}, A6: { crit: { ts: 25, ss: 25, xz: 25 } } },
+    three: { atk: 20 },
+    missing: 'Synced Strikes count as follow-up attacks and use the element of whoever does them, so Linko’s Anima DMG doesn’t raise a teammate’s strike. Each strike also lowers the enemy’s RES to that element by 8%: type it in under Teammates’ buffs. With A3, add one more Redirect and one more strike. A1, A4, A5 and Hexed’s 10% aren’t counted.',
+  },
+  blackbird: {
+    note: 'Her witch form as the main damage: 60 Malice, first Ultimate, three rounds of Attack and Redirect, then the second Ultimate.',
+    always: { crit: { ma: 100 } },
+    moves: [
+      ['re', 'Redirect', 'Gives 40 Malice and 100 Cycle Energy, marks the enemy', 799.6, R, 1],
+      ['bi', 'Bird attack', 'Up to 5 while teammates hit the marked enemy', 399.8, R, 5],
+      ['ult', 'Ultimate', 'Witch form; team ATK +20% for 15 seconds', 840.6, U, 1],
+      ['wa', 'Attack, hits 3 to 5', 'In witch form she starts from the third hit', 1088.1, B, 3],
+      ['fd', 'Redirect after the fifth hit', 'Her strongest button', 839.6, R, 3],
+      // 40% a point at Lv. 1 (NTEBuild), 80% at Lv. 10. Checked on gateoo's
+      // footage: 128,285 extra damage for about 25 points, always at CRIT size.
+      ['ma', 'Each point of Malice spent', 'Extra damage on her witch form’s hits; always hits like a CRIT', 80, B, 60],
+      ['u2', 'Ultimate again', 'Ends the witch form', 1259.3, U, 1],
+      ['su', 'Cycle swap', 'Gives 20 Malice with her second passive', 399.8, S, 0],
+    ],
+    after: [{ from: 'ult', moves: ['wa', 'fd', 'ma', 'u2'], atk: 20 }],
+    awakenings: {
+      A1: { times: { fd: 150 } },
+      A2: { times: { re: 100 } },
+      A3: { times: { ma: 50 } },
+      A4: { after: [{ from: 'ult', moves: ['wa', 'fd', 'ma', 'u2'], dmg: 12 }] },
+      A5: { resCut: 8 },
+      A6: { after: [{ from: 'ult', moves: ['wa', 'fd', 'ma', 'u2'], element: 25 }] },
+    },
+    three: { times: { ult: 100, u2: 50 } },
+    six: { critDmg: 30 },
+    missing: 'As a support, keep Redirect, the bird attacks and both Ultimates, and set the rest to 0. The damage of each Malice point is worked out from one video, so treat it as an estimate. Her Nova damage (20% of what the enemy took) and her Hold Attack aren’t counted.',
   },
   zero: {
     note: 'The usual quick visit: two buttons and out.',

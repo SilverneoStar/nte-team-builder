@@ -113,8 +113,8 @@ export const SKILLS = {
   blackbird: {
     combat: [
       s(B, 'Fleeting Shadow', 'Five-hit Psyche combo with Chain Cage that builds Malice.'),
-      s(R, 'Netherplume Rite', 'Marks targets with Forsaken Feather so birds attack them over time.'),
-      s(U, 'Requies Animarum', 'Witch form: heavy Psyche damage, team ATK and hitstun immunity.'),
+      s(R, 'Netherplume Rite', 'Fills the Esper Cycle (100), gives 40 Malice and marks targets with Forsaken Feather for 15s: while teammates hit a marked target, a bird attacks it for 400% at Lv 10, once every 2s and up to 5 times.'),
+      s(U, 'Requies Animarum', 'Witch form for 16s (the timer stops while she’s swapped out): heavy Psyche damage, team ATK +20% for 15s and hitstun immunity. Cast it again to end the form with a bigger hit.'),
       s(S, 'Judgment Upon Me', 'Becomes the Lonesome Bird for Psyche damage and Malice.'),
     ],
     life: [
@@ -228,7 +228,7 @@ export const SKILLS = {
     combat: [
       s(B, 'Poltergeist CQC', 'Five-hit Anima combo that builds Modulation for synced follow-ups.'),
       s(R, 'Full-Frequency Pulse', 'Multi-hit channel, then Xiaozhen or an ally makes a synced strike.'),
-      s(U, 'Oversync', 'Resonance Field that syncs up to 3 allies and ends in an area burst.'),
+      s(U, 'Oversync', 'Resonance Field that syncs up to 3 allies and ends in an area burst, 4% stronger for each different debuff on the target (up to 20%).'),
       s(S, 'Spectral Cross', 'Xiaozhen hits an area and sets up synced ally strikes.'),
     ],
     life: [

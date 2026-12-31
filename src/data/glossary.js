@@ -246,7 +246,7 @@ export const GLOSSARY = [
   {
     term: 'Synced Strike',
     category: 'Skills & kit',
-    text: 'A hit a teammate makes together with the active character, set up by Linko’s skills. Each one counts as the triggering character’s element, so it can feed reactions and element buffs.',
+    text: 'A hit a teammate makes together with the active character, set up by Linko’s skills. It hits with Linko’s stats and her Support Skill level, whoever makes it, so teammates’ Support Skills don’t need levels for it. Each one counts as the triggering character’s element, so it can feed reactions and element buffs.',
     related: ['Follow-up Attack'],
   },
   {
@@ -316,7 +316,7 @@ export const GLOSSARY = [
     text: 'Words Baicang writes on the battlefield. His Ultimate’s domain (a lasting area) creates them to deal damage or heal, and his Support Skill writes Silence, which with awakening A1 strengthens his next Skill. A Power Word that lands on a Scorched target (an enemy burning from the Scorch reaction) adds another Scorch. Awakening A2 gives ATK per Power Word and A3 lets him keep up to 4.',
     related: ['Scorch'] },
   { term: 'Malice', who: ['blackbird'], category: 'Esper mechanics',
-    text: 'Blackbird’s resource. Her Basic Attack and Support Skill build it (Passive 2 adds 20 per Support Skill), and her bigger attacks spend it. With awakening A3, every attack that consumes Malice deals 50% more damage.' },
+    text: 'Blackbird’s resource. Her Basic Attack and Support Skill build it (Passive 2 adds 20 per Support Skill), and her bigger attacks spend it. Each point spent adds about 80% of her ATK as damage at Lv 10. With awakening A3, every attack that consumes Malice deals 50% more damage.' },
   { term: 'Forsaken Feather', who: ['blackbird'], category: 'Esper mechanics',
     text: 'The mark Blackbird’s Redirect Skill puts on enemies. Her birds keep attacking marked enemies over time, so it’s damage that carries on while she does other things.' },
   { term: 'Witch form', also: 'Lonesome Bird', who: ['blackbird'], category: 'Esper mechanics',
