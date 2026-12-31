@@ -7,6 +7,9 @@
 // caller). Heuristic, written against this site's wording.
 
 const ELS = 'Cosmos|Anima|Incantation|Chaos|Psyche|Lakshana|Mental';
+// A name right before the match ("Underboss DMG +100%", "Divide by Zero Crit Rate +50%"): only those hits.
+const named = (m) =>
+  /(?:\b(?!Team\b|Universal\b|Esper\b|All\b)[A-Z][\w-]+|auto-attack|extra) $/.test(m.at(-1).slice(0, m.at(-2)));
 const MOVES =
   /(Basic Attack|Skill|Ultimate|Charged|Plunge|Dodge|summon|Digital Echo|Redirect|follow-up|Canon Chorus|Heavy)/i;
 const LIST = `(?:${ELS})(?:(?:, and |, | and )(?:${ELS}))*`;
@@ -48,9 +51,22 @@ export function parseBuffs(texts) {
         );
       const multi = /(each|per stack|stacks?|every)/i.test(all);
       const k = multi ? stacksOf(all) : 1;
+      // "+1% per stack, up to 15%": full stacks is the 15%. Not when it takes defeated or several enemies.
+      const most =
+        k === 1 &&
+        /\b(?:per|each|every)\b/i.test(all) &&
+        !/per (?:defeated|[^,]*Pact target)/i.test(all) &&
+        all.match(/up to ([\d.]+)%/i);
       const part = MOVES.test(s.replace(/after (casting|using|the wearer casts|landing)[^,.;]*/gi, ''));
       const push = (stat, value, extra = {}) =>
-        value > 0 && out.push({ stat, value: Math.round(value * k * 10) / 10, squad, note: s, ...extra });
+        value > 0 &&
+        out.push({
+          stat,
+          value: Math.round(Math.max(value * k, most ? n(most[1]) : 0) * 10) / 10,
+          squad,
+          note: s,
+          ...extra,
+        });
       let rest = s;
       const take = (re, fn) => {
         rest = rest.replace(re, (...m) => {
@@ -82,13 +98,16 @@ export function parseBuffs(texts) {
       if (/DEF/.test(all)) take(/ignores? another ([\d.]+)%(?! \w* ?RES)/gi, (m) => push('DEF ignored', n(m[1]) / k));
       take(
         new RegExp(
-          `(${ELS}) (?:Esper Ability )?DMG(?: Bonus)?(?: (?:from|dealt by|against) [^+.;]*?)? \\+([\\d.]+)%|\\+([\\d.]+)% (${ELS}) DMG`,
+          `(${LIST}) (?:Esper Ability )?DMG(?: Bonus)?(?: (?:from|dealt by|against) [^+.;]*?)? \\+([\\d.]+)%|\\+([\\d.]+)% (${ELS}) DMG`,
           'gi',
         ),
-        (m) => push('DMG%', n(m[2] ?? m[3]), { el: (m[1] ?? m[4]).toLowerCase(), part }),
+        (m) => {
+          for (const el of (m[1] ?? m[4]).match(new RegExp(ELS, 'gi')))
+            push('DMG%', n(m[2] ?? m[3]), { el: el.toLowerCase(), part });
+        },
       );
       take(/Crit(?:ical)? Rate (?:\+|by )([\d.]+)%|\+([\d.]+)% Crit(?:ical)? Rate/gi, (m) =>
-        push('CRIT Rate', n(m[1] ?? m[2])),
+        push('CRIT Rate', n(m[1] ?? m[2]), { part: named(m) }),
       );
       take(/Crit(?:ical)? DMG (?:\+|by )([\d.]+)%|\+([\d.]+)% Crit(?:ical)? DMG/gi, (m) =>
         // "Ultimate CRIT DMG +22%" only covers those hits.
@@ -97,9 +116,13 @@ export function parseBuffs(texts) {
         }),
       );
       take(/(?:^|[^\w])ATK (?:\+|by )([\d.]+)%|\+([\d.]+)% ATK/g, (m) => push('ATK%', n(m[1] ?? m[2])));
-      take(/Max HP (?:\+|by )([\d.]+)%|(?:^|[^\w])HP (?:\+|by )([\d.]+)%/g, (m) => push('HP%', n(m[1] ?? m[2])));
+      take(/Max HP (?:\+|by )([\d.]+)%(?! of)|(?:^|[^\w])HP (?:\+|by )([\d.]+)%(?! of)/g, (m) =>
+        push('HP%', n(m[1] ?? m[2])),
+      );
       take(/(?:DMG(?: Bonus)?|DMG dealt) (?:\+|by )([\d.]+)%|\+([\d.]+)% DMG|([\d.]+)% DMG Bonus/g, (m) =>
-        push('DMG%', n(m[1] ?? m[2] ?? m[3]), { part }),
+        push('DMG%', n(m[1] ?? m[2] ?? m[3]), {
+          part: part || named(m),
+        }),
       );
     }
   }

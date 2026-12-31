@@ -12,7 +12,9 @@
 // defOn: DEF ignored by one move. fixedCrit (on a move): its CRIT Rate, whatever yours is.
 // special: a buff that multiplies on its own instead of adding to DMG% (Warrant, Zankou's Hunt):
 //   a number for every move, or a % for each move; what one Esper has adds up first.
-// lift: the same for +1 skill level (8% a level), on top of times.
+// Any 3 awakenings also give Basic Attack, Redirect and Ultimate +1 skill level (LEVEL_UP),
+//   so moves of those kinds and follow-ups grow; fixed: moves that don't (passives, say).
+//   flatLevel: this Esper's 3 awakenings give no skill level.
 // three, six: what this Esper gains from having any 3, or all 6, awakenings.
 // with: more from the same source while another awakening is picked too.
 // awakenings: what each one adds to this Esper's own damage. dmg, atk, critRate, critDmg
@@ -28,9 +30,13 @@ const X = 'other';
 
 export const KIND_LABEL = { basic: 'Basic Attack', redirect: 'Redirect Skill', ultimate: 'Ultimate', support: 'Support Skill', followup: 'Follow-up Attack' };
 
+// One skill level in %: 432.84 / 400.78 and 215.9 / 200 from Lv. 10 to 11.
+export const LEVEL_UP = 8;
+
 export const MOVES = {
   nitsa: {
     always: { atk: 7.5 },
+    fixed: ['dc'],
     note: 'Her full loop as the main damage: fill to 100, Hyperempathy, three strikes, the burst, then her Ultimate.',
     moves: [
       ['re', 'Redirect', 'Gives 30 Scattered Thoughts', 598.8, R, 2],
@@ -60,12 +66,9 @@ export const MOVES = {
       { from: 'fr', moves: ['ult', 'rs'], element: 8, max: 3 },
       { from: 'dc', moves: ['re', 'ba', 'hy', 'dm', 'ch', 'ce', 'fr', 'ult', 'rr', 'rs', 'dc', 'su'], element: 20, mental: 20 },
     ],
-    three: {
-      times: { ult: 40, rr: 40, rs: 40 },
-      lift: { re: 8, ba: 8, hy: 8, dm: 8, ch: 8, ce: 8, fr: 8, ult: 8, rr: 8, rs: 8 },
-    },
+    three: { times: { ult: 40, rr: 40, rs: 40 } },
     six: { critDmg: 50 },
-    missing: 'Counted for you: the RES her stacks ignore on the Ultimate (4% each, up to 20%), Hold Attack’s buffs with three Condensed Emotion, the Psyche DMG from teammates’ skills, and Psyche and Mental DMG +20% from her first passive at both stacks, while a Cycle swap starts Nova or Stain. With 3 or more awakenings: +40% on her Ultimate and its stacks, and +1 skill level. With all 6: Crit DMG +50%, for 5 stacks spent. Not counted: Nova and the hit it leaves behind. Spend 3 Condensed Emotion on Hold Attack or on teammates’ skills, not both. Each Ultimate can spend 5 stacks of each kind at most.',
+    missing: 'Counted for you: the RES her stacks ignore on the Ultimate (4% each, up to 20%), Hold Attack’s buffs with three Condensed Emotion, the Psyche DMG from teammates’ skills, and Psyche and Mental DMG +20% from her first passive at both stacks, while a Cycle swap starts Nova or Stain. With 3 or more awakenings: +40% on her Ultimate and its stacks. With all 6: Crit DMG +50%, for 5 stacks spent. Not counted: Nova and the hit it leaves behind. Spend 3 Condensed Emotion on Hold Attack or on teammates’ skills, not both. Each Ultimate can spend 5 stacks of each kind at most.',
   },
   exe: {
     always: { dmg: 10 },
@@ -79,9 +82,12 @@ export const MOVES = {
     ],
     awakenings: { A1: { dmg: 20 }, A2: { atk: 20 }, A3: { resCut: 15 }, A4: { dmg: 10, on: { ec: 30 } }, A5: {}, A6: {} },
     three: { with: { A2: { atk: 10 } } },
-    missing: 'Echoes cost 10 Frames each. The most each button can make: Redirect 5 (10 during his Ultimate), Ultimate 10, Cycle swap or a counter 1 (3 during his Ultimate), the 5th Attack 1. Change the Echo number to what you manage. A2 is counted at SS, or at SSS with 3 or more awakenings, when his Rating stops dropping.',
+    // Ω Rating.
+    six: { with: { A2: { atk: 50 } } },
+    missing: 'Echoes cost 10 Frames each. The most each button can make: Redirect 5 (10 during his Ultimate), Ultimate 10, Cycle swap or a counter 1 (3 during his Ultimate), the 5th Attack 1. Change the Echo number to what you manage. A2 is counted at SS, at SSS with 3 or more awakenings, when his Rating stops dropping, and at Ω (another +50%) with all 6. The shockwave from A5 isn’t counted.',
   },
   akane: {
+    fixed: ['rm'],
     note: 'Her Ultimate window: mark the enemy, fill String Energy twice, end with the second Ultimate.',
     moves: [
       ['ult', 'Ultimate', 'First hit; ATK +20% for 20 seconds', 1295, U, 1],
@@ -240,6 +246,7 @@ export const MOVES = {
       ['su', 'Cycle swap', 'A curving bullet', 399.8, S, 0],
     ],
     awakenings: { A1: { atk: 5 }, A4: { times: { pa: 50 } }, A5: { dmg: 8 } },
+    six: { resCut: 10 },
     missing: 'The bind’s own damage over time (30% of ATK a second) and A2, A3 and A6 aren’t counted.',
   },
   linko: {
@@ -257,6 +264,8 @@ export const MOVES = {
     ],
     awakenings: { A1: {}, A2: { extra: { ult: 441 } }, A3: {}, A4: {}, A5: {}, A6: { crit: { ts: 25, ss: 25, xz: 25 } } },
     three: { atk: 20 },
+    // Inside her Resonance Field; a teammate's own strike only gains it if they are Anima or Incantation.
+    six: { after: [{ from: 'ult', moves: ['re', 'ss', 'xz', 'ba', 'su'], element: 30 }] },
     missing: 'Synced Strikes count as follow-up attacks and use the element of whoever does them, so Linko’s Anima DMG doesn’t raise a teammate’s strike. Each strike also lowers the enemy’s RES to that element by 8%: type it in under Teammates’ buffs. With A3, add one more Redirect and one more strike. A1, A4, A5 and Hexed’s 10% aren’t counted.',
   },
   blackbird: {
@@ -369,7 +378,7 @@ export const MOVES = {
     ],
     after: [{ from: 're', moves: ['ult', 'su', 'ba', 'ho'], atk: 20 }],
     awakenings: { A1: {}, A2: {}, A3: {}, A4: {}, A5: { atk: 15 }, A6: {} },
-    six: { critDmg: 25 },
+    six: { critDmg: 25, dmg: 15, critRate: 5 },
     missing: 'Her held Redirect, the lambs that replace teammates, A2 and the Ultimate’s damage over time aren’t counted.',
   },
   adler: {
@@ -439,6 +448,7 @@ export const MOVES = {
     missing: 'His own ATK +20% isn’t added, so check that the ATK you type includes it. Scorch, his doubled Scorch and the execute under 10% HP (5% for bosses) aren’t counted, and Scorch is a big part of his damage. A2 is counted at 4 stacks, A6 as if everything lands during his Ultimate.',
   },
   chiz: {
+    flatLevel: true,
     note: 'Full Grain, then her Ultimate and all three Redirects. Each Redirect adds damage equal to the Grain she holds.',
     moves: [
       ['ult', 'Ultimate', 'Opens the Grain Market for 7 seconds', 1000.1, U, 1],

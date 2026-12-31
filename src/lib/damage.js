@@ -1,4 +1,4 @@
-import { ENEMIES } from '../data/moves.js';
+import { ENEMIES, LEVEL_UP } from '../data/moves.js';
 
 // The parts of the game's damage formula the tools need, worked out by the
 // community from game data and tests (sources in SOURCES.md):
@@ -77,6 +77,11 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
   };
   const defFor = (id) =>
     defPart((stats.defCut || 0) + sum('defCut') + on('defOn', id), 80, foe.defLevel ?? foe.level ?? 80);
+  // +1 skill level from any 3 awakenings.
+  const lift = (id, kind) =>
+    awake.length >= 3 && !kit.flatLevel && !['support', 'other'].includes(kind) && !kit.fixed?.includes(id)
+      ? 1 + p(LEVEL_UP)
+      : 1;
   const more = stain ? 1 + p(stainBonus()) : 1;
   const rows = kit.moves.map(
     ([id, press, does, ratio, kind, , { mental = 0, neutral, fixedCrit, by, flat, from } = {}]) => {
@@ -85,7 +90,7 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
           .filter((b) => b.moves.includes(id))
           .reduce((t, b) => t + (b[k] || 0) * Math.min(b.max ?? 1, countOf[b.from]), 0);
       const own = shared + (stats[kind] || 0) + on('on', id) + after('dmg');
-      const grow = (1 + p(on('times', id))) * (1 + p(on('lift', id)));
+      const grow = (1 + p(on('times', id))) * lift(id, kind);
       const el =
         (flat ? grow : p((ratio + on('extra', id)) * grow)) *
         (1 + p(own + (neutral ? 0 : stats.element || 0) + after('element'))) *

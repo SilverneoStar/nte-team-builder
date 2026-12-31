@@ -318,10 +318,10 @@ export default function DamageSim() {
 
       <Fold title="What’s counted, and what isn’t">
         <p className="muted small">
-          {kit.missing} Skills at Lv. 10, you at Lv. 80 and the enemy at Lv.{' '}
-          {(ENEMIES[s.enemy] ?? ENEMIES.crucible).level ?? 80}, one target, not broken. Esper Cycle damage and
-          teammates’ hits aren’t counted, and Arc or Cartridge effects that only work in a fight aren’t added for you:
-          type them in above. Use it to compare builds, not to predict exact numbers.
+          {kit.missing} Skills at Lv. 10 (one higher with 3 awakenings, where the game gives it), you at Lv. 80 and the
+          enemy at Lv. {(ENEMIES[s.enemy] ?? ENEMIES.crucible).level ?? 80}, one target, not broken. Esper Cycle damage
+          and teammates’ hits aren’t counted, and Arc or Cartridge effects that only work in a fight aren’t added for
+          you: type them in above. Use it to compare builds, not to predict exact numbers.
         </p>
       </Fold>
     </section>
