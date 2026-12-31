@@ -137,7 +137,7 @@ export const CIRCLES = [
       },
       {
         by: 'Mayonakarasu',
-        note: 'Shared with permission. We don’t know their awakenings or Arcs, so don’t expect the same times. The videos are slower runs with the same teams.',
+        note: 'Shared with permission. We don’t know their awakenings or Arcs, so don’t expect the same times.',
         teams: [
           {
             line: 'Inbound',
