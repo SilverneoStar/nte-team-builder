@@ -21,6 +21,7 @@ import SharePanel from './components/SharePanel.jsx';
 import PickDialog from './components/PickDialog.jsx';
 import TeamSlots from './components/TeamSlots.jsx';
 import TeamTabs from './components/TeamTabs.jsx';
+import { TeamPress } from './components/PressCard.jsx';
 import Mascot from './components/Mascot.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { lazyPage } from './lib/lazyPage.js';
@@ -258,6 +259,7 @@ export default function App() {
             </p>
 
             <Analysis analysis={analysis} members={active.members} loadouts={loadouts} onFill={fillValues} />
+            <TeamPress members={active.members} />
             <SharePanel team={active} dispatch={dispatch} />
           </div>
 

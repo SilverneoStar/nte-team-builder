@@ -42,6 +42,8 @@ import { CommunityAwaken } from './CommunityAlt.jsx';
 import BetaHidden from './BetaHidden.jsx';
 import LeakSection from './LeakSection.jsx';
 import { PLAYSTYLE } from '../data/playstyle.js';
+import Plain from './Plain.jsx';
+import PressCard from './PressCard.jsx';
 import { BETA, isBeta, setShowBeta, useShowBeta } from '../lib/betaInfo.js';
 
 // One Esper's page: art, info and tabs.
@@ -135,15 +137,19 @@ export default function CharacterDetail({
         )}
       </dl>
 
+      <PressCard character={c} />
+
       {PLAYSTYLE[c.id] && (
         <section className="playstyle">
-          <h3 className="mini-title">How to play</h3>
+          <h3 className="mini-title">How to play, in detail</h3>
           <p className="muted small">{PLAYSTYLE[c.id].source}</p>
           <dl className="playstyle__list">
             {PLAYSTYLE[c.id].points.map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
-                <dd>{v}</dd>
+                <dd>
+                  <Plain id={c.id}>{v}</Plain>
+                </dd>
               </div>
             ))}
           </dl>

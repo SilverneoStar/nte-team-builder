@@ -313,7 +313,7 @@ export const GLOSSARY = [
   { term: 'Crescendo', who: ['aurelia'], category: 'Esper mechanics',
     text: 'Aurelia’s Passive 2 stacks: each jellyfish blast that hits gives ATK +1% for 5s, up to 10 stacks. Awakening A6 raises the cap to 20 and grants 10 at once when she casts Cadenza Aria.' },
   { term: 'Power Word', who: ['baicang'], category: 'Esper mechanics',
-    text: 'Words Baicang writes on the battlefield. Her Ultimate’s domain (a lasting area) creates them to deal damage or heal, and her Support Skill writes Silence, which with awakening A1 strengthens her next Skill. A Power Word that lands on a Scorched target (an enemy burning from the Scorch reaction) adds another Scorch. Awakening A2 gives ATK per Power Word and A3 lets her keep up to 4.',
+    text: 'Words Baicang writes on the battlefield. His Ultimate’s domain (a lasting area) creates them to deal damage or heal, and his Support Skill writes Silence, which with awakening A1 strengthens his next Skill. A Power Word that lands on a Scorched target (an enemy burning from the Scorch reaction) adds another Scorch. Awakening A2 gives ATK per Power Word and A3 lets him keep up to 4.',
     related: ['Scorch'] },
   { term: 'Malice', who: ['blackbird'], category: 'Esper mechanics',
     text: 'Blackbird’s resource. Her Basic Attack and Support Skill build it (Passive 2 adds 20 per Support Skill), and her bigger attacks spend it. With awakening A3, every attack that consumes Malice deals 50% more damage.' },

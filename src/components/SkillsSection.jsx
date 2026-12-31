@@ -6,6 +6,7 @@ import { PASSIVES } from '../data/passives.js';
 import BetaHidden from './BetaHidden.jsx';
 import { isBeta, useShowBeta } from '../lib/betaInfo.js';
 import StatText from './StatText.jsx';
+import { NameList } from './Plain.jsx';
 import SkillOrder from './SkillOrder.jsx';
 import { SKILL_PRIORITY } from '../data/skillPriority.js';
 import SkillIcon, { SkillIconCredit } from './SkillIcon.jsx';
@@ -75,7 +76,7 @@ export default function SkillsSection({ character }) {
                   </b>
                   {sk.summary && (
                     <span>
-                      <StatText>{sk.summary}</StatText>
+                      <StatText id={character.id}>{sk.summary}</StatText>
                     </span>
                   )}
                 </span>
@@ -108,7 +109,7 @@ export default function SkillsSection({ character }) {
                       ))}
                   </b>
                   <span>
-                    <StatText>{ps.text}</StatText>
+                    <StatText id={character.id}>{ps.text}</StatText>
                   </span>
                 </span>
               </li>
@@ -128,7 +129,7 @@ export default function SkillsSection({ character }) {
                 <SkillIcon character={character.id} k="core" />
                 {pas.core.name}.
               </b>{' '}
-              <StatText>{pas.core.text}</StatText>
+              <StatText id={character.id}>{pas.core.text}</StatText>
             </p>
           </>
         )}
@@ -152,6 +153,7 @@ export default function SkillsSection({ character }) {
             </ol>
           </>
         )}
+        <NameList character={character} />
         <SkillIconCredit character={character.id} />
       </section>
 

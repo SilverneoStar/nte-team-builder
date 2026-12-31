@@ -1,0 +1,233 @@
+/* What to press, and the game's names with a plain tag and a note */
+.term button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted var(--accent);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  cursor: help;
+}
+.term button:hover,
+.term button[aria-expanded='true'] {
+  color: var(--accent);
+}
+.term__kind {
+  color: var(--accent);
+  font-size: 0.92em;
+}
+.term__note {
+  position: fixed;
+  z-index: 60;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.term__note b {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--fg);
+}
+.term__note i,
+.names dt i {
+  margin-left: 4px;
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.86em;
+}
+.changes {
+  margin: 14px 0;
+}
+.changes h4 {
+  margin: 0 0 6px;
+}
+.changes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.changes li {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.changes li > b {
+  color: var(--fg);
+}
+.changes em {
+  font-style: normal;
+  color: var(--accent);
+}
+.changes em::after {
+  content: ': ';
+}
+.names {
+  margin-top: 22px;
+}
+.names dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 0 26px;
+  margin: 0 0 12px;
+}
+.names dl > div {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.names dt {
+  color: var(--fg);
+  font-weight: 600;
+}
+.names dd {
+  margin: 2px 0 0;
+}
+:root[data-theme='dark'] .term__note {
+  background: #1a1f2c;
+}
+.press {
+  margin-bottom: 22px;
+}
+.press__job {
+  font-size: 1.08rem;
+  margin: 0 0 12px;
+}
+.press__steps {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.press__step {
+  --k: var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 11px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--k);
+}
+.press__step b {
+  color: var(--fg);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.press__step span {
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.press__step em {
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+.press__step--swap {
+  --k: #f2a93b;
+}
+.press__step--skill {
+  --k: var(--accent);
+}
+.press__step--ult {
+  --k: #e0528f;
+}
+.press__remember {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.press__remember b {
+  color: var(--accent);
+}
+.press__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 8px 0 0;
+}
+
+.teampress {
+  margin: 22px 0;
+  padding: 18px;
+}
+.teampress__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.teampress__row {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.teampress__who {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.teampress__who img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+.teampress__who b {
+  display: block;
+  color: var(--fg);
+}
+.teampress__who:hover b {
+  color: var(--accent);
+}
+.teampress .press__steps {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .teampress {
+    padding: 14px;
+  }
+  .teampress__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .press__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* This site's sizes */
+.press {
+  margin: 14px 0 20px;
+}
+.press p {
+  margin: 0 0 10px;
+}
+.changes h4 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+}
+.teampress.share {
+  margin: 0;
+}
+.teampress h2 {
+  margin: 0;
+}
