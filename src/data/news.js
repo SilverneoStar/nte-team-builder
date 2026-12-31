@@ -81,12 +81,14 @@ export const EVENTS = [
 ];
 
 // Redeem codes. official: announced by the game (WINTERGIFTNTE: the official
-// holiday card, passed on by the project owner, Dec 24, 2026); the others are from
+// holiday card, passed on by the project owner, Dec 24, 2026; MIRTH: @NTE_GL on X,
+// passed on by the project owner, Dec 31, 2026); the others are from
 // trackers that disagree, so the page says they're only worth a try. ends: when a
 // code drops off the page.
 export const CODES = {
-  checked: 'Dec 24',
+  checked: 'Dec 31',
   list: [
+    { code: 'MIRTH', official: true, rewards: 'Rewards not confirmed yet', note: 'New on Dec 31. No end date known yet, so redeem it soon.' },
     {
       code: 'WINTERGIFTNTE',
       official: true,
