@@ -270,7 +270,7 @@ export const MOVES = {
     },
     three: { times: { ult: 100, u2: 50 } },
     six: { critDmg: 30 },
-    missing: 'As a support, keep Redirect, the bird attacks and both Ultimates, and set the rest to 0. The damage of each Malice point is worked out from one video, so treat it as an estimate. Her Nova damage (20% of what the enemy took) and her Hold Attack aren’t counted.',
+    missing: 'As a support, keep Redirect, the bird attacks and both Ultimates, and set the rest to 0. The damage of each Malice point is an estimate from one video and NTEBuild; Kaiden’s table lists about a quarter of it. Her Nova damage (20% of what the enemy took) and her Hold Attack aren’t counted.',
   },
   zero: {
     note: 'The usual quick visit: two buttons and out.',
@@ -282,6 +282,7 @@ export const MOVES = {
     ],
     always: { on: { ult: 25 } },
     awakenings: { A3: { crit: { ult: 50 } }, A4: { on: { ult: 25 } }, A5: { atk: 10 } },
+    six: { atk: 12 },
     missing: 'Extra damage against enemies below Zero’s level (Redirect and A1, A6) isn’t counted. A4 is counted at its most.',
   },
   shinku: {
@@ -312,7 +313,7 @@ export const MOVES = {
     },
     three: { on: { ta: 30, sd: 30, cj: 30, dv: 30 } },
     six: { critRate: 10, defCut: 15 },
-    missing: 'Surging Crimson’s own DMG +30% comes from a launch guide (July): the game text gives no number, so it may have changed. Nanally’s faster Blossom can give up to 10 Charge hits. A4 is counted at 16 stacks. The 50% extra Ultimate DMG against non-bosses isn’t counted.',
+    missing: 'Nanally’s faster Blossom can give up to 10 Charge hits. A4 is counted at 16 stacks. The 50% extra Ultimate DMG against non-bosses isn’t counted.',
   },
   zankou: {
     note: 'Her basic round: hold Attack, Redirect into Illusion, hold and attack again, Redirect, then both Ultimates.',
@@ -338,7 +339,7 @@ export const MOVES = {
     },
     three: { times: { br: 20, inf: 20 } },
     six: { atk: 40 },
-    missing: 'Her direct hits only. Heartwrench, Vile Ash and Scorch aren’t counted, and they’re most of what she does with few awakenings. Hunt’s DMG +25% outside Illusion comes from a launch guide (August). A2 needs a Scorch or Hexed first, and A6 is counted at 20 stacks.',
+    missing: 'Her direct hits only. Heartwrench, Vile Ash and Scorch aren’t counted, and they’re most of what she does with few awakenings. A2 needs a Scorch or Hexed first, and A6 is counted at 20 stacks.',
   },
   iroi: {
     note: 'Her support visit. Raise the last two to try her as the main damage.',
@@ -353,7 +354,7 @@ export const MOVES = {
     after: [{ from: 're', moves: ['ult', 'su', 'ba', 'ho'], atk: 20 }],
     awakenings: { A1: {}, A2: {}, A3: {}, A4: {}, A5: { atk: 15 }, A6: {} },
     six: { critDmg: 25 },
-    missing: 'Her held Redirect, the lambs that replace teammates, A2 and the Ultimate’s damage over time aren’t counted. The team’s ATK +20% (of Iroi’s Base ATK) comes from a launch guide (July): current pages show the buff without a number.',
+    missing: 'Her held Redirect, the lambs that replace teammates, A2 and the Ultimate’s damage over time aren’t counted.',
   },
 };
 

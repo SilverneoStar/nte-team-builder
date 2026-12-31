@@ -52,20 +52,20 @@ export const AWAKENINGS = {
     ['False Origin', 'Retribution instantly refills Crime to its cap.'],
   ),
   chiz: a(
-    ['Sun, Sun… speak to me!', 'Grain and grain loan storage +25%.'],
+    ['Sun, Sun… speak to me!', 'Grain and grain loan storage +10%.'],
     ['Fireworks in Silence', 'Earns 10% of current grain as interest per second in surplus.'],
     ['If There Were No Rainy Days', 'Grain price rise chance +50%.'],
     ['To Riceball, Bandage, Fons', 'Grain gain efficiency +20%.'],
     ['Blank Diary Pages', 'Entering combat fills grain to its storage limit.'],
-    ['Thirty-Three Days', 'Grain’s extra Cosmos DMG +20%.'],
+    ['Thirty-Three Days', 'Grain’s extra Cosmos DMG +15%.'],
   ),
   daffodill: a(
     ['Eye', 'Each Support Skill cast raises Resonance DMG by 100% and Break by 250%.'],
     ['Mechanical March', 'A failed Phantom Step counter still Breaks and fully charges Ultimate.'],
-    ['Assembly of Creations', 'Insight is kept and stacks up to 3.'],
+    ['Assembly of Creations', 'Insight stays until the target is defeated or leaves combat, and stacks up to 2.'],
     ['In Concealment', 'Break DMG +15% per Insight stack when an enemy is Broken.'],
     ['Perfect Truth', 'One extra Break hit per Insight stack.'],
-    ['Bloom in the Lake', 'All DMG dealt +15%.'],
+    ['Bloom in the Lake', 'Her DMG ignores 15% of the target’s DEF.'],
   ),
   edgar: a(
     ['Anomaly-Loving Observer', 'Gains a Key of Truth whenever a teammate casts a Support Skill.'],
@@ -84,7 +84,7 @@ export const AWAKENINGS = {
     ['Bringer of Love and Death', 'Destructive Experience hits up to 10 targets.'],
   ),
   haniel: a(
-    ['New here! Genius transfer student reporting in!', 'Paranormal Cannon ricochets up to 6 times.'],
+    ['New here! Genius transfer student reporting in!', 'Plot Armor stacks up to 6, and Paranormal Cannon ricochets up to 6 times.'],
     ['Legendary! The g’old back row window seat!', 'Hootie lasts 4s longer.'],
     ['Assemble! The hero team is formed!', 'Crit Rate +20% as Paranormal Ace.'],
     ['Seaside! Beach episode!', 'Ensemble boosts her next attack’s extra DMG by 100%.'],
@@ -117,8 +117,8 @@ export const AWAKENINGS = {
   ),
   jiuyuan: a(
     ['To Know, To Balance', 'ATK +5% per Lethal Rose Pact target, up to 15%.'],
-    ['Intel Turns Into Blades', 'Lethal Rose Pact DMG +100%; heals for 20% of it.'],
-    ['Advantage Established', 'Pact Settlement removes 4 more Break.'],
+    ['Intel Turns Into Blades', 'Lethal Rose Pact DMG +100%. When Final Reckoning triggers Pact Settlement, the whole team heals for 5% of the Pact’s stored DMG.'],
+    ['Advantage Established', 'Pact Settlement removes 4 more Break when Final Reckoning triggers it.'],
     ['Strike to Kill', 'Pact Settlement DMG +50% and hits targets in range.'],
     ['Intel Superiority', 'DMG +8% against Pact-bound targets.'],
     ['Know Every Secret', 'Pact targets take 200% DMG when they cast skills (5s cooldown).'],
@@ -265,7 +265,7 @@ export const RESONANCES = {
   blackbird: r(['Atonement Unveiled', 'Six skills +1 level; Ultimate DMG +100% and +50%; Ultimate grants 20 Malice.'], ['When the Stars Mourn', 'Team Crit DMG +30% while Blackbird is on the team.']),
   chaos: r(['Justice / Truth', 'Pursuit, Doubtmark and Retribution +1 skill level.'], ['Light / Daybreak', 'Enemies with Warrant have 10% less Lakshana RES.']),
   chiz: r(['Friends and Family', 'Grain gain +50% more while in Debt.'], ['Homecoming', 'Her hits lower the target’s Cosmos RES by 10%.']),
-  daffodill: r(['Covert Operation', 'Still Waters, Resonance and Witness This Finale +1 skill level.'], ['Sunlight and Sanctuary', 'Targets entering Break lose 20% Chaos RES.']),
+  daffodill: r(['Covert Operation', 'Still Waters, Resonance and Witness This Finale +1 skill level.'], ['Sunlight and Sanctuary', 'Targets entering Break lose 15% Chaos RES.']),
   edgar: r(['Pursuit of Knowledge', 'Wild Current, Finnegan’s Wake and Weight of Knowledge +1 skill level.'], ['Keen Insight', 'Each 3% Max HP a teammate loses grants a Finnegan’s Vigil Charge (up to 20).']),
   fadia: r(['The Disrespecting Saint', 'Wordless Rejection, Existence and Agony to Euphoria +1 skill level.'], ['The Unified Saint', 'Team ATK +10% while Fadia is on the team.']),
   haniel: r(['Prequel', 'Genesse Technique, Silent Moonlit Forest Guardian and A Melody Named Haniel +1 skill level.'], ['Sequel', 'Team Crit DMG +12% while she is Paranormal Ace.']),
@@ -275,11 +275,11 @@ export const RESONANCES = {
   jiuyuan: r(['Doubled Capacity', 'When Secrets Take Shape, Intel Hunter and Final Reckoning +1 skill level.'], ['Unhindered Passage', 'Lethal Rose Pact targets lose 10% Anima RES.']),
   lacrimosa: r(['The Heart’s Drowsy Flames', 'Sweet and Sour, Morning Tomato, Devilish Gift and Working Day Judgement +1 skill level.'], ['Lullaby', 'Lacrimosa’s DMG ignores 20% of enemy DEF. Flying in bat form costs 30% less Stamina.']),
   linko: r(['Shared Pulse', 'Spectral Cross, Full-Frequency Pulse and Oversync +1 skill level; Linko ATK +20%.'], ['Perfect Reception', 'Resonance Field lasts 5s longer; allies’ Anima and Incantation DMG +30% inside it.']),
-  mint: r(['Minty Bubble Tea', 'Perfect Containment, Super Claws and Thunderous Whirlwind Slash +1 skill level.'], ['Fluffy Mousse', 'Super Claws grants 5 extra Cycle Rate.']),
+  mint: r(['Minty Bubble Tea', 'Perfect Containment, Super Claws and Thunderous Whirlwind Slash +1 skill level.'], ['Fluffy Mousse', 'Super Claws grants 2 extra Cycle Energy.']),
   nanally: r(['Colucci Secrets: Part 1', 'Colucci Secret Skill, Howling Technique and Ultimate Technique +1 skill level.'], ['Colucci Secrets: Part 2', 'Nanally’s DMG +15%.']),
   sakiri: r(['Insatiable Appetite', 'Kiroumaru Headbutt, Devour Whole and Feast of Gluttony +1 skill level.'], ['Fog Penetration', 'DMG +3% per negative effect on the target, up to 12%.']),
   shinku: r(['Awakened Resolve', 'Basic Attack, Redirect Skill and Ultimate +1 level; DMG +30% in Surging Crimson.'], ['Crimson Hero', 'Crit Rate +10% and ignores 15% DEF.']),
-  skia: r(['Cubical Survival Manual', 'Arresting Art, Shadow Hound Chase and The Pack +1 skill level.'], ['Employee of the Month', 'Each Fang Thrust lock lowers the target’s Lakshana RES.']),
+  skia: r(['Cubical Survival Manual', 'Arresting Art, Shadow Hound Chase and The Pack +1 skill level.'], ['Employee of the Month', 'Each Fang Thrust lock lowers the target’s Lakshana RES by 2%, up to 6%.']),
   zankou: r(['Scarlet Feast', 'Six skills +1 level; Bloodfeast Reverie and Inferno Flamenco DMG +20%.'], ['Venom Flame', 'ATK +40% for 20s after dealing DMG; enhanced for 60s after defeating a Scorched target.']),
   akane: r(['Diatonic', 'Basic Attack, Redirect Skill and Ultimate +1 skill level; full String Energy on entering battle; Synced Resonance and Sonic Boom hit harder.'], ['Counterpoint', 'Refunds 10 String Energy after each Synced Resonance; Crit DMG +64% for 25s after it.']),
   elyms: r(['For Auld Lang Syne, My Dear', 'Basic Attack, Redirect Skill and Ultimate +1 skill level. At Weak Connection, I’m Here or Intermittent Existence raises Connection straight to Strong, triggering both the Weak → Medium and Medium → Strong effects; Goodbye to You can be cast immediately when Connection reaches Strong.'], ['Until Next Time, New Friend', 'All team members’ DMG ignores 12% of the target’s All RES while Elyms is alive and on the team. When the final hit of Goodbye to You lands after consuming Optical Illusion, it deals 1 extra hit of Cosmos DMG: 228.6% per Optical Illusion stack consumed (at the current Counting Electric Sheep level).']),
@@ -287,9 +287,10 @@ export const RESONANCES = {
   // Nitsa: Icy Veins' release page (Dec 22, 2026).
   nitsa: r(['The Heart’s Riddle', 'Lockdown, Sow Fear and Unraveled Alter Ego +1 skill level. The base DMG Ratio of Unraveled Alter Ego and of its Reforged Self and Renewed Resolve hits +40%. Starts battle with 3 Reforged Self and 3 Renewed Resolve. Sky Patrol costs 20% less Stamina.'], ['Remaking Myself', 'Gains 1 Renewed Resolve whenever she uses Sow Fear or Final Piece, and 1 Reforged Self whenever a teammate uses a Support Skill or Ultimate. Each stack her Ultimate spends becomes Crit DMG +10% for 30s, up to 5 stacks. Sky Patrol costs 40% less Stamina.']),
   // Exe: Icy Veins' release page (Dec 27, 2026). Lacrimosa's Lullaby: Icy Veins
-  // and BuffHub say 20%; TheGamer's launch guide said 10%.
+  // BuffHub, Prydwen (June 2026) and genshin-builds say 20%; TheGamer's launch
+  // guide and Kaiden say 10%.
   exe: r(['Save A Future We Never Imagined', 'Basic Attack, Redirect Skill and Ultimate +1 skill level; Charge Efficiency +25%; his Rating no longer drops for the rest of the battle.'], ['Load The Unprovable Treasure', 'Rating builds 50% faster and Interrupt RES +50%. Unlocks Ω Rating, with faster Frame gain, where define X/Y gives an additional +50% ATK. In Shader Compile, Network Penetration can also finish off bosses under 5% HP.']),
-  zero: r(['Discern', 'Appraisal, Appraise and Engrave and Divide by Zero +1 skill level.'], ['Zero Display', 'Team ATK +10% for 20s when Zero triggers a Cosmos Esper Cycle.']),
+  zero: r(['Discern', 'Appraisal, Appraise and Engrave and Divide by Zero +1 skill level.'], ['Zero Display', 'Team ATK +12% for 20s when Zero triggers a Cosmos Esper Cycle.']),
 };
 
 /** Which Resonances are active for a number of active awakenings. */

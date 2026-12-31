@@ -332,7 +332,7 @@ export const GLOSSARY = [
     text: 'Daffodill’s Redirect Skill is called Resonance. It gains a stack each time a teammate uses a Support Skill (the move they make when switched in), and at full stacks it becomes the faster Echoes. Not the same as the R3 and R6 Resonance bonuses every Esper has.',
     related: ['Resonance'] },
   { term: 'Insight', who: ['daffodill'], category: 'Esper mechanics',
-    text: 'A debuff (a harmful effect on an enemy) from Daffodill’s Ultimate. With awakening A3 it stays and stacks up to 3; each stack then adds Break DMG (A4) and an extra Break hit (A5), where Break means emptying the enemy’s break bar to stagger them.',
+    text: 'A debuff (a harmful effect on an enemy) from Daffodill’s Ultimate. With awakening A3 it stays and stacks up to 2; each stack then adds Break DMG (A4) and an extra Break hit (A5), where Break means emptying the enemy’s break bar to stagger them.',
     related: ['Break'] },
   { term: 'Phantom Step', who: ['daffodill'], category: 'Esper mechanics',
     text: 'Counter attacks that Daffodill’s Ultimate unlocks, up to 2. Passive 2 makes them 80% stronger, and with awakening A2 even a failed counter still Breaks the enemy (empties its break bar) and fully charges her Ultimate.' },
