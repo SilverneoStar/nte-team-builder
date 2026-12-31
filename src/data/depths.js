@@ -70,10 +70,12 @@ export const DEPTHS_FLOORS = [
 ];
 
 const ICONS = {
-  Serenetti: 'icons/map/serenetti.webp',
+  Serenetti: 'icons/rails/serenetti.webp',
+  Bopp: 'icons/rails/bopp.webp',
+  'Beat King': 'icons/rails/beat-king.webp',
   Morphix: 'icons/map/morphix.webp',
-  'Nestbound Bird': 'icons/map/nestbound-bird.webp',
-  'Teehee Bear': 'bosses/teehee-bear.webp?v=2',
+  'Nestbound Bird': 'icons/rails/nestbound-bird.webp',
+  'Teehee Bear': 'icons/rails/teehee-bear.webp',
   Mammon: 'bosses/mammon.webp?v=2',
   'Black Tome': 'bosses/black-tome.webp?v=2',
   Swallowtail: 'bosses/swallowtail.webp?v=2',

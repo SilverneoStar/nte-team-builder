@@ -36,9 +36,9 @@ export const CIRCLES = [
     buff: 'The whole team ignores 25% of every RES, Mental included. Ultimate DMG +30%.',
     buffEls: [],
     enemies: [
-      e(9, 1, 'Beat King', 80, 4586485, ['chaos', 'psyche'], true),
+      e(9, 1, 'Beat King', 80, 4586485, ['chaos', 'psyche'], true, 'icons/rails/beat-king.webp'),
       e(9, 2, 'Octowpus', 80, 4586485, ['incantation', 'psyche'], true),
-      e(10, 1, 'Serenetti', 82, 4910264, ['incantation', 'chaos'], false, 'icons/map/serenetti.webp'),
+      e(10, 1, 'Serenetti', 82, 4910264, ['incantation', 'chaos'], false, 'icons/rails/serenetti.webp'),
       e(10, 2, 'Black Tome', 82, 4910264, ['psyche'], true, 'bosses/black-tome.webp?v=2'),
       e(11, 1, 'Mammon', 85, 5056070, ['anima', 'incantation'], false, 'bosses/mammon.webp?v=2'),
       e(11, 2, 'Debt Collector', 85, 5056070, ['chaos', 'psyche'], true, 'bosses/debt-collector.webp?v=2'),
