@@ -63,6 +63,12 @@ export const CIRCLES = [
         text: 'The team ignores 25% of every RES, Mental included. Ultimate DMG +30%.',
       },
     ],
+    // The fewest teams that hit a weakness of every boss at stops 10 to 12.
+    cover: [
+      { els: ['incantation'], bosses: ['Serenetti', 'Mammon', 'Teehee Bear'], when: 'Stops 10 to 12' },
+      { els: ['psyche', 'chaos'], bosses: ['Black Tome', 'Debt Collector', 'Nestbound Bird'], when: 'Stops 10 to 12' },
+      { els: ['cosmos'], bosses: ['Bopp'], when: 'Stop 12 only' },
+    ],
     // Teams to try: this site's own matching (Dec 31, 2026) of teams already in
     // presets.js to each boss's weaknesses, or to its buff. Not tested on these
     // bosses. Within a stop, teams of the same kind never share an Esper.

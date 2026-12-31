@@ -125,7 +125,30 @@ export default function RailsPage({ activeTeam }) {
 
       {enemies.length > 0 ? (
         <>
-          <h4 className="crux__h">Bring these elements</h4>
+          {circle.cover && (
+            <>
+              <h4 className="crux__h">
+                Teams to build{' '}
+                <span className="muted small rails__own">two get you through stop 11, the third is for stop 12</span>
+              </h4>
+              <ul className="rails__list">
+                {circle.cover.map((t, i) => (
+                  <li key={t.when + t.els[0]} className="rails__enemy">
+                    <b>
+                      Team {i + 1} <span className="muted small rails__own">{t.when}</span>
+                    </b>
+                    <p className="rails__weak">
+                      {t.els.map((el) => (
+                        <El key={el} id={el} />
+                      ))}
+                    </p>
+                    <p className="small">For {andList(t.bosses)}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <h4 className="crux__h">How often each element is a weakness</h4>
           <ul className="rails__counts">
             {counts.map(([el, n]) => (
               <li key={el}>
