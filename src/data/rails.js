@@ -137,7 +137,7 @@ export const CIRCLES = [
       },
       {
         by: 'Mayonakarasu',
-        note: 'Shared with permission. We don’t know their awakenings or Arcs, so don’t expect the same times.',
+        note: 'Shared with permission.',
         teams: [
           {
             line: 'Inbound',
