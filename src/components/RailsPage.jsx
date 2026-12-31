@@ -190,8 +190,8 @@ export default function RailsPage({ activeTeam }) {
                 ))}
               </ul>
               <p className="muted small">
-                One player’s run, shared with permission. We don’t know their awakenings or Arcs, so don’t expect the
-                same times.
+                {circle.clearsBy}’s run, shared with permission. We don’t know their awakenings or Arcs, so don’t expect
+                the same times.
               </p>
             </>
           )}

@@ -66,6 +66,7 @@ export const CIRCLES = [
     // A 3-Seal clear of stop 12, one team per enemy in order: a player's
     // in-game screen, used with permission (Dec 31, 2026). The reasons are this
     // site's own, from the enemies and buffs above.
+    clearsBy: 'Mayonakarasu',
     clears: [
       {
         line: 'Inbound',
