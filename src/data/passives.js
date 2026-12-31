@@ -137,9 +137,9 @@ export const PASSIVES = {
     p2: p('Impish Trick', 'Enemies’ DEF -10% for 20s after Sakiri knocks them Airborne or Suppresses them.'),
   },
   shinku: {
-    p1: p('Lone Stride', 'When the active character gains Ultimate Energy, off-field characters gain the same Charge. While Shinku is active in Charge, each trigger also deals area DMG of 400% ATK (scales with Basic Attack level) and gives ATK +5% for 30s, up to 10 stacks. 1s cooldown.', 'Charge'),
+    p1: p('Lone Stride', 'When the active character gains Ultimate Energy, off-field characters gain the same Charge. While Shinku is active in Charge, each trigger also deals area DMG of 400% ATK (800% at Basic Attack Lv 10) and gives ATK +5% for 30s, up to 10 stacks. 1s cooldown.', 'Charge'),
     p2: p('Wrathscale', 'Ultimate DMG against non-Boss enemies +50%.'),
-    trait: p('Menacing Gaze', 'Standing still on the field for over 2s builds stacks (up to 8; Critical Dodges add more). Her next hit ends it with an Instant Strike worth +100% DMG per stack. Switching out clears it.'),
+    trait: p('Menacing Gaze', 'Standing still on the field for over 2s builds stacks (up to 8; Critical Dodges add more). Her next hit ends it with an Instant Strike: 200% of ATK plus 200% per stack at Basic Attack Lv 10 (1,800% at 8). Switching out clears it.'),
   },
   skia: {
     p1: p('Suppression', 'When Fang Thrust locks onto a target under Remora, it adds another Remora.', 'Remora'),

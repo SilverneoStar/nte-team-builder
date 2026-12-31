@@ -258,7 +258,7 @@ export const SKILLS = {
     combat: [
       s(B, 'Special Combat Arts', 'Five-hit Cosmos combo that builds Defiant Spirit.'),
       s(R, 'High-Speed Breach', 'Charges in with a multi-hit assault and gains Defiant Spirit.'),
-      s(U, 'Crimson Fury', 'Spends Defiant Spirit to enter Surging Crimson for heavy damage.'),
+      s(U, 'Crimson Fury', 'Spends Defiant Spirit to enter Surging Crimson for 13s. During it: up to 5 stronger Redirects (Scarlet Descent), each giving a dash (Crimson Judgment, up to 3), then the finisher, Dragonflame Verdict.'),
       s(S, 'Breaching Tactics', 'Knee strike for Cosmos damage and Defiant Spirit.'),
     ],
     life: [
