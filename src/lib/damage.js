@@ -1,3 +1,5 @@
+import { ENEMIES } from '../data/moves.js';
+
 // The parts of the game's damage formula the tools need, worked out by the
 // community from game data and tests (sources in SOURCES.md):
 //   DEF part = A / (A + enemy DEF left), where A = 600 + 6 × attacker level.
@@ -34,3 +36,46 @@ export const cycleGain = (ci) => ({
   damage: 1 + ci / 600,
   stain: (1.2 * (1 + (0.2 * ci) / (ci + 180)) - 1) * 100,
 });
+
+/** How much more a target under Stain takes, in %, at this Cycle Intensity. */
+export const stainBonus = (ci = 0) => cycleGain(ci).stain;
+
+const p = (x) => (Number(x) || 0) / 100;
+
+/**
+ * A whole combo with your stats, buffs and awakenings: average damage, CRITs included.
+ * One hit = ATK × % × DMG Bonus × CRIT × DEF part × RES part × Stain. Mental DMG skips DEF.
+ */
+export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucible', stain = false } = {}) {
+  const parts = [kit.always ?? {}, ...awake.map((a) => kit.awakenings[a]).filter(Boolean)];
+  const sum = (k) => parts.reduce((n, b) => n + (b[k] || 0), 0);
+  const on = (k, id) => parts.reduce((n, b) => n + (b[k]?.[id] || 0), 0);
+  const atk = stats.atk + stats.baseAtk * p(sum('atk') + (stats.teamAtk || 0));
+  const shared = sum('dmg') + (stats.dmg || 0) + (stats.teamDmg || 0);
+  const res = resPart(sum('resCut') + (stats.resCut || 0), (ENEMIES[enemy] ?? ENEMIES.crucible).res);
+  const def = defPart(stats.defCut || 0);
+  const more = stain ? 1 + p(stainBonus()) : 1;
+  const rows = kit.moves.map(([id, press, does, ratio, kind, n, { mental = 0 } = {}]) => {
+    const own = shared + (stats[kind] || 0) + on('on', id);
+    const grow = 1 + p(on('times', id));
+    const el = p((ratio + on('extra', id)) * grow) * (1 + p(own + (stats.element || 0))) * def;
+    const me = p(mental * grow) * (1 + p(own + (stats.mental || 0)));
+    const plain = atk * (el * more + me) * res;
+    const rate = Math.min(1, p((stats.critRate || 0) + sum('critRate') + on('crit', id)));
+    const crit = plain * (1 + p((stats.critDmg || 0) + sum('critDmg')));
+    const count = counts[id] ?? n;
+    const average = plain + (crit - plain) * rate;
+    return {
+      id,
+      press,
+      does,
+      ratio: (ratio + mental + on('extra', id)) * grow,
+      kind,
+      count,
+      plain,
+      crit,
+      total: average * count,
+    };
+  });
+  return { rows, total: rows.reduce((n, r) => n + r.total, 0) };
+}

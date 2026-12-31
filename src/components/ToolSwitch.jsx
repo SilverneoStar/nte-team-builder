@@ -9,6 +9,7 @@ export default function ToolSwitch({ current }) {
     { id: 'collection', label: 'Esper collection' },
     { id: 'inventory', label: 'Inventory' },
     { id: 'worth-pulling', label: 'Worth pulling' },
+    { id: 'damage-sim', label: 'Damage sim' },
     { id: 'pull-calculator', label: 'Pull calculator' },
     { id: 'pull-simulator', label: 'Pull simulator' },
   ];

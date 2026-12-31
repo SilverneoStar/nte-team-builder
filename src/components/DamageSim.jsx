@@ -1,0 +1,286 @@
+// Damage sim (#damage-sim): what every button does in numbers, with your stats.
+import { useState } from 'react';
+import { CHARACTER_BY_ID } from '../data/characters.js';
+import { ELEMENT_BY_ID } from '../data/elements.js';
+import { CART_SUB_S } from '../data/cartValues.js';
+import { levelStats } from '../data/levelStats.js';
+import { ENEMIES, KIND_LABEL, MOVES } from '../data/moves.js';
+import { simulate, stainBonus } from '../lib/damage.js';
+import { fmt } from '../lib/format.js';
+import Plain from './Plain.jsx';
+import Portrait from './Portrait.jsx';
+import '../sim.css';
+
+const KEY = 'nte-team-builder:sim';
+const START = { char: 'nitsa', of: {}, enemy: 'crucible' };
+const read = () => {
+  try {
+    const s = { ...START, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    return MOVES[s.char] ? s : START;
+  } catch {
+    return START;
+  }
+};
+
+/** Base ATK with an S-rank Arc (570 at Lv. 80), and a fair starting build. */
+const usualStats = (id) => {
+  const baseAtk = (levelStats(id)?.rows.at(-1).atk ?? 600) + 570;
+  return { baseAtk, atk: Math.round((baseAtk * 2.2) / 10) * 10, critRate: 65, critDmg: 150, element: 37.5 };
+};
+
+const FIELDS = [
+  ['atk', 'ATK', 'From the Attributes screen'],
+  ['baseAtk', 'Base ATK', 'Esper + Arc; ATK % grows from it'],
+  ['critRate', 'CRIT Rate %'],
+  ['critDmg', 'CRIT DMG %'],
+  ['element', 'element'],
+  ['mental', 'Mental DMG %', null, true],
+  ['dmg', 'Universal DMG %'],
+];
+const MORE = Object.entries(KIND_LABEL).map(([k, v]) => [k, `${v} DMG %`]);
+const TEAM = [
+  ['teamAtk', 'ATK buffs %', 'From teammates, of your Base ATK'],
+  ['teamDmg', 'DMG buffs %'],
+  ['defCut', 'Enemy DEF ignored or cut %'],
+  ['resCut', 'Enemy RES cut %'],
+];
+const LINES = [
+  ['CRIT Rate', 'critRate', CART_SUB_S['CRIT Rate']],
+  ['CRIT DMG', 'critDmg', CART_SUB_S['CRIT DMG']],
+  ['ATK%', 'atkPct', CART_SUB_S['ATK%']],
+  ['DMG%', 'dmg', CART_SUB_S['DMG%']],
+];
+const num = (v) => Math.min(99999, Math.max(0, parseFloat(String(v).replace(/[^0-9.]/g, '')) || 0));
+const int = (n) => fmt(Math.round(n));
+
+function Field({ k, label, hint, stats, set }) {
+  return (
+    <label className="sim__field">
+      <span>{label}</span>
+      <input
+        inputMode="decimal"
+        key={k + (stats[k] ?? '')}
+        defaultValue={stats[k] ?? ''}
+        placeholder="0"
+        onBlur={(e) => set({ [k]: num(e.target.value) })}
+        onKeyDown={(e) => e.key === 'Enter' && e.target.blur()}
+      />
+      {hint && <em className="muted small">{hint}</em>}
+    </label>
+  );
+}
+
+export default function DamageSim() {
+  const [s, setS] = useState(read);
+  const set = (patch) => {
+    const n = { ...s, ...patch };
+    setS(n);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(n));
+    } catch {
+      /* not remembered */
+    }
+  };
+  const kit = MOVES[s.char];
+  const c = CHARACTER_BY_ID[s.char];
+  const element = ELEMENT_BY_ID[c.element].name;
+  const mine = { counts: {}, awake: [], kept: null, stain: false, ...(s.of[s.char] ?? {}) };
+  const stats = { ...usualStats(s.char), ...(mine.stats ?? {}) };
+  const setMine = (patch) => set({ of: { ...s.of, [s.char]: { ...mine, ...patch } } });
+  const setStats = (patch) => setMine({ stats: { ...stats, ...patch } });
+  const hasMental = kit.moves.some((m) => m[6]?.mental);
+  const canStain = ['psyche', 'lakshana'].includes(c.element);
+  const run = (st, awake = mine.awake) =>
+    simulate(kit, st, mine.counts, { awake, enemy: s.enemy, stain: canStain && mine.stain });
+  const r = run(stats);
+  const top = Math.max(1, ...r.rows.map((x) => x.total));
+  const share = (n) => (r.total ? Math.round((n / r.total) * 100) : 0);
+  const gains = LINES.map(([name, k, step]) => {
+    const st =
+      k === 'atkPct'
+        ? { ...stats, atk: stats.atk + (stats.baseAtk * step) / 100 }
+        : { ...stats, [k]: (stats[k] || 0) + step };
+    return { name, step, gain: r.total ? run(st).total / r.total - 1 : 0 };
+  }).sort((a, b) => b.gain - a.gain);
+  const diff = mine.kept ? (r.total / mine.kept - 1) * 100 : 0;
+  const awakenings = Object.keys(kit.awakenings);
+  return (
+    <section className="tool sim">
+      <h3 className="mini-title">
+        Damage sim <span>first {Object.keys(MOVES).length} Espers</span>
+      </h3>
+      <div className="sim__who" role="radiogroup" aria-label="Esper">
+        {Object.keys(MOVES).map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={id === s.char}
+            className={id === s.char ? 'is-on' : ''}
+            onClick={() => set({ char: id })}
+          >
+            <Portrait character={CHARACTER_BY_ID[id]} />
+            {CHARACTER_BY_ID[id].name}
+          </button>
+        ))}
+      </div>
+
+      <div className="sim__total">
+        <p>
+          <b>{int(r.total)}</b> <span className="muted">average damage for {c.name}’s combo below</span>
+        </p>
+        <div>
+          {mine.kept && (
+            <span className={diff >= 0 ? 'sim__up' : 'sim__down'}>
+              {diff >= 0 ? '+' : ''}
+              {diff.toFixed(1)}% against your saved build ({int(mine.kept)})
+            </span>
+          )}
+          <button type="button" className="btn btn--quiet" onClick={() => setMine({ kept: r.total })}>
+            {mine.kept ? 'Save this one instead' : 'Save to compare'}
+          </button>
+        </div>
+      </div>
+
+      <div className="sim__set">
+        <label className="setcmp__field">
+          <span>Enemy</span>
+          <select value={s.enemy} onChange={(e) => set({ enemy: e.target.value })}>
+            {Object.entries(ENEMIES).map(([id, e]) => (
+              <option key={id} value={id}>
+                {e.label} ({e.res}% RES)
+              </option>
+            ))}
+          </select>
+        </label>
+        {awakenings.length > 0 && (
+          <div className="sim__awake" role="group" aria-label="Awakenings">
+            <span className="muted small">Awakenings you have</span>
+            {awakenings.map((a) => {
+              const on = mine.awake.includes(a);
+              const gain = !on && r.total ? run(stats, [...mine.awake, a]).total / r.total - 1 : null;
+              return (
+                <button
+                  key={a}
+                  type="button"
+                  aria-pressed={on}
+                  className={`chip ${on ? 'is-on' : ''}`}
+                  onClick={() => setMine({ awake: on ? mine.awake.filter((x) => x !== a) : [...mine.awake, a] })}
+                >
+                  {a}
+                  {gain != null && <span className="muted"> +{(gain * 100).toFixed(1)}%</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {canStain && (
+          <label className="sim__check">
+            <input type="checkbox" checked={mine.stain} onChange={(e) => setMine({ stain: e.target.checked })} /> Enemy
+            has Stain (+{Math.round(stainBonus())}% {element} DMG)
+          </label>
+        )}
+      </div>
+
+      <h4>What each button does</h4>
+      <ul className="sim__moves">
+        {r.rows.map((m) => (
+          <li key={m.id} className={m.count ? '' : 'is-off'}>
+            <div className="sim__what">
+              <b>{m.press}</b>
+              <span>
+                <Plain id={c.id}>{m.does}</Plain>
+              </span>
+              <span className="muted small">
+                {+m.ratio.toFixed(1)}% of ATK · {int(m.plain)} normal, {int(m.crit)} CRIT
+              </span>
+            </div>
+            <div className="sim__count">
+              <button
+                type="button"
+                aria-label={`One less ${m.press}`}
+                disabled={!m.count}
+                onClick={() => setMine({ counts: { ...mine.counts, [m.id]: m.count - 1 } })}
+              >
+                −
+              </button>
+              <span>{m.count}×</span>
+              <button
+                type="button"
+                aria-label={`One more ${m.press}`}
+                disabled={m.count >= 99}
+                onClick={() => setMine({ counts: { ...mine.counts, [m.id]: m.count + 1 } })}
+              >
+                +
+              </button>
+            </div>
+            <div className="sim__bar">
+              <i style={{ width: `${(m.total / top) * 100}%` }} />
+            </div>
+            <span className="sim__share">{share(m.total)}%</span>
+          </li>
+        ))}
+      </ul>
+      <p className="muted small">
+        {kit.note}{' '}
+        {Object.keys(mine.counts).length > 0 && (
+          <button type="button" className="sim__link" onClick={() => setMine({ counts: {} })}>
+            Back to the usual combo
+          </button>
+        )}
+      </p>
+
+      <div className="sim__cols">
+        <div>
+          <h4>Your stats</h4>
+          <div className="sim__grid">
+            {FIELDS.filter((f) => !f[3] || hasMental).map(([k, label, hint]) => (
+              <Field
+                key={k}
+                k={k}
+                label={label === 'element' ? `${element} DMG %` : label}
+                hint={hint}
+                stats={stats}
+                set={setStats}
+              />
+            ))}
+          </div>
+          <h4>Teammates’ buffs</h4>
+          <div className="sim__grid">
+            {TEAM.map(([k, label, hint]) => (
+              <Field key={k} k={k} label={label} hint={hint} stats={stats} set={setStats} />
+            ))}
+          </div>
+          <details>
+            <summary>More DMG Bonuses</summary>
+            <div className="sim__grid">
+              {MORE.map(([k, label]) => (
+                <Field key={k} k={k} label={label} stats={stats} set={setStats} />
+              ))}
+            </div>
+          </details>
+        </div>
+        <div>
+          <h4>What to raise next</h4>
+          <p className="muted small">One more Cartridge sub stat, for {c.name} with these stats:</p>
+          <ol className="sim__gains">
+            {gains.map((g) => (
+              <li key={g.name}>
+                <span>
+                  {g.name} <span className="muted small">+{g.step}</span>
+                </span>
+                <b>+{(g.gain * 100).toFixed(1)}%</b>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <p className="muted small">
+        {kit.missing} Skills at Lv. 10, you and the enemy both at Lv. 80, one target, not broken. Esper Cycle damage and
+        teammates’ hits aren’t counted, and Arc or Cartridge effects that only work in a fight aren’t added for you:
+        type them in above. Use it to compare builds, not to predict exact numbers.
+      </p>
+    </section>
+  );
+}

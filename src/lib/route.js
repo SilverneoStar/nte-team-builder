@@ -40,6 +40,7 @@ export function parseHash(hash) {
   // #compare: Tools' Compare (two teams, Espers or builds).
   if (h === 'compare') return { view: 'tools', tool: 'compare', characterId: null };
   // #pull-simulator: Tools' Pull simulator (roll for fun).
+  if (h === 'damage-sim') return { view: 'tools', tool: 'damage', characterId: null };
   if (h === 'pull-simulator') return { view: 'tools', tool: 'sim', characterId: null };
   // #inventory: Tools' Inventory (materials you own and what's left to farm).
   if (h === 'inventory') return { view: 'tools', tool: 'inventory', characterId: null };

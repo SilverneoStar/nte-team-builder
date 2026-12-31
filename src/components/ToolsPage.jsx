@@ -5,6 +5,7 @@ import { useShowBeta } from '../lib/betaInfo.js';
 import { navigate } from '../lib/route.js';
 import GearCompare from './GearCompare.jsx';
 import CompareTool from './CompareTool.jsx';
+import DamageSim from './DamageSim.jsx';
 import MatchaPeek from './MatchaPeek.jsx';
 import Portrait from './Portrait.jsx';
 import Inventory from './Inventory.jsx';
@@ -34,24 +35,27 @@ export default function ToolsPage({ characterId, tool }) {
         <p className="muted">Helpers for planning gear, farming and pulls, kept here so Esper pages stay tidy.</p>
         <ToolSwitch
           current={
-            tool === 'collection'
-              ? 'collection'
-              : tool === 'cartridges'
-                ? 'cartridge-checker'
-                : tool === 'pulls'
-                  ? 'pull-calculator'
-                  : tool === 'sim'
-                    ? 'pull-simulator'
-                    : tool === 'inventory'
-                      ? 'inventory'
-                      : tool === 'worth'
-                        ? 'worth-pulling'
-                        : tool === 'compare'
-                          ? 'compare'
-                          : 'tools'
+            tool === 'damage'
+              ? 'damage-sim'
+              : tool === 'collection'
+                ? 'collection'
+                : tool === 'cartridges'
+                  ? 'cartridge-checker'
+                  : tool === 'pulls'
+                    ? 'pull-calculator'
+                    : tool === 'sim'
+                      ? 'pull-simulator'
+                      : tool === 'inventory'
+                        ? 'inventory'
+                        : tool === 'worth'
+                          ? 'worth-pulling'
+                          : tool === 'compare'
+                            ? 'compare'
+                            : 'tools'
           }
         />
       </header>
+      {tool === 'damage' && <DamageSim />}
       {tool === 'compare' && <CompareTool />}
       {tool === 'collection' && <EsperCollection />}
       {tool === 'inventory' && <Inventory />}
