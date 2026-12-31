@@ -31,6 +31,8 @@ export const CIRCLES = [
     dates: 'Dec 31, 05:00 – Jan 14, 04:59 (server time)',
     from: '2026-12-31T05:00:00+08:00',
     until: '2027-01-14T05:00:00+08:00',
+    buffName: 'Final Silence',
+    buffIcon: 'icons/rails/final-silence.webp',
     buff: 'The whole team ignores 25% of every RES, Mental included. Ultimate DMG +30%.',
     buffEls: [],
     enemies: [
@@ -40,15 +42,24 @@ export const CIRCLES = [
       e(10, 2, 'Black Tome', 82, 4910264, ['psyche'], true, 'bosses/black-tome.webp?v=2'),
       e(11, 1, 'Mammon', 85, 5056070, ['anima', 'incantation'], false, 'bosses/mammon.webp?v=2'),
       e(11, 2, 'Debt Collector', 85, 5056070, ['chaos', 'psyche'], true, 'bosses/debt-collector.webp?v=2'),
-      e(12, 1, 'Bopp', 90, 2730933, ['cosmos', 'incantation', 'psyche'], true),
-      e(12, 2, 'Teehee Bear', 90, 3823304, ['incantation', 'psyche'], true, 'bosses/teehee-bear.webp?v=2'),
-      e(12, 3, 'Nestbound Bird', 90, 4369491, ['chaos', 'psyche'], true, 'icons/map/nestbound-bird.webp'),
+      e(12, 1, 'Bopp', 90, 2730933, ['cosmos', 'incantation', 'psyche'], true, 'icons/rails/bopp.webp'),
+      e(12, 2, 'Teehee Bear', 90, 3823304, ['incantation', 'psyche'], true, 'icons/rails/teehee-bear.webp'),
+      e(12, 3, 'Nestbound Bird', 90, 4369491, ['chaos', 'psyche'], true, 'icons/rails/nestbound-bird.webp'),
     ],
-    // Stop 12 has its own buff for each enemy, in order.
+    // Stop 12 has its own buff for each enemy, in order. Names, icons and text
+    // checked in game (project owner's screenshots, Dec 31, 2026).
     finalBuffs: [
-      'The team ignores 25% of every RES, Mental included. Triggering an Esper Cycle gives the characters involved DMG +20% for 12s.',
-      'Chaos and Cosmos DMG +30%, summon DMG +15%.',
-      'The team ignores 25% of every RES, Mental included. Ultimate DMG +30%.',
+      {
+        name: 'Shine in Sync',
+        icon: 'icons/rails/shine-in-sync.webp',
+        text: 'The team ignores 25% of every RES, Mental included. Triggering an Esper Cycle gives the characters involved DMG +20% for 12s; triggering it again restarts the time.',
+      },
+      { name: 'Chorus of Life', icon: 'icons/rails/chorus-of-life.webp', text: 'Chaos and Cosmos DMG +30%, summon DMG +15%.' },
+      {
+        name: 'Final Silence',
+        icon: 'icons/rails/final-silence.webp',
+        text: 'The team ignores 25% of every RES, Mental included. Ultimate DMG +30%.',
+      },
     ],
     // A 3-Seal clear of stop 12, one team per enemy in order: a player's
     // in-game screen, used with permission (Dec 31, 2026). The reasons are this

@@ -59,7 +59,14 @@ function Enemy({ x, teamEls, teamName, buff }) {
         ))}
         {x.mental && <span className="crux-el">Mental DMG</span>}
       </p>
-      {buff && <p className="small">{buff}</p>}
+      {buff && (
+        <div className="rails__named">
+          <img src={`${BASE}${buff.icon}`} alt="" width="36" height="36" loading="lazy" decoding="async" />
+          <p className="small">
+            <b>{buff.name}:</b> {buff.text}
+          </p>
+        </div>
+      )}
       <Espers list={hittersFor(x.weak)} />
       {hits.length > 0 && (
         <p className="rails__fit small">
@@ -108,9 +115,12 @@ export default function RailsPage({ activeTeam }) {
 
       <div className="rails__buff">
         <p className="crux__stage">{circle.dates}</p>
-        <p>
-          <b>Circle buff:</b> {circle.buff}
-        </p>
+        <div className="rails__named">
+          {circle.buffIcon && <img src={`${BASE}${circle.buffIcon}`} alt="" width="44" height="44" decoding="async" />}
+          <p>
+            <b>Circle buff{circle.buffName && `, ${circle.buffName}`}:</b> {circle.buff}
+          </p>
+        </div>
       </div>
 
       {enemies.length > 0 ? (
