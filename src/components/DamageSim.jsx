@@ -1,5 +1,5 @@
 // Damage sim (#damage-sim): what every button does in numbers, with your stats.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { ELEMENT_BY_ID } from '../data/elements.js';
 import { CART_SUB_S } from '../data/cartValues.js';
@@ -84,6 +84,17 @@ function Field({ k, label, hint, stats, set }) {
   );
 }
 
+/** A section you can fold: open on computers, closed on phones until tapped. */
+function Fold({ title, children }) {
+  const [open, setOpen] = useState(() => !window.matchMedia('(max-width: 760px)').matches);
+  return (
+    <details className="sim__fold" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{title}</summary>
+      {children}
+    </details>
+  );
+}
+
 export default function DamageSim() {
   const [s, setS] = useState(read);
   const set = (patch) => {
@@ -95,6 +106,14 @@ export default function DamageSim() {
       /* not remembered */
     }
   };
+  const who = useRef(null);
+  // On phones the Espers are one row that scrolls sideways: bring the chosen one into view.
+  useEffect(() => {
+    const row = who.current;
+    const on = row?.querySelector('.is-on');
+    if (on && row.scrollWidth > row.clientWidth)
+      row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  }, [s.char]);
   const kit = MOVES[s.char];
   const c = CHARACTER_BY_ID[s.char];
   const element = ELEMENT_BY_ID[c.element].name;
@@ -125,7 +144,7 @@ export default function DamageSim() {
       <h3 className="mini-title">
         Damage sim <span>all {Object.keys(MOVES).length} released Espers</span>
       </h3>
-      <div className="sim__who" role="radiogroup" aria-label="Esper">
+      <div className="sim__who" ref={who} role="radiogroup" aria-label="Esper">
         {Object.keys(MOVES).map((id) => (
           <button
             key={id}
@@ -136,24 +155,27 @@ export default function DamageSim() {
             onClick={() => set({ char: id })}
           >
             <Portrait character={CHARACTER_BY_ID[id]} />
-            {CHARACTER_BY_ID[id].name}
+            <span>{CHARACTER_BY_ID[id].name}</span>
           </button>
         ))}
       </div>
 
       <div className="sim__total">
         <p>
-          <b>{int(r.total)}</b> <span className="muted">average damage for {c.name}’s combo below</span>
+          <b>{int(r.total)}</b>{' '}
+          <span className="muted">
+            average damage<span className="sim__wide"> for {c.name}’s combo below</span>
+          </span>
         </p>
         <div>
           {mine.kept && (
             <span className={diff >= 0 ? 'sim__up' : 'sim__down'}>
               {diff >= 0 ? '+' : ''}
-              {diff.toFixed(1)}% against your saved build ({int(mine.kept)})
+              {diff.toFixed(1)}% <span className="sim__wide">against your saved build </span>({int(mine.kept)})
             </span>
           )}
           <button type="button" className="btn btn--quiet" onClick={() => setMine({ kept: r.total })}>
-            {mine.kept ? 'Save this one instead' : 'Save to compare'}
+            Save<span className="sim__wide">{mine.kept ? ' this one instead' : ' to compare'}</span>
           </button>
         </div>
       </div>
@@ -207,7 +229,7 @@ export default function DamageSim() {
               <span>
                 <Plain id={c.id}>{m.does}</Plain>
               </span>
-              <span className="muted small">
+              <span className="muted small sim__nums">
                 {m.flat ? `${int(m.flat)} from ${m.from}` : `${+m.ratio.toFixed(1)}% of ${OF[m.by] ?? 'ATK'}`} ·{' '}
                 {int(m.plain)} normal, {int(m.crit)} CRIT
               </span>
@@ -262,13 +284,14 @@ export default function DamageSim() {
               />
             ))}
           </div>
-          <h4>Teammates’ buffs</h4>
-          <div className="sim__grid">
-            {TEAM.map(([k, label, hint]) => (
-              <Field key={k} k={k} label={label} hint={hint} stats={stats} set={setStats} />
-            ))}
-          </div>
-          <details>
+          <Fold title="Teammates’ buffs">
+            <div className="sim__grid">
+              {TEAM.map(([k, label, hint]) => (
+                <Field key={k} k={k} label={label} hint={hint} stats={stats} set={setStats} />
+              ))}
+            </div>
+          </Fold>
+          <details className="sim__fold">
             <summary>More DMG Bonuses</summary>
             <div className="sim__grid">
               {MORE.map(([k, label]) => (
@@ -277,7 +300,7 @@ export default function DamageSim() {
             </div>
           </details>
         </div>
-        <div>
+        <div className="sim__next">
           <h4>What to raise next</h4>
           <p className="muted small">One more Cartridge sub stat, for {c.name} with these stats:</p>
           <ol className="sim__gains">
@@ -293,12 +316,14 @@ export default function DamageSim() {
         </div>
       </div>
 
-      <p className="muted small">
-        {kit.missing} Skills at Lv. 10, you at Lv. 80 and the enemy at Lv.{' '}
-        {(ENEMIES[s.enemy] ?? ENEMIES.crucible).level ?? 80}, one target, not broken. Esper Cycle damage and teammates’
-        hits aren’t counted, and Arc or Cartridge effects that only work in a fight aren’t added for you: type them in
-        above. Use it to compare builds, not to predict exact numbers.
-      </p>
+      <Fold title="What’s counted, and what isn’t">
+        <p className="muted small">
+          {kit.missing} Skills at Lv. 10, you at Lv. 80 and the enemy at Lv.{' '}
+          {(ENEMIES[s.enemy] ?? ENEMIES.crucible).level ?? 80}, one target, not broken. Esper Cycle damage and
+          teammates’ hits aren’t counted, and Arc or Cartridge effects that only work in a fight aren’t added for you:
+          type them in above. Use it to compare builds, not to predict exact numbers.
+        </p>
+      </Fold>
     </section>
   );
 }
