@@ -36,15 +36,15 @@ export const CIRCLES = [
     buff: 'The whole team ignores 25% of every RES, Mental included. Ultimate DMG +30%.',
     buffEls: [],
     enemies: [
-      e(9, 1, 'Beat King', 80, 4586485, ['chaos', 'psyche'], true, 'icons/rails/beat-king.webp'),
+      e(9, 1, 'Beat King', 80, 4586485, ['chaos', 'psyche'], true, 'icons/rails/beat-king.webp?v=2'),
       e(9, 2, 'Octowpus', 80, 4586485, ['incantation', 'psyche'], true),
-      e(10, 1, 'Serenetti', 82, 4910264, ['incantation', 'chaos'], false, 'icons/rails/serenetti.webp'),
-      e(10, 2, 'Black Tome', 82, 4910264, ['psyche'], true, 'bosses/black-tome.webp?v=2'),
-      e(11, 1, 'Mammon', 85, 5056070, ['anima', 'incantation'], false, 'bosses/mammon.webp?v=2'),
-      e(11, 2, 'Debt Collector', 85, 5056070, ['chaos', 'psyche'], true, 'bosses/debt-collector.webp?v=2'),
-      e(12, 1, 'Bopp', 90, 2730933, ['cosmos', 'incantation', 'psyche'], true, 'icons/rails/bopp.webp'),
-      e(12, 2, 'Teehee Bear', 90, 3823304, ['incantation', 'psyche'], true, 'icons/rails/teehee-bear.webp'),
-      e(12, 3, 'Nestbound Bird', 90, 4369491, ['chaos', 'psyche'], true, 'icons/rails/nestbound-bird.webp'),
+      e(10, 1, 'Serenetti', 82, 4910264, ['incantation', 'chaos'], false, 'icons/rails/serenetti.webp?v=2'),
+      e(10, 2, 'Black Tome', 82, 4910264, ['psyche'], true, 'icons/rails/black-tome.webp?v=2'),
+      e(11, 1, 'Mammon', 85, 5056070, ['anima', 'incantation'], false, 'icons/rails/mammon.webp?v=2'),
+      e(11, 2, 'Debt Collector', 85, 5056070, ['chaos', 'psyche'], true, 'icons/rails/debt-collector.webp?v=2'),
+      e(12, 1, 'Bopp', 90, 2730933, ['cosmos', 'incantation', 'psyche'], true, 'icons/rails/bopp.webp?v=2'),
+      e(12, 2, 'Teehee Bear', 90, 3823304, ['incantation', 'psyche'], true, 'icons/rails/teehee-bear.webp?v=2'),
+      e(12, 3, 'Nestbound Bird', 90, 4369491, ['chaos', 'psyche'], true, 'icons/rails/nestbound-bird.webp?v=2'),
     ],
     // Stop 12 has its own buff for each enemy, in order. Names, icons and text
     // checked in game (project owner's screenshots, Dec 31, 2026).

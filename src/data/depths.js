@@ -70,17 +70,17 @@ export const DEPTHS_FLOORS = [
 ];
 
 const ICONS = {
-  Serenetti: 'icons/rails/serenetti.webp',
-  Bopp: 'icons/rails/bopp.webp',
-  'Beat King': 'icons/rails/beat-king.webp',
+  Serenetti: 'icons/rails/serenetti.webp?v=2',
+  Bopp: 'icons/rails/bopp.webp?v=2',
+  'Beat King': 'icons/rails/beat-king.webp?v=2',
   Morphix: 'icons/map/morphix.webp',
-  'Nestbound Bird': 'icons/rails/nestbound-bird.webp',
-  'Teehee Bear': 'icons/rails/teehee-bear.webp',
-  Mammon: 'bosses/mammon.webp?v=2',
-  'Black Tome': 'bosses/black-tome.webp?v=2',
+  'Nestbound Bird': 'icons/rails/nestbound-bird.webp?v=2',
+  'Teehee Bear': 'icons/rails/teehee-bear.webp?v=2',
+  Mammon: 'icons/rails/mammon.webp?v=2',
+  'Black Tome': 'icons/rails/black-tome.webp?v=2',
   Swallowtail: 'bosses/swallowtail.webp?v=2',
   Taygedo: 'bosses/taygedo.webp?v=2',
-  'Debt Collector': 'bosses/debt-collector.webp?v=2',
+  'Debt Collector': 'icons/rails/debt-collector.webp?v=2',
 };
 export const depthsIcon = (name) => ICONS[name] ?? null;
 
