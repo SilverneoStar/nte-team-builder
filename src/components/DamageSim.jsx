@@ -24,17 +24,28 @@ const read = () => {
 
 /** Base ATK with an S-rank Arc (570 at Lv. 80), and a fair starting build. */
 const usualStats = (id) => {
-  const baseAtk = (levelStats(id)?.rows.at(-1).atk ?? 600) + 570;
-  return { baseAtk, atk: Math.round((baseAtk * 2.2) / 10) * 10, critRate: 65, critDmg: 150, element: 37.5 };
+  const top = levelStats(id)?.rows.at(-1);
+  const baseAtk = (top?.atk ?? 600) + 570;
+  const more = Object.fromEntries(
+    ['def', 'hp']
+      .filter((k) => top && MOVES[id].moves.some((m) => m[6]?.by === k))
+      .flatMap((k) => [
+        [k, Math.round((top[k] * 2) / 10) * 10],
+        [k === 'def' ? 'baseDef' : 'baseHp', top[k]],
+      ]),
+  );
+  return { ...more, baseAtk, atk: Math.round((baseAtk * 2.2) / 10) * 10, critRate: 65, critDmg: 150, element: 37.5 };
 };
 
 const FIELDS = [
   ['atk', 'ATK', 'From the Attributes screen'],
   ['baseAtk', 'Base ATK', 'Esper + Arc; ATK % grows from it'],
+  ['def', 'DEF', 'Some hits grow with it', 'def'],
+  ['hp', 'Max HP', 'Some hits grow with it', 'hp'],
   ['critRate', 'CRIT Rate %'],
   ['critDmg', 'CRIT DMG %'],
   ['element', 'element'],
-  ['mental', 'Mental DMG %', null, true],
+  ['mental', 'Mental DMG %', null, 'mental'],
   ['dmg', 'Universal DMG %'],
 ];
 const MORE = Object.entries(KIND_LABEL).map(([k, v]) => [k, `${v} DMG %`]);
@@ -49,7 +60,10 @@ const LINES = [
   ['CRIT DMG', 'critDmg', CART_SUB_S['CRIT DMG']],
   ['ATK%', 'atkPct', CART_SUB_S['ATK%']],
   ['DMG%', 'dmg', CART_SUB_S['DMG%']],
+  ['DEF%', 'def', CART_SUB_S['DEF%'], 'baseDef'],
+  ['HP%', 'hp', CART_SUB_S['HP%'], 'baseHp'],
 ];
+const OF = { def: 'DEF', hp: 'Max HP' };
 const num = (v) => Math.min(99999, Math.max(0, parseFloat(String(v).replace(/[^0-9.]/g, '')) || 0));
 const int = (n) => fmt(Math.round(n));
 
@@ -88,26 +102,28 @@ export default function DamageSim() {
   const stats = { ...usualStats(s.char), ...(mine.stats ?? {}) };
   const setMine = (patch) => set({ of: { ...s.of, [s.char]: { ...mine, ...patch } } });
   const setStats = (patch) => setMine({ stats: { ...stats, ...patch } });
-  const hasMental = kit.moves.some((m) => m[6]?.mental);
+  const uses = (k) => kit.moves.some((m) => m[6]?.by === k || (k === 'mental' && m[6]?.mental));
   const canStain = ['psyche', 'lakshana'].includes(c.element);
   const run = (st, awake = mine.awake) =>
     simulate(kit, st, mine.counts, { awake, enemy: s.enemy, stain: canStain && mine.stain });
   const r = run(stats);
   const top = Math.max(1, ...r.rows.map((x) => x.total));
   const share = (n) => (r.total ? Math.round((n / r.total) * 100) : 0);
-  const gains = LINES.map(([name, k, step]) => {
-    const st =
-      k === 'atkPct'
-        ? { ...stats, atk: stats.atk + (stats.baseAtk * step) / 100 }
-        : { ...stats, [k]: (stats[k] || 0) + step };
-    return { name, step, gain: r.total ? run(st).total / r.total - 1 : 0 };
-  }).sort((a, b) => b.gain - a.gain);
+  const gains = LINES.filter(([, k, , base]) => !base || uses(k))
+    .map(([name, k, step, base]) => {
+      const st =
+        k === 'atkPct'
+          ? { ...stats, atk: stats.atk + (stats.baseAtk * step) / 100 }
+          : { ...stats, [k]: (stats[k] || 0) + (base ? (stats[base] * step) / 100 : step) };
+      return { name, step, gain: r.total ? run(st).total / r.total - 1 : 0 };
+    })
+    .sort((a, b) => b.gain - a.gain);
   const diff = mine.kept ? (r.total / mine.kept - 1) * 100 : 0;
   const awakenings = Object.keys(kit.awakenings);
   return (
     <section className="tool sim">
       <h3 className="mini-title">
-        Damage sim <span>first {Object.keys(MOVES).length} Espers</span>
+        Damage sim <span>all {Object.keys(MOVES).length} released Espers</span>
       </h3>
       <div className="sim__who" role="radiogroup" aria-label="Esper">
         {Object.keys(MOVES).map((id) => (
@@ -192,7 +208,8 @@ export default function DamageSim() {
                 <Plain id={c.id}>{m.does}</Plain>
               </span>
               <span className="muted small">
-                {+m.ratio.toFixed(1)}% of ATK · {int(m.plain)} normal, {int(m.crit)} CRIT
+                {m.flat ? `${int(m.flat)} from ${m.from}` : `${+m.ratio.toFixed(1)}% of ${OF[m.by] ?? 'ATK'}`} ·{' '}
+                {int(m.plain)} normal, {int(m.crit)} CRIT
               </span>
             </div>
             <div className="sim__count">
@@ -234,7 +251,7 @@ export default function DamageSim() {
         <div>
           <h4>Your stats</h4>
           <div className="sim__grid">
-            {FIELDS.filter((f) => !f[3] || hasMental).map(([k, label, hint]) => (
+            {FIELDS.filter((f) => !f[3] || uses(f[3])).map(([k, label, hint]) => (
               <Field
                 key={k}
                 k={k}

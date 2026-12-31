@@ -137,7 +137,7 @@ export const SKILLS = {
   chiz: {
     combat: [
       s(B, 'Exiled Swordplay', 'Five-hit Cosmos staff combo that gives Grain on hit.'),
-      s(R, 'Pink Paws Priority Principle', 'Up to 3 charges of escalating attacks; hold to spend Grain for extra damage.'),
+      s(R, 'Pink Paws Priority Principle', 'Up to 3 charges of escalating attacks; hold to spend Grain for extra damage. In Surplus each tap also deals 1 damage per Grain she holds, before bonuses; she can hold 24,000.'),
       s(U, 'Zero-Sum Game', 'Area damage, then a Grain Market state where her Redirect Skill cashes in Grain.'),
       s(S, 'Temporary Entry', 'Rides Brown Sugar Boba into enemies for one hit.'),
     ],
@@ -176,8 +176,8 @@ export const SKILLS = {
   hathor: {
     combat: [
       s(B, 'Rapid Delivery', 'Five-hit martial arts combo of Lakshana damage, with dash and launch variants.'),
-      s(R, 'Aerial Command', 'Leaping slash that builds Express Delivery Power; charge it for a wider, tracking hit.'),
-      s(U, 'Rider Express', 'Rams enemies on a thorned motorcycle, then Emergency Delivery for speed and ATK.'),
+      s(R, 'Aerial Command', 'Leaping slash that builds Express Delivery Power; charge it for a wider, tracking hit. After her Ultimate it becomes Cyclone Strike: three uses that spend 1, 2 and 3 Power.'),
+      s(U, 'Rider Express', 'Rams enemies on a thorned motorcycle, then Emergency Delivery for 5s: speed, and ATK +15% per Express Delivery Power (up to 6).'),
       s(S, 'Impact Point Designation', 'Kicks down from above for area Lakshana damage.'),
     ],
     life: [s('Life', 'Elite Courier', 'Better City Delivery rewards; at max level one delivery a day finishes itself.')],

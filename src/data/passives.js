@@ -45,7 +45,7 @@ export const PASSIVES = {
     core: p('Quantization Algorithm', 'Exe gains Frames by landing attacks. His Rating is a five-tier gauge (B, A, S, SS, SSS) that rises when he lands hits, uses his Redirect Skill, Ultimate or Support Skill, or triggers a Critical Dodge, Critical Riposte or Parry Attack, and each time the team triggers an Esper Cycle. When the gauge fills he moves up a tier, and higher tiers raise his Frame gain. Rating slowly decays when it stops rising and drops sharply when he takes a hit. All of Exe’s DMG counts as summon DMG.'),
   },
   adler: {
-    p1: p('Temperance', 'Whenever Scorch is inflicted, the target also gets one of three random debuffs for 15s: ATK -20%, Esper Resistance -10% or Break Efficiency +10%. The same debuff doesn’t stack.', 'Scorch'),
+    p1: p('Temperance', 'Whenever Scorch is inflicted, the target also gets one of three random debuffs for 15s: ATK -20%, Esper and Mental Resistance -10%, or Break Efficiency +10%. The same debuff doesn’t stack.', 'Scorch'),
     p2: p('Righteous Heart', 'Adler’s DEF +20%.'),
   },
   akane: {

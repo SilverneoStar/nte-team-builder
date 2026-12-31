@@ -44,7 +44,7 @@ const p = (x) => (Number(x) || 0) / 100;
 
 /**
  * A whole combo with your stats, buffs and awakenings: average damage, CRITs included.
- * One hit = ATK × % × DMG Bonus × CRIT × DEF part × RES part × Stain. Mental DMG skips DEF.
+ * One hit = ATK (DEF or Max HP for a few moves) × % × DMG Bonus × CRIT × DEF part × RES part × Stain. Mental DMG skips DEF.
  */
 export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucible', stain = false } = {}) {
   const parts = [
@@ -59,6 +59,8 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
   const sum = (k) => parts.reduce((n, b) => n + (b[k] || 0), 0);
   const on = (k, id) => parts.reduce((n, b) => n + (b[k]?.[id] || 0), 0);
   const atk = stats.atk + stats.baseAtk * p(sum('atk') + (stats.teamAtk || 0));
+  const def = stats.def || 0;
+  const hp = (stats.hp || 0) + (stats.baseHp || 0) * p(sum('hp'));
   const shared = sum('dmg') + (stats.dmg || 0) + (stats.teamDmg || 0);
   const foe = ENEMIES[enemy] ?? ENEMIES.crucible;
   const countOf = Object.fromEntries(kit.moves.map(([id, , , , , n]) => [id, counts[id] ?? n]));
@@ -73,35 +75,41 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
   };
   const defFor = (id) => defPart((stats.defCut || 0) + sum('defCut') + on('defOn', id), 80, foe.level ?? 80);
   const more = stain ? 1 + p(stainBonus()) : 1;
-  const rows = kit.moves.map(([id, press, does, ratio, kind, , { mental = 0, neutral, fixedCrit } = {}]) => {
-    const after = (k) =>
-      afters
-        .filter((b) => b.moves.includes(id))
-        .reduce((t, b) => t + (b[k] || 0) * Math.min(b.max ?? 1, countOf[b.from]), 0);
-    const own = shared + (stats[kind] || 0) + on('on', id) + after('dmg');
-    const grow = 1 + p(on('times', id));
-    const el =
-      p((ratio + on('extra', id)) * grow) *
-      (1 + p(own + (neutral ? 0 : stats.element || 0) + after('element'))) *
-      defFor(id) *
-      resWith(id, 'el');
-    const me = p(mental * grow) * (1 + p(own + (stats.mental || 0) + after('mental'))) * resWith(id, 'me');
-    const plain = (atk + stats.baseAtk * p(after('atk'))) * (el * more + me);
-    const rate = Math.min(1, p(fixedCrit ?? (stats.critRate || 0) + sum('critRate') + on('crit', id)));
-    const crit = plain * (1 + p((stats.critDmg || 0) + sum('critDmg') + after('critDmg')));
-    const count = countOf[id];
-    const average = plain + (crit - plain) * rate;
-    return {
-      id,
-      press,
-      does,
-      ratio: (ratio + mental + on('extra', id)) * grow,
-      kind,
-      count,
-      plain,
-      crit,
-      total: average * count,
-    };
-  });
+  const rows = kit.moves.map(
+    ([id, press, does, ratio, kind, , { mental = 0, neutral, fixedCrit, by, flat, from } = {}]) => {
+      const after = (k) =>
+        afters
+          .filter((b) => b.moves.includes(id))
+          .reduce((t, b) => t + (b[k] || 0) * Math.min(b.max ?? 1, countOf[b.from]), 0);
+      const own = shared + (stats[kind] || 0) + on('on', id) + after('dmg');
+      const grow = 1 + p(on('times', id));
+      const el =
+        (flat ? grow : p((ratio + on('extra', id)) * grow)) *
+        (1 + p(own + (neutral ? 0 : stats.element || 0) + after('element'))) *
+        defFor(id) *
+        resWith(id, 'el');
+      const me = p(mental * grow) * (1 + p(own + (stats.mental || 0) + after('mental'))) * resWith(id, 'me');
+      const base = flat ?? { def, hp }[by] ?? atk + stats.baseAtk * p(after('atk'));
+      const plain = base * (el * more + me);
+      const rate = Math.min(1, p(fixedCrit ?? (stats.critRate || 0) + sum('critRate') + on('crit', id)));
+      const crit = plain * (1 + p((stats.critDmg || 0) + sum('critDmg') + after('critDmg')));
+      const count = countOf[id];
+      const average = plain + (crit - plain) * rate;
+      return {
+        id,
+        press,
+        does,
+        ratio: (ratio + mental + on('extra', id)) * grow,
+        kind,
+        by,
+        flat: flat && flat * grow,
+        from,
+        count,
+        plain,
+        crit,
+        total: average * count,
+      };
+    },
+  );
   return { rows, total: rows.reduce((n, r) => n + r.total, 0) };
 }
