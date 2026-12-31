@@ -52,8 +52,9 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
   const on = (k, id) => parts.reduce((n, b) => n + (b[k]?.[id] || 0), 0);
   const atk = stats.atk + stats.baseAtk * p(sum('atk') + (stats.teamAtk || 0));
   const shared = sum('dmg') + (stats.dmg || 0) + (stats.teamDmg || 0);
-  const res = resPart(sum('resCut') + (stats.resCut || 0), (ENEMIES[enemy] ?? ENEMIES.crucible).res);
-  const def = defPart(stats.defCut || 0);
+  const foe = ENEMIES[enemy] ?? ENEMIES.crucible;
+  const res = resPart(sum('resCut') + (stats.resCut || 0), foe.res);
+  const def = defPart(stats.defCut || 0, 80, foe.level ?? 80);
   const more = stain ? 1 + p(stainBonus()) : 1;
   const rows = kit.moves.map(([id, press, does, ratio, kind, n, { mental = 0 } = {}]) => {
     const own = shared + (stats[kind] || 0) + on('on', id);

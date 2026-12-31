@@ -109,24 +109,27 @@ export const CIRCLES = [
       },
       {
         by: 'Mayonakarasu',
-        note: 'Shared with permission. We don’t know their awakenings or Arcs, so don’t expect the same times.',
+        note: 'Shared with permission. We don’t know their awakenings or Arcs, so don’t expect the same times. The videos are slower runs with the same teams.',
         teams: [
           {
             line: 'Inbound',
             team: ['nitsa', 'exe', 'sakiri', 'haniel'],
             time: '0:14',
+            play: 'In the video (0:23): Sakiri’s and Haniel’s Ultimates, then Exe and Nitsa take turns. Nitsa enters Hyperempathy, lands all three strikes and ends with her Ultimate at five stacks of each kind.',
             why: 'Nitsa with Exe gives Nova, which is Mental DMG. Nitsa, Haniel and Sakiri all hit a weakness, and each Esper Cycle feeds this enemy’s buff.',
           },
           {
             line: 'Midline',
             team: ['shinku', 'elyms', 'akane', 'iroi'],
             time: '0:17',
+            play: 'In the video (0:33): Shinku fills Defiant Spirit first. Then Iroi’s, Elyms’s and Akane Rin’s Ultimates, and Shinku’s last: stronger Redirects, then her Ultimate again.',
             why: 'None of them hits a weakness, but the buff gives Cosmos DMG +30%, which suits Shinku and Elyms. Saves your Psyche and Incantation Espers for the other two.',
           },
           {
             line: 'Outbound',
             team: ['zankou', 'daffodill', 'blackbird', 'linko'],
             time: '0:08',
+            play: 'In the video (0:32): Daffodill’s and Linko’s Ultimates, then Blackbird’s witch form. Zankou and Daffodill fill the gaps, and Zankou’s Ultimate ends it.',
             why: 'Daffodill and Blackbird hit both weaknesses and give Nova. Zankou adds Scorch, and Ultimates get DMG +30%.',
           },
         ],

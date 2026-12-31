@@ -148,7 +148,7 @@ export default function DamageSim() {
           <select value={s.enemy} onChange={(e) => set({ enemy: e.target.value })}>
             {Object.entries(ENEMIES).map(([id, e]) => (
               <option key={id} value={id}>
-                {e.label} ({e.res}% RES)
+                {e.label} ({e.res}% RES{e.level ? `, Lv. ${e.level}` : ''})
               </option>
             ))}
           </select>
@@ -277,9 +277,10 @@ export default function DamageSim() {
       </div>
 
       <p className="muted small">
-        {kit.missing} Skills at Lv. 10, you and the enemy both at Lv. 80, one target, not broken. Esper Cycle damage and
-        teammates’ hits aren’t counted, and Arc or Cartridge effects that only work in a fight aren’t added for you:
-        type them in above. Use it to compare builds, not to predict exact numbers.
+        {kit.missing} Skills at Lv. 10, you at Lv. 80 and the enemy at Lv.{' '}
+        {(ENEMIES[s.enemy] ?? ENEMIES.crucible).level ?? 80}, one target, not broken. Esper Cycle damage and teammates’
+        hits aren’t counted, and Arc or Cartridge effects that only work in a fight aren’t added for you: type them in
+        above. Use it to compare builds, not to predict exact numbers.
       </p>
     </section>
   );

@@ -224,6 +224,7 @@ export default function RailsPage({ activeTeam }) {
                         </div>
                         <Espers list={c.team.map((m) => CHARACTER_BY_ID[m])} />
                         <p className="small">{c.why}</p>
+                        {c.play && <p className="small">{c.play}</p>}
                       </li>
                     ))}
                   </ul>

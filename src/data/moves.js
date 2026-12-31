@@ -26,10 +26,15 @@ export const MOVES = {
       ['ch', 'Hold Attack', 'Spends Condensed Emotion on a burst', 167.9, R, 1, { mental: 105.2 }],
       ['fr', 'Teammate’s skill', 'Her hit from off the field, instead of Hold Attack', 628.1, R, 0],
       ['ult', 'Ultimate', 'Heavy Psyche hits', 816.4, U, 1],
+      // Per stack, measured from Mayonakarasu's Muted Circle Inbound video (see
+      // SOURCES.md): five of each hit for 513,046 Psyche and 887,342 Mental next
+      // to Ultimate hits of 12,586 (68%). Assumes every stack adds the same.
+      ['rr', 'Ultimate, each Renewed Resolve', 'Extra Mental hit; Hold Attack gives up to 3', 0, U, 3, { mental: 418 }],
+      ['rs', 'Ultimate, each Reforged Self', 'Extra Psyche hit; teammates’ skills give up to 3', 554, U, 0],
       ['su', 'Cycle swap', 'Pulls the enemy in and kicks', 399.8, S, 0],
     ],
     awakenings: { A1: { resCut: 12 }, A2: { critRate: 12 }, A4: { dmg: 20 }, A6: { atk: 20 } },
-    missing: 'We found no published numbers for what her stacks add to the Ultimate or for the buffs of Hold Attack, so both really hit harder than this. A3’s effect isn’t counted either.',
+    missing: 'Nobody has published what her stacks add to the Ultimate, so we worked it out from one run by Mayonakarasu: treat it as an estimate. The buffs of Hold Attack, the RES her stacks ignore, A3 and the 3-awakening bonus aren’t counted.',
   },
   exe: {
     always: { dmg: 10 },
@@ -100,6 +105,6 @@ export const MOVES = {
 export const ENEMIES = {
   crucible: { label: 'Hunter’s Crucible', res: 20 },
   weak: { label: 'Hunter’s Crucible, weak to them', res: 16 },
-  rails: { label: 'Beyond the Rails', res: 30 },
-  railsWeak: { label: 'Beyond the Rails, weak to them', res: 10 },
+  rails: { label: 'Beyond the Rails, last stop', res: 30, level: 90 },
+  railsWeak: { label: 'Beyond the Rails, last stop, weak to them', res: 10, level: 90 },
 };
