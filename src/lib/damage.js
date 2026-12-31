@@ -48,6 +48,7 @@ const p = (x) => (Number(x) || 0) / 100;
  */
 export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucible', stain = false } = {}) {
   const parts = [kit.always ?? {}, ...awake.map((a) => kit.awakenings[a]).filter(Boolean)];
+  if (kit.three && awake.length >= 3) parts.push(kit.three);
   const sum = (k) => parts.reduce((n, b) => n + (b[k] || 0), 0);
   const on = (k, id) => parts.reduce((n, b) => n + (b[k]?.[id] || 0), 0);
   const atk = stats.atk + stats.baseAtk * p(sum('atk') + (stats.teamAtk || 0));

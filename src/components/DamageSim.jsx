@@ -168,7 +168,7 @@ export default function DamageSim() {
                   onClick={() => setMine({ awake: on ? mine.awake.filter((x) => x !== a) : [...mine.awake, a] })}
                 >
                   {a}
-                  {gain != null && <span className="muted"> +{(gain * 100).toFixed(1)}%</span>}
+                  {gain > 0.0005 && <span className="muted"> +{(gain * 100).toFixed(1)}%</span>}
                 </button>
               );
             })}

@@ -4,6 +4,7 @@
 //   uses in the default combo, { mental, group, unit }]
 //   mental: the part of the hit that is Mental DMG, also % of ATK (skips DEF).
 // kind picks the DMG Bonus that raises it. always: passives that stay on in a fight.
+// three: what this Esper gains from having any 3 awakenings.
 // awakenings: what each one adds to this Esper's own damage. dmg, atk, critRate, critDmg
 //   and resCut count for everything; on: DMG Bonus for one move; crit: CRIT Rate for one
 //   move; times: a bigger % of ATK for one move, by this much.
@@ -26,15 +27,18 @@ export const MOVES = {
       ['ch', 'Hold Attack', 'Spends Condensed Emotion on a burst', 167.9, R, 1, { mental: 105.2 }],
       ['fr', 'Teammate’s skill', 'Her hit from off the field, instead of Hold Attack', 628.1, R, 0],
       ['ult', 'Ultimate', 'Heavy Psyche hits', 816.4, U, 1],
-      // Per stack, measured from Mayonakarasu's Muted Circle Inbound video (see
-      // SOURCES.md): five of each hit for 513,046 Psyche and 887,342 Mental next
-      // to Ultimate hits of 12,586 (68%). Assumes every stack adds the same.
-      ['rr', 'Ultimate, each Renewed Resolve', 'Extra Mental hit; Hold Attack gives up to 3', 0, U, 3, { mental: 418 }],
-      ['rs', 'Ultimate, each Reforged Self', 'Extra Psyche hit; teammates’ skills give up to 3', 554, U, 0],
+      // Per stack at 3 stacks, without the 3-awakening bonus, RES they ignore
+      // included. Measured against her other hits in StormCars' guide (no
+      // awakenings: 3 stacks hit for 285,270 and 215,691) and Mayonakarasu's
+      // Inbound run (3 or more awakenings, 5 of each: 887,342 Mental, 513,046
+      // Psyche). The runs give 290 to 365% Mental; Psyche is from the second only.
+      ['rr', 'Ultimate, each Renewed Resolve', 'Extra Mental hit; Hold Attack gives up to 3', 0, U, 3, { mental: 325 }],
+      ['rs', 'Ultimate, each Reforged Self', 'Extra Psyche hit; teammates’ skills give up to 3', 515, U, 0],
       ['su', 'Cycle swap', 'Pulls the enemy in and kicks', 399.8, S, 0],
     ],
-    awakenings: { A1: { resCut: 12 }, A2: { critRate: 12 }, A4: { dmg: 20 }, A6: { atk: 20 } },
-    missing: 'Nobody has published what her stacks add to the Ultimate, so we worked it out from one run by Mayonakarasu: treat it as an estimate. The buffs of Hold Attack, the RES her stacks ignore, A3 and the 3-awakening bonus aren’t counted.',
+    awakenings: { A1: { resCut: 12 }, A2: { critRate: 12 }, A3: {}, A4: { dmg: 20 }, A5: {}, A6: { atk: 20 } },
+    three: { times: { ult: 40, rr: 40, rs: 40 } },
+    missing: 'Nobody has published what her stacks add to the Ultimate, so we worked it out from runs by StormCars and Mayonakarasu: treat it as an estimate, about 15% either way. With 3 or more awakenings picked, her Ultimate and its stacks get their +40%. The buffs of Hold Attack, A3 and the 6-awakening Crit DMG aren’t counted.',
   },
   exe: {
     always: { dmg: 10 },
