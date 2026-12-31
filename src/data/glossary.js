@@ -353,7 +353,7 @@ export const GLOSSARY = [
     text: 'Exe’s resource, gained by hitting enemies (faster at higher Rating). Spending 10 Frames summons a Digital Echo: on the fifth Basic Attack hit, his Critical Riposte and other moves. His Redirect Skill spends a large number at once for several Echoes, and in Shader Compile every attack can spend them.',
     related: ['Digital Echo'] },
   { term: 'Rating', also: 'B to SSS', who: ['exe'], category: 'Esper mechanics',
-    text: 'Exe’s combat grade: B, A, S, SS, then SSS. It climbs with his hits, skills, Ultimate, Support Skill, perfect dodges and counters, and every team Esper Cycle, and drains when he’s idle or gets hit. Higher Ratings earn Frames faster. His Redirect Skill raises it quickly, and his Passive 1 (Extra Score) lifts it straight to SS when anyone on the team triggers Nova.',
+    text: 'Exe’s combat grade: B, A, S, SS, then SSS. It climbs with his hits, skills, Ultimate, Support Skill, perfect dodges and counters, and every team Esper Cycle, and drains when he’s idle or gets hit. Higher Ratings earn Frames faster (A ×1.2, S ×1.5, SS ×1.8, SSS ×2, and Ω ×3 with 6 awakenings) but drain faster too, and SSS takes six times the score of SS, so holding SS is enough. His Redirect Skill raises it quickly, and his Passive 1 (Extra Score) lifts it straight to SS when anyone on the team triggers Nova.',
     related: ['Frames'] },
   { term: 'Digital Echo', who: ['exe'], category: 'Esper mechanics',
     text: 'Summons Exe creates by spending Frames, which perform coordinated attacks alongside him. His Basic Attack and Redirect Skill summon them, and in Shader Compile (his Ultimate state) every attack can. Each Echo hit shortens his Redirect Skill cooldown (Burst Overclock).',

@@ -47,8 +47,15 @@ const p = (x) => (Number(x) || 0) / 100;
  * One hit = ATK × % × DMG Bonus × CRIT × DEF part × RES part × Stain. Mental DMG skips DEF.
  */
 export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucible', stain = false } = {}) {
-  const parts = [kit.always ?? {}, ...awake.map((a) => kit.awakenings[a]).filter(Boolean)];
-  if (kit.three && awake.length >= 3) parts.push(kit.three);
+  const parts = [
+    kit.always,
+    ...awake.map((a) => kit.awakenings[a]),
+    awake.length >= 3 && kit.three,
+    awake.length >= 6 && kit.six,
+  ].filter(Boolean);
+  for (const b of [...parts])
+    for (const [a, extra] of Object.entries(b.with ?? {})) if (awake.includes(a)) parts.push(extra);
+  const afters = [...(kit.after ?? []), ...parts.flatMap((b) => b.after ?? [])];
   const sum = (k) => parts.reduce((n, b) => n + (b[k] || 0), 0);
   const on = (k, id) => parts.reduce((n, b) => n + (b[k]?.[id] || 0), 0);
   const atk = stats.atk + stats.baseAtk * p(sum('atk') + (stats.teamAtk || 0));
@@ -64,14 +71,14 @@ export function simulate(kit, stats, counts = {}, { awake = [], enemy = 'crucibl
     }, 0);
     return resPart(sum('resCut') + (stats.resCut || 0) + ignored + lowered, foe.res);
   };
-  const def = defPart(stats.defCut || 0, 80, foe.level ?? 80);
+  const def = defPart((stats.defCut || 0) + sum('defCut'), 80, foe.level ?? 80);
   const more = stain ? 1 + p(stainBonus()) : 1;
   const rows = kit.moves.map(([id, press, does, ratio, kind, , { mental = 0 } = {}]) => {
-    const own = shared + (stats[kind] || 0) + on('on', id);
     const after = (k) =>
-      (kit.after ?? [])
+      afters
         .filter((b) => b.moves.includes(id))
         .reduce((t, b) => t + (b[k] || 0) * Math.min(b.max ?? 1, countOf[b.from]), 0);
+    const own = shared + (stats[kind] || 0) + on('on', id) + after('dmg');
     const grow = 1 + p(on('times', id));
     const el =
       p((ratio + on('extra', id)) * grow) *

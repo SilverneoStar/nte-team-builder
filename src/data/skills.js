@@ -283,7 +283,7 @@ export const SKILLS = {
   akane: {
     combat: [
       s(B, 'Stringblade', 'Up to 4 hits of guitar and sound-blade Lakshana damage that build String Energy (max 30).'),
-      s(R, 'Rhythm Wave', 'Tap to mark a target with Overtone or hold for a Reverb Field; at 30 String Energy it fires Synced Resonance.'),
+      s(R, 'Rhythm Wave', 'Tap to mark a target with Overtone or hold for a Reverb Field (25s each, one at a time). Basic Attacks reach a marked target from up to 100m with a 40% higher multiplier, and everyone in the field with DMG +60%. At 30 String Energy it fires Synced Resonance: 2,249% on the marked target or 2,024% on everyone in the field (Lv 10).'),
       s(U, 'Sonic Boom', 'A huge hit that starts Solo Cadenza; recast late in it for a second, bigger hit.'),
       s(S, 'Altered Chord', 'A heavy strum: one hit of Lakshana damage that triggers a Reaction.'),
     ],
@@ -303,7 +303,7 @@ export const SKILLS = {
       s(R, 'Counting Electric Sheep', 'The Dreamworn Terminal deals area Cosmos DMG. At Weak Connection it unlocks Intermittent Existence for a short time.'),
       s('Redirect Skill (Follow-up)', 'Intermittent Existence', 'Raises Connection from Weak to Medium, gives 1 Optical Illusion (15s), and scans nearby enemies to set her Ultimate to single-target or area.'),
       s('Redirect Skill (Enhanced)', 'Goodbye to You', 'After a full Crosstalk combo: area Cosmos DMG that spends all Optical Illusion stacks, +100% DMG multiplier per stack. Raises Connection from Medium to Strong and rescans.'),
-      s(U, 'Do You Get Deja Vu', 'Single-target or area form (area at Weak Connection, otherwise set by her scans); stronger Connection means a higher multiplier, then Connection resets to Weak. The team gains ATK based on Elyms’s Base ATK and deals more DMG for a while, and she gains On the Line: while off the field she adds Remembrance follow-up attacks in the same form.'),
+      s(U, 'Do You Get Deja Vu', 'Single-target or area form (area at Weak Connection, otherwise set by her scans); the multiplier is 50% higher at Medium Connection and 100% higher at Strong, then Connection resets to Weak. The team gains ATK equal to 20% of Elyms’s Base ATK and Follow-up Attack DMG +10% for a while, and she gains On the Line: while off the field she adds Remembrance follow-up attacks in the same form.'),
       s(S, 'I’m Here', 'Switching in with it raises Connection from Weak to Medium, gives 1 Optical Illusion (15s) and scans to set her Ultimate’s form.'),
     ],
     // Names are the translator’s, not the official English ones.
@@ -344,10 +344,10 @@ export const SKILLS = {
   },
   exe: {
     combat: [
-      s(B, 'Brute-Force Hacking', 'The Hand of Y attacks up to 5 times for Chaos DMG; the last hit can spend 10 Frames to summon 1 Digital Echo. Hold Basic Attack for Network Penetration, which resets the combo; in Shader Compile it executes the non-Boss enemy with the lowest HP once it drops below 15%, extending Shader Compile by 2s. His Critical Riposte (Zero-Latency Response) also spends 10 Frames for an Echo.'),
+      s(B, 'Brute-Force Hacking', 'The Hand of Y attacks up to 5 times for Chaos DMG; the last hit can spend 10 Frames to summon 1 Digital Echo. Hold Basic Attack for Network Penetration, which resets the combo; in Shader Compile it executes the non-Boss enemy with the lowest HP once it drops below 15%, extending Shader Compile by 2s. His Critical Riposte (Zero-Latency Response) also spends 10 Frames for an Echo, or up to 30 for 3 in Shader Compile.'),
       s(R, 'Data Exfiltration', 'Several Chaos hits that spend his Frames to summon up to 5 Digital Echoes at once (10 in Shader Compile) and rapidly raise his Rating. At Lv 10 each Echo hits for 155% of ATK; that number follows his Basic Attack level.'),
       s(U, 'Mesh Collision', 'A long string of Chaos hits that spends Frames for up to 10 Digital Echoes and starts Shader Compile for 15s; while it lasts, he’s harder to interrupt and all his attacks can spend Frames to summon Digital Echoes.'),
-      s(S, 'Remote Control', 'Streams of data bind the target, then a data surge on entry deals 1 instance of Chaos DMG (400% at Lv 10); Exe can spend 10 Frames to summon 1 Digital Echo as he comes in.'),
+      s(S, 'Remote Control', 'Streams of data bind the target, then a data surge on entry deals 1 instance of Chaos DMG (400% at Lv 10); Exe can spend 10 Frames to summon 1 Digital Echo as he comes in, or up to 3 during Shader Compile.'),
     ],
     life: [
       s('Life', 'Streamlined Operations', 'As a Logistics Center assistant: driver rest time −25% at Lv 1 and −25% more at Lv 3, delivery time −5% at Lv 2 and −5% more at Lv 4, and +1 driver dispatched at a time at Lv 5.'),

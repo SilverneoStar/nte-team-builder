@@ -6,7 +6,8 @@
 // kind picks the DMG Bonus that raises it. always: passives that stay on in a fight.
 // stacks: RES the moves ignore per stack; el and me: the rows that count the stacks.
 // after: buffs the listed moves get when `from` is in the combo (max: how many add up).
-// three: what this Esper gains from having any 3 awakenings.
+// three, six: what this Esper gains from having any 3, or all 6, awakenings.
+// with: more from the same source while another awakening is picked too.
 // awakenings: what each one adds to this Esper's own damage. dmg, atk, critRate, critDmg
 //   and resCut count for everything; resBy: RES lowered by using a row, up to 12; on: DMG Bonus for one move; crit: CRIT Rate for one
 //   move; times: a bigger % of ATK for one move, by this much.
@@ -14,8 +15,9 @@ const B = 'basic';
 const R = 'redirect';
 const U = 'ultimate';
 const S = 'support';
+const F = 'followup';
 
-export const KIND_LABEL = { basic: 'Basic Attack', redirect: 'Redirect Skill', ultimate: 'Ultimate', support: 'Support Skill' };
+export const KIND_LABEL = { basic: 'Basic Attack', redirect: 'Redirect Skill', ultimate: 'Ultimate', support: 'Support Skill', followup: 'Follow-up Attack' };
 
 export const MOVES = {
   nitsa: {
@@ -54,10 +56,73 @@ export const MOVES = {
       ['re', 'Redirect', 'Spends Frames on Digital Echoes', 581.7, R, 2],
       ['ult', 'Ultimate', '15 seconds of more Echoes', 1164.4, U, 1],
       ['ba', 'Attack ×5', 'Builds Frames', 833.6, B, 2],
-      ['ec', 'Digital Echo', 'Each hit by an Echo', 155.1, B, 25],
+      ['ec', 'Digital Echo', 'Each Echo hits once', 155.1, B, 25],
     ],
-    awakenings: { A1: { dmg: 20 }, A2: { atk: 20 }, A3: { resCut: 15 }, A4: { dmg: 10, on: { ec: 30 } } },
-    missing: 'How often an Echo hits isn’t published. This counts each Echo once, so change the number if you see more. A2 is counted at SS.',
+    awakenings: { A1: { dmg: 20 }, A2: { atk: 20 }, A3: { resCut: 15 }, A4: { dmg: 10, on: { ec: 30 } }, A5: {}, A6: {} },
+    three: { with: { A2: { atk: 10 } } },
+    missing: 'Echoes cost 10 Frames each. The most each button can make: Redirect 5 (10 during his Ultimate), Ultimate 10, Cycle swap or a counter 1 (3 during his Ultimate), the 5th Attack 1. Change the Echo number to what you manage. A2 is counted at SS, or at SSS with 3 or more awakenings, when his Rating stops dropping.',
+  },
+  akane: {
+    note: 'Her Ultimate window: mark the enemy, fill String Energy twice, end with the second Ultimate.',
+    moves: [
+      ['ult', 'Ultimate', 'First hit; ATK +20% for 20 seconds', 1295, U, 1],
+      ['re', 'Redirect, tap', 'Marks one enemy with Overtone', 719.6, R, 1],
+      // 1,166% for the four hits, ×1.4 on a target with Overtone.
+      ['ba', 'Attack ×4 on the marked enemy', 'Gives 10 String Energy; the 4th hit is the big one', 1632.4, B, 5],
+      ['sr', 'Redirect at 30 String Energy', 'Synced Resonance: her biggest hit', 2248.9, R, 2],
+      ['u2', 'Ultimate again', 'After 4 seconds: the second, bigger hit', 1835.1, U, 1],
+      // 150%, +20% for each second of Remora left: usually 2.
+      ['rm', 'Remora refreshed', 'By her passive, every 3 seconds once your team starts Remora', 210, R, 0],
+      ['su', 'Cycle swap', 'Gives 4 String Energy', 399.8, S, 0],
+    ],
+    after: [{ from: 'ult', moves: ['re', 'ba', 'sr', 'u2', 'rm'], atk: 20 }],
+    awakenings: {
+      A1: {},
+      A2: { resCut: 12 },
+      A3: { extra: { re: 1000 } },
+      A4: { after: [{ from: 'sr', moves: ['ba', 'u2', 'rm'], critDmg: 30 }] },
+      // 64% instead of 40% on the marked enemy.
+      A5: { times: { ba: 17.143 } },
+      A6: { defCut: 16 },
+    },
+    three: { extra: { sr: 800, u2: 1000 } },
+    six: { after: [{ from: 'sr', moves: ['ba', 'sr', 'u2', 'rm'], critDmg: 64 }] },
+    missing: 'This is the tapped Redirect against one enemy. Held, her big hit is 2,024% and hits everyone in the field. With 3 awakenings she starts with full String Energy, so add one more big Redirect; with all 6, another. Pick Stain if Blackbird or Haniel gives it.',
+  },
+  elyms: {
+    always: { critDmg: 10 },
+    note: 'The quick support visit against one enemy: two Redirects, her Ultimate at Medium Connection, then swap out.',
+    moves: [
+      ['re', 'Redirect', 'Gives 100 Cycle Energy', 340.2, R, 1],
+      ['ie', 'Redirect again', 'Connection goes to Medium', 199.6, R, 1],
+      ['ult', 'Ultimate at Medium', 'Team ATK buff', 1349.3, U, 1],
+      ['fo', 'Off-field hit, Medium', 'Six in all, one every 3 seconds, while she’s swapped out', 360, F, 6],
+      ['cr', 'Attack ×3 at Medium', 'Unlocks the last Redirect', 284.6, B, 0],
+      ['go', 'Last Redirect', 'Connection goes to Strong; counted with 1 Optical Illusion', 510.6, R, 0],
+      ['us', 'Ultimate at Strong', 'Instead of the one at Medium', 1799, U, 0],
+      ['fs', 'Off-field hit, Strong', 'Instead of the ones at Medium', 480, F, 0],
+      ['su', 'Cycle swap', 'Connection goes to Medium', 399.8, S, 0],
+    ],
+    after: [
+      { from: 'ult', moves: ['fo'], atk: 20, dmg: 10 },
+      { from: 'us', moves: ['fs'], atk: 20, dmg: 10 },
+    ],
+    awakenings: {
+      A1: { after: [{ from: 'go', moves: ['us', 'fs'], critDmg: 10 }] },
+      A2: { times: { ult: 30, us: 30 } },
+      A3: {
+        times: { go: 150 },
+        with: {
+          A1: { after: [{ from: 'go', moves: ['us', 'fs'], critDmg: 30 }] },
+          A6: { after: [{ from: 'go', moves: ['fs'], dmg: 75 }] },
+        },
+      },
+      A4: { critDmg: 20 },
+      A5: { times: { re: 100 } },
+      A6: { after: [{ from: 'go', moves: ['fs'], dmg: 25 }] },
+    },
+    six: { resCut: 12 },
+    missing: 'Her own damage only: what she adds to your main Esper (team ATK, Cosmos DMG from Charge, CRIT DMG) goes under Teammates’ buffs on their page. For the longer version, count Attack ×3, the last Redirect and the two Strong rows, and set the Medium Ultimate and its off-field hits to 0. Her passive’s Cosmos DMG, the DEF ignored by A2 and the extra hit at 6 awakenings aren’t counted.',
   },
   jiuyuan: {
     note: 'As the main damage: bind, fire six bullets, then the Ultimate.',
