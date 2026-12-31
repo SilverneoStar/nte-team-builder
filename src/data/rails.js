@@ -35,11 +35,13 @@ export const CIRCLES = [
     buffIcon: 'icons/rails/final-silence.webp',
     buff: 'The whole team ignores 25% of every RES, Mental included. Ultimate DMG +30%.',
     buffEls: [],
+    // Stops 10 to 12 checked in game (project owner's screenshots, Dec 31, 2026):
+    // levels and element weaknesses. HP and Mental are still the sheet's.
     enemies: [
       e(9, 1, 'Beat King', 80, 4586485, ['chaos', 'psyche'], true, 'icons/rails/beat-king.webp?v=2'),
       e(9, 2, 'Octowpus', 80, 4586485, ['incantation', 'psyche'], true),
       e(10, 1, 'Serenetti', 82, 4910264, ['incantation', 'chaos'], false, 'icons/rails/serenetti.webp?v=2'),
-      e(10, 2, 'Black Tome', 82, 4910264, ['psyche'], true, 'icons/rails/black-tome.webp?v=2'),
+      e(10, 2, 'Black Tome', 82, 4910264, ['psyche', 'lakshana'], true, 'icons/rails/black-tome.webp?v=2'),
       e(11, 1, 'Mammon', 85, 5056070, ['anima', 'incantation'], false, 'icons/rails/mammon.webp?v=2'),
       e(11, 2, 'Debt Collector', 85, 5056070, ['chaos', 'psyche'], true, 'icons/rails/debt-collector.webp?v=2'),
       e(12, 1, 'Bopp', 90, 2730933, ['cosmos', 'incantation', 'psyche'], true, 'icons/rails/bopp.webp?v=2'),
