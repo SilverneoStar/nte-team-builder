@@ -108,7 +108,7 @@ const MATERIAL_ICONS = new Set([
 ]);
 
 // A material name as a file-safe slug.
-export const materialSlug = (name) =>
+const materialSlug = (name) =>
   name
     .toLowerCase()
     .replace(/['’]/g, '')

@@ -25,8 +25,8 @@ import {
   roundRect,
 } from './teamCard.js';
 
-export const CRUX_W = 1600;
-export const CRUX_H = 900;
+const CRUX_W = 1600;
+const CRUX_H = 900;
 const fmt = (n) => n.toLocaleString('en-US');
 const bossSlug = (boss) => boss.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 // Difficulty pills, Easy → Ultra.

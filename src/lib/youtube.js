@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 let apiPromise;
 // Load YouTube's player API once.
-export function loadYouTubeApi() {
+function loadYouTubeApi() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
   apiPromise ??= new Promise((resolve, reject) => {
     const prev = window.onYouTubeIframeAPIReady;
@@ -30,7 +30,7 @@ export const thumb = (id, size = 'max') =>
   `https://i.ytimg.com/vi/${id}/${size === 'max' ? 'maxresdefault' : size === 'mq' ? 'mqdefault' : 'hqdefault'}.jpg`;
 
 /** The video id in a YouTube link (youtu.be, watch?v=, music.youtube.com, shorts) or a bare id. */
-export function videoId(link) {
+function videoId(link) {
   const t = (link ?? '').trim();
   if (/^[\w-]{11}$/.test(t)) return t;
   const m = t.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);
@@ -38,7 +38,7 @@ export function videoId(link) {
 }
 
 /** The playlist id in a link to a whole YouTube playlist (not a single video), or null. */
-export function playlistId(link) {
+function playlistId(link) {
   const t = (link ?? '').trim();
   if (videoId(t) && !/[?&]list=/.test(t)) return null;
   if (/[?&]v=|youtu\.be\//.test(t)) return null;

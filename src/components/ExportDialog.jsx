@@ -1,6 +1,7 @@
 // The export dialog: previews a team image or card, with pickers for card type,
 // team layout and size, and Save / Copy / Share buttons.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useDialog } from '../lib/a11y.js';
 import { CARD_THEMES } from '../lib/cardTheme.js';
 import { EXPORT_FORMATS, EXPORT_SIZES, TEAM_LAYOUTS, canvasToBlob } from '../lib/exportSettings.js';
 
@@ -91,7 +92,7 @@ export default function ExportDialog({
   const [blob, setBlob] = useState(null);
   const [px, setPx] = useState(null);
   const [status, setStatus] = useState('');
-  const closeRef = useRef(null);
+  const box = useDialog(onClose);
 
   const fileName = () =>
     `${slug(label)}-${shownSuffix}${layout === 'grid' ? '-2x2' : layout === 'side' ? '-2x2-side' : ''}${format === 'ig' ? '-instagram' : ''}${theme === 'light' ? '-light' : ''}${scale === 2 ? '' : `-${scale}x`}.png`;
@@ -123,13 +124,6 @@ export default function ExportDialog({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [team, layout, scale, type, format, theme]);
-
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
 
   const canCopy = typeof window.ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
   const file = blob && new File([blob], fileName(), { type: 'image/png' });
@@ -175,24 +169,23 @@ export default function ExportDialog({
 
   return (
     <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="export-title">
+      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="export-title" ref={box}>
         <header className="dialog__head">
           <h2 id="export-title" className="section-title">
             {shownTitle}
           </h2>
-          <button ref={closeRef} className="btn btn--quiet" onClick={onClose}>
+          <button className="btn btn--quiet" onClick={onClose}>
             Close
           </button>
         </header>
 
         {types && (
-          <div className="type-pick" role="radiogroup" aria-label="Card type">
+          <div className="type-pick" role="group" aria-label="Card type">
             {types.map((t) => (
               <button
                 key={t.id}
                 type="button"
-                role="radio"
-                aria-checked={type === t.id}
+                aria-pressed={type === t.id}
                 className={`type-pick__opt${type === t.id ? ' is-on' : ''}`}
                 onClick={() => (t.go ? (onClose(), (window.location.hash = t.go)) : pickType(t.id))}
               >
@@ -203,13 +196,12 @@ export default function ExportDialog({
         )}
 
         {layout && (
-          <div className="layout-pick" role="radiogroup" aria-label="Image layout">
+          <div className="layout-pick" role="group" aria-label="Image layout">
             {TEAM_LAYOUTS.map((l) => (
               <button
                 key={l.id}
                 type="button"
-                role="radio"
-                aria-checked={layout === l.id}
+                aria-pressed={layout === l.id}
                 className={`layout-pick__opt${layout === l.id ? ' is-on' : ''}`}
                 onClick={() => pickLayout(l.id)}
               >
@@ -227,13 +219,12 @@ export default function ExportDialog({
         )}
 
         {hasFormats && (
-          <div className="format-pick" role="radiogroup" aria-label="Image shape">
+          <div className="format-pick" role="group" aria-label="Image shape">
             {EXPORT_FORMATS.map((f) => (
               <button
                 key={f.id}
                 type="button"
-                role="radio"
-                aria-checked={format === f.id}
+                aria-pressed={format === f.id}
                 className={`format-pick__opt${format === f.id ? ' is-on' : ''}`}
                 onClick={() => pickFormat(f.id)}
               >
@@ -256,13 +247,12 @@ export default function ExportDialog({
 
         <div className="size-pick">
           <span className="size-pick__label">Colours</span>
-          <div className="size-pick__opts" role="radiogroup" aria-label="Card colours">
+          <div className="size-pick__opts" role="group" aria-label="Card colours">
             {CARD_THEMES.map((x) => (
               <button
                 key={x.id}
                 type="button"
-                role="radio"
-                aria-checked={theme === x.id}
+                aria-pressed={theme === x.id}
                 className={`size-pick__opt${theme === x.id ? ' is-on' : ''}`}
                 onClick={() => pickTheme(x.id)}
               >
@@ -274,13 +264,12 @@ export default function ExportDialog({
 
         <div className="size-pick">
           <span className="size-pick__label">Size</span>
-          <div className="size-pick__opts" role="radiogroup" aria-label="Image size">
+          <div className="size-pick__opts" role="group" aria-label="Image size">
             {EXPORT_SIZES.map((s) => (
               <button
                 key={s.scale}
                 type="button"
-                role="radio"
-                aria-checked={scale === s.scale}
+                aria-pressed={scale === s.scale}
                 className={`size-pick__opt${scale === s.scale ? ' is-on' : ''}`}
                 onClick={() => pickScale(s.scale)}
               >

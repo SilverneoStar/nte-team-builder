@@ -581,7 +581,7 @@ function Board({ esper, mode }) {
             }
           >
             <Space t={t} esper={esper} aEsper={t === 'aChar' ? aAt(pos) : null} />
-            {same(at, pos) && <i className="pc__token" aria-label="You are here" />}
+            {same(at, pos) && <i className="pc__token" role="img" aria-label="You are here" />}
           </div>
         ))}
         {Object.values(SIDES).flatMap((sb) =>
@@ -598,7 +598,7 @@ function Board({ esper, mode }) {
   };
   return (
     <div className="pc__play">
-      <h5 className="pc__h5">Limited board</h5>
+      <h4 className="pc__h5">Limited board</h4>
       <ul className="pc__track small">
         <li>
           Guaranteed 1 additional <b className="is-a">A-class</b> item within roll ×10{' '}
@@ -770,7 +770,7 @@ function ArcPulls({ arc, mode }) {
   };
   return (
     <div className="pc__play">
-      <h5 className="pc__h5">Arc banner</h5>
+      <h4 className="pc__h5">Arc banner</h4>
       <div className="pc__simrow">
         <button type="button" className="btn btn--small" onClick={ten}>
           Pull ×10
@@ -1117,7 +1117,7 @@ export function PullSimulator() {
       </div>
       <div className="pc__mode">
         <span id="sim-reveal">Reveal</span>
-        <div className="chips" role="radiogroup" aria-labelledby="sim-reveal">
+        <div className="chips" role="group" aria-labelledby="sim-reveal">
           {[
             ['full', 'Full'],
             ['quick', 'Quick'],
@@ -1125,9 +1125,7 @@ export function PullSimulator() {
             <button
               key={id}
               type="button"
-              role="radio"
               className="chip chip--small"
-              aria-checked={mode === id}
               aria-pressed={mode === id}
               onClick={() => pickMode(id)}
             >

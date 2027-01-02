@@ -54,7 +54,7 @@ export const COLLECTION = [...CHARACTERS].sort(
  * how: 'limited', 'standard', 'a-rank', 'free' or 'upcoming'.
  */
 /** One Esper's entry for Worth pulling (see worthPulling). */
-export function scoreEsper(c, owned) {
+function scoreEsper(c, owned) {
   const mine = PRESETS.map((p, rank) => ({ ...p, rank })).filter((p) => p.members.includes(c.id));
   // Free Espers (Esper Zero, Chiz) count as ones you can have.
   const have = (m) => owned.has(m) || (CHARACTER_BY_ID[m] && acquisition(CHARACTER_BY_ID[m]) === 'free');
@@ -102,7 +102,7 @@ const orList = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join('
 const elName = (id) => ELEMENT_BY_ID[id]?.name ?? id;
 
 /** How a missing teammate is had, in a word or two. */
-export function howToGet(id) {
+function howToGet(id) {
   const c = CHARACTER_BY_ID[id];
   if (!c) return '';
   if (c.upcoming) return 'coming soon';
@@ -120,7 +120,7 @@ export function howToGet(id) {
  * third or more of their teams add a teammate who shares it (Exe and Chaos).
  * { text, yours: [Esper] } — yours: your Espers who fit, best matches first.
  */
-export function partnerNeeds(id, owned) {
+function partnerNeeds(id, owned) {
   const c = CHARACTER_BY_ID[id];
   const teams = PRESETS.filter((p) => p.members.includes(id));
   if (!teams.length) return null;
@@ -155,7 +155,7 @@ const ARC_COST_NAME = {
   banner: 'from the standard banners',
 };
 /** { best, bestCost, alt, altCost, needsLimited }: their top Arc and the best free stand-in the guides list. */
-export function arcNeed(id) {
+function arcNeed(id) {
   const sig = ARCS.find((a) => a.signature === id);
   const recs = [...(sig ? [sig.id] : []), ...(RECOMMENDED[id] ?? []).filter((x) => x !== sig?.id)];
   if (!recs.length) return null;
@@ -191,7 +191,7 @@ function strongAtA0(c) {
  * The best Synergy score they reach with three of your Espers (squads are
  * four). Checks every trio, so it's only worked out for the few Espers on banners.
  */
-export function bestSynergyWith(id, owned) {
+function bestSynergyWith(id, owned) {
   const pool = [...owned].filter((x) => x !== id && CHARACTER_BY_ID[x]);
   let best = { score: 0, ids: [] };
   for (let i = 0; i < pool.length; i++)
@@ -223,7 +223,7 @@ const backupKind = (c) =>
  * For a sub-DPS, Buff or Survival Esper: which of your S-rank Main DPS Espers
  * they share a recommended team with, and how well that job is covered already.
  */
-export function backupCoverage(id, owned) {
+function backupCoverage(id, owned) {
   const c = CHARACTER_BY_ID[id];
   const kind = c && backupKind(c);
   if (!kind || !owned?.size) return null;
@@ -237,7 +237,7 @@ export function backupCoverage(id, owned) {
 }
 
 // How a pull value reads (Worth pulling): five steps, each with its own colour.
-export const TIERS = [
+const TIERS = [
   { id: 'top', min: 85, label: 'Highly recommended' },
   { id: 'rec', min: 70, label: 'Recommended' },
   { id: 'consider', min: 55, label: 'Worth considering' },
@@ -245,7 +245,7 @@ export const TIERS = [
   { id: 'save', min: -Infinity, label: 'Save for another' },
 ];
 // The tier for a value.
-export const tierOf = (value) => TIERS.find((t) => value >= t.min);
+const tierOf = (value) => TIERS.find((t) => value >= t.min);
 
 /**
  * How much a banner is worth pulling on for you (as on the ZZZ builder):
@@ -255,7 +255,7 @@ export const tierOf = (value) => TIERS.find((t) => value >= t.min);
  * sub-DPS, Buff or Survival Esper backs up your Main DPS Espers, and how rare their
  * banners are. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
  */
-export function pullValue(e, owned = null) {
+function pullValue(e, owned = null) {
   const st = e.avail?.state;
   if (st !== 'now' && st !== 'soon') return null;
   if (owned?.has(e.character.id)) return copyValue(e);
@@ -479,7 +479,7 @@ function nextAwakening(id, d, build) {
  * how rare their banner is. Your copies
  * come from your build in My builds (one copy if none).
  */
-export function copyValue(e) {
+function copyValue(e) {
   const build = loadMyBuilds()[e.character.id];
   const d = awakenLevel(e.character.id);
   // Signature Arc tier (T1 to T5 by copies), T0 with another Arc.

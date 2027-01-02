@@ -12,8 +12,8 @@ export const GUIDE_EXP = [1000, 5000, 20000];
 // Lv 50 → 80 asks for 260 Elite + 4 Rising (≈5.20M) and Lv 40 → 49 for 27 Elite
 // + 4 Rising (≈0.54M); per-level bars of 48,090 (Lv 40), 127,580 (Lv 60) and
 // 207,810 (Lv 70) agree.
-export const CHARACTER_EXP_TOTAL = 6_492_840;
-export const CHARACTER_LEVEL_COINS = 1_623_212;
+const CHARACTER_EXP_TOTAL = 6_492_840;
+const CHARACTER_LEVEL_COINS = 1_623_212;
 export const EXP_SOURCE = 'EXP & Beetle Coins zone';
 
 const sum = (lists) => {

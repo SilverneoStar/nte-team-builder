@@ -45,8 +45,8 @@ import {
   drawMascot,
 } from './teamCard.js';
 
-export const GUIDE_CARD_W = 1080;
-export const GUIDE_CARD_H = 1350;
+const GUIDE_CARD_W = 1080;
+const GUIDE_CARD_H = 1350;
 
 const K = {
   panel: 'rgba(29, 30, 36, 0.94)',
@@ -91,7 +91,7 @@ function drawPriority(ctx, groups, x, y, w, lines, lh, size) {
 }
 
 /** Main and sub stat priority: the guides' order, or this site's own pick when it overrides them. */
-export function statPriority(character, best) {
+function statPriority(character, best) {
   const guide = ENDGAME[character.id];
   const own = !guide || BUILD_PROFILES[character.id]?.override;
   const cs = best?.cartStats;
@@ -113,7 +113,7 @@ const ACCESS_LABEL = { free: 'F2P', pass: 'BATTLE PASS', banner: 'STANDARD', pai
  * The best Arc, then up to three more from the guide list, each tagged by how it's
  * obtained. Always ends with at least one Arc anyone can get.
  */
-export function arcPicks(character, best) {
+function arcPicks(character, best) {
   const sig = ARCS.find((a) => a.signature === character.id);
   const first = best?.arc ? ARC_BY_ID[best.arc] : (sig ?? ARC_BY_ID[(RECOMMENDED[character.id] ?? [])[0]]);
   if (!first) return { best: null, more: [] };

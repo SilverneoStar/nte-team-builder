@@ -23,7 +23,7 @@ let look = read();
 const subs = new Set();
 
 // Which look Zero's portrait uses.
-export const getZeroLook = () => look;
+const getZeroLook = () => look;
 export function setZeroLook(v) {
   look = v;
   try {
@@ -41,7 +41,7 @@ const subscribe = (f) => {
 export const useZeroLook = () => useSyncExternalStore(subscribe, getZeroLook, getZeroLook);
 
 /** File name (without extension) of a character's portrait. */
-export const portraitFile = (id) => (id === 'zero' && look !== 'both' ? `zero-${look}` : id);
+const portraitFile = (id) => (id === 'zero' && look !== 'both' ? `zero-${look}` : id);
 
 // Portraits that were redrawn keep their file name, so browsers may still
 // show a saved old copy. A version on the address makes them fetch the new

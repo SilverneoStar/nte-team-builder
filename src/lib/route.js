@@ -19,7 +19,7 @@ export const VIEWS = [
 ];
 
 // Turn the URL hash into a route.
-export function parseHash(hash) {
+function parseHash(hash) {
   const h = (hash || '').replace(/^#/, '');
   // The hidden Tea Room (not in the menu: Matcha leads there).
   if (h === 'music') return { view: 'music' };

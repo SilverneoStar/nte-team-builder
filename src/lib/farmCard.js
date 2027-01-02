@@ -38,11 +38,11 @@ import { drawLinksLine, loadLinkArt } from './cardLinks.js';
 import { drawTagPills, loadTagMarks } from './cardTags.js';
 import { fmt } from './format.js';
 
-export const FARM_W = 1600;
-export const FARM_H = 920;
+const FARM_W = 1600;
+const FARM_H = 920;
 // Instagram portrait post (4:5), offered for both farming cards.
-export const IG_W = 1080;
-export const IG_H = 1350;
+const IG_W = 1080;
+const IG_H = 1350;
 
 export const K = {
   bg: '#121318',
@@ -561,7 +561,7 @@ export async function renderFarmCard(character, { base = '/', scale = 2, format 
 
 // ---------- Arc farming card ----------
 const ARC_COLORS = { Solid: '#8a7cf0', Liquid: '#18b3d8', Gas: '#8fa6d6', Plasma: '#3d63f0', Condensate: '#e0405e' };
-export const ARC_FARM_H = 740;
+const ARC_FARM_H = 740;
 
 function circleImage(ctx, img, x, y, d, ring) {
   ctx.save();

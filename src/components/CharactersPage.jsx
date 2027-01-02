@@ -6,6 +6,7 @@ import { ELEMENTS, ELEMENT_BY_ID } from '../data/elements.js';
 import { navigate } from '../lib/route.js';
 import CharacterDetail from './CharacterDetail.jsx';
 import ElementGlyph from './ElementGlyph.jsx';
+import Fold from './Fold.jsx';
 import Portrait from './Portrait.jsx';
 import ArcBackdrop from './ArcBackdrop.jsx';
 import RankBadge from './RankBadge.jsx';
@@ -108,28 +109,9 @@ export default function CharactersPage({ characterId, tab, activeTeam, onAdd, on
     setSort((s) => (s.id === id ? { id, dir: -s.dir } : { id, dir: col.numeric ? -1 : 1 }));
   }
 
-  return (
-    <div className="page">
-      <header className="page__head">
-        <h2 className="page__title">Espers</h2>
-        <p className="muted">{CHARACTERS.length} Espers. Select one for details, reactions and featured teams.</p>
-      </header>
-
-      {selected && (
-        <CharacterDetail
-          key={`${selected.id}~${tab ?? ''}`}
-          tab={tab}
-          character={selected}
-          activeTeam={activeTeam}
-          inActiveTeam={activeTeam.members.includes(selected.id)}
-          teamFull={activeTeam.members.every(Boolean)}
-          onAdd={() => onAdd(selected.id)}
-          onClose={() => navigate('characters')}
-          onApplyBuild={onApplyBuild}
-          onLoadTeam={onLoadTeam}
-        />
-      )}
-
+  // Filters and the list (or table) of Espers.
+  const index = (
+    <>
       <div className="filters filters--page">
         <CharacterFilters filters={filters} setFilters={setFilters} />
         <div className="filters__row">
@@ -311,52 +293,85 @@ export default function CharactersPage({ characterId, tab, activeTeam, onAdd, on
           {rows.length === 0 && <p className="empty">No characters match these filters.</p>}
         </div>
       )}
-      <section className="announced">
-        <h3 className="section-title">Unknown &amp; upcoming</h3>
-        <p className="muted small">
-          Shown for Version 2.0 and later. Kits and roles aren’t known yet, and elements only for those previewed so
-          far. <a href="#news">What’s New</a>
-        </p>
-        <ul className="char-grid">
-          {ANNOUNCED.map((a) => (
-            <li key={a.id}>
-              <span
-                className="char-tile char-tile--announced"
-                title={a.full ?? a.name}
-                style={a.element ? { '--el': ELEMENT_BY_ID[a.element].color } : undefined}
-              >
-                <span className="char-tile__art">
-                  <img
-                    src={`${BASE}characters/announced/${a.id}.webp?v=${ANNOUNCED_ART_VERSION}`}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span className="char-tile__tag">
-                    {a.note === 'Unnamed' ? 'Unnamed' : a.note ? `Upcoming · ${a.note}` : 'Upcoming'}
+    </>
+  );
+
+  return (
+    <div className="page">
+      <header className="page__head">
+        <h2 className="page__title">Espers</h2>
+        <p className="muted">{CHARACTERS.length} Espers. Select one for details, reactions and featured teams.</p>
+      </header>
+
+      {selected && (
+        <CharacterDetail
+          key={`${selected.id}~${tab ?? ''}`}
+          tab={tab}
+          character={selected}
+          activeTeam={activeTeam}
+          inActiveTeam={activeTeam.members.includes(selected.id)}
+          teamFull={activeTeam.members.every(Boolean)}
+          onAdd={() => onAdd(selected.id)}
+          onClose={() => navigate('characters')}
+          onApplyBuild={onApplyBuild}
+          onLoadTeam={onLoadTeam}
+        />
+      )}
+
+      {selected ? (
+        <Fold id="all-espers" title="All Espers" sub="Find another one" count={rows.length} defaultOpen={false}>
+          {index}
+        </Fold>
+      ) : (
+        index
+      )}
+      <Fold id="upcoming-espers" title="Unknown & upcoming" count={ANNOUNCED.length} defaultOpen={false}>
+        <div className="announced">
+          <p className="muted small">
+            Shown for Version 2.0 and later. Kits and roles aren’t known yet, and elements only for those previewed so
+            far. <a href="#news">What’s New</a>
+          </p>
+          <ul className="char-grid">
+            {ANNOUNCED.map((a) => (
+              <li key={a.id}>
+                <span
+                  className="char-tile char-tile--announced"
+                  title={a.full ?? a.name}
+                  style={a.element ? { '--el': ELEMENT_BY_ID[a.element].color } : undefined}
+                >
+                  <span className="char-tile__art">
+                    <img
+                      src={`${BASE}characters/announced/${a.id}.webp?v=${ANNOUNCED_ART_VERSION}`}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="char-tile__tag">
+                      {a.note === 'Unnamed' ? 'Unnamed' : a.note ? `Upcoming · ${a.note}` : 'Upcoming'}
+                    </span>
+                  </span>
+                  <span className="char-tile__info">
+                    <span className="char-tile__name">
+                      <span style={{ '--len': a.name.length }}>{a.name}</span>
+                    </span>
+                    {a.rarity && (
+                      <span className="char-tile__rank">
+                        <RankBadge rank={a.rarity} size={20} />
+                      </span>
+                    )}
+                    <span className="char-tile__roles muted">{a.element ? 'Role TBA' : 'Unknown'}</span>
+                    {a.element && (
+                      <span className="char-tile__el">
+                        <ElementGlyph element={a.element} size={21} symbol title={ELEMENT_BY_ID[a.element].name} />
+                      </span>
+                    )}
                   </span>
                 </span>
-                <span className="char-tile__info">
-                  <span className="char-tile__name">
-                    <span style={{ '--len': a.name.length }}>{a.name}</span>
-                  </span>
-                  {a.rarity && (
-                    <span className="char-tile__rank">
-                      <RankBadge rank={a.rarity} size={20} />
-                    </span>
-                  )}
-                  <span className="char-tile__roles muted">{a.element ? 'Role TBA' : 'Unknown'}</span>
-                  {a.element && (
-                    <span className="char-tile__el">
-                      <ElementGlyph element={a.element} size={21} symbol title={ELEMENT_BY_ID[a.element].name} />
-                    </span>
-                  )}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Fold>
       <p className="muted small">
         Recommended endgame stats, tuned for each character’s signature Arc. Elem. DMG is the character’s own element.
         “—” means not published yet.

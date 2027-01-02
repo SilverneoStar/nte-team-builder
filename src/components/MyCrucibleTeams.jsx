@@ -33,7 +33,7 @@ export default function MyCrucibleTeams({ stage, mine, onChange, calcScore, calc
         Fill in the team you cleared {stage.boss} with, or the one you’d suggest. Every boss is kept together and shared
         as one card. Saved in this browser.
       </p>
-      <div className="chips" role="radiogroup" aria-label="Card says">
+      <div className="chips" role="group" aria-label="Card says">
         {[
           ['used', 'Teams I used'],
           ['suggest', 'Teams I suggest'],
@@ -41,9 +41,7 @@ export default function MyCrucibleTeams({ stage, mine, onChange, calcScore, calc
           <button
             key={id}
             type="button"
-            role="radio"
             className="chip"
-            aria-checked={mine.kind === id}
             aria-pressed={mine.kind === id}
             onClick={() => onChange({ ...mine, kind: id })}
           >

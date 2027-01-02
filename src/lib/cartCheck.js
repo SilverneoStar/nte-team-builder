@@ -113,7 +113,7 @@ function weight(p, stat) {
 }
 
 // A percentage as a letter grade.
-export const gradeOf = (pct, th = DEFAULT_THRESHOLDS) =>
+const gradeOf = (pct, th = DEFAULT_THRESHOLDS) =>
   pct * 100 >= th.S ? 'S' : pct * 100 >= th.A ? 'A' : pct * 100 >= th.B ? 'B' : pct * 100 >= th.C ? 'C' : 'D';
 // True when a grade meets the bar.
 export const clears = (grade, th = DEFAULT_THRESHOLDS) =>
@@ -125,10 +125,10 @@ export const clears = (grade, th = DEFAULT_THRESHOLDS) =>
  * A sub without a value counts at the S-rank value.
  */
 // Quality given to a sub stat whose value is left blank.
-export const BLANK_Q = 0.75;
+const BLANK_Q = 0.75;
 
 // Score a Cartridge or module against a preset.
-export function scoreItem(item, p, th = DEFAULT_THRESHOLDS) {
+function scoreItem(item, p, th = DEFAULT_THRESHOLDS) {
   const type = item.kind === 'module' ? SHAPES[item.shape]?.type : null;
   const maxOf = (stat) => (type ? MODULE_SUB_S[type]?.[stat] : CART_SUB_S[stat]) ?? 0;
   const subs = (item.subs ?? []).filter((x) => x?.stat);

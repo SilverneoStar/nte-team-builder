@@ -295,7 +295,7 @@ function familyName(names) {
 const stripTier = (t) => t.replace(/^Tier \d /, '').replace(/^./, (c) => c.toUpperCase());
 
 // Group tiered items (T1, T2, T3) into families.
-export function groupFamilies(items) {
+function groupFamilies(items) {
   const out = [];
   for (let i = 0; i < items.length; i++) {
     const it = items[i];

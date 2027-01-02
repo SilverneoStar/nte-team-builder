@@ -74,7 +74,7 @@ export default function StatProgress({ character: c, build }) {
                 </span>
               </span>
             </label>
-            <span className="statprog__tick" aria-label={done ? 'Reached' : 'Not yet'}>
+            <span className="statprog__tick" role="img" aria-label={done ? 'Reached' : 'Not yet'}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M7 12.5l3.2 3.2L17 9" />

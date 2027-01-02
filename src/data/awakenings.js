@@ -251,7 +251,7 @@ export const AWAKENINGS = {
 // Resonance: two bonuses that switch on automatically when a character has
 // 3 (R3) and 6 (R6) awakenings active. Sources: neverness.gg build guides,
 // Icy Veins (Zankou). Summaries; check in-game text for exact values.
-export const RESONANCE_AT = { R3: 3, R6: 6 };
+const RESONANCE_AT = { R3: 3, R6: 6 };
 
 const r = (r3, r6) => [
   { id: 'R3', at: 3, name: r3[0], effect: r3[1] },

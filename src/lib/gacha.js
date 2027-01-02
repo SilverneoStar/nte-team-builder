@@ -19,7 +19,7 @@ export const BOARD = { base: 0.0099, softFrom: 70, soft: 0.1959, hard: 90, max: 
 export const ARC = { base: 0.03, hardS: 60, hardF: 80, featured: 0.25, max: 5 };
 
 /** The S-rank chance on the nth roll since the last S-rank (1-based). */
-export const boardRate = (n) => (n >= BOARD.hard ? 1 : n >= BOARD.softFrom ? BOARD.soft : BOARD.base);
+const boardRate = (n) => (n >= BOARD.hard ? 1 : n >= BOARD.softFrom ? BOARD.soft : BOARD.base);
 
 function convolve(a, b) {
   const out = new Float64Array(a.length + b.length - 1);
@@ -42,7 +42,7 @@ function nextS(pity) {
 }
 
 /** Chances that `copies` copies of the featured Esper take k rolls (index k). */
-export function espersDist(copies, pity = 0) {
+function espersDist(copies, pity = 0) {
   if (copies <= 0) return Float64Array.of(1);
   let d = nextS(pity);
   const fresh = nextS(0);
@@ -55,7 +55,7 @@ export function espersDist(copies, pity = 0) {
  * pulls since the last S-rank Arc and `pityF` since the last featured one.
  * Worked out over every state, then rounded up to whole 10-pulls.
  */
-export function arcsDist(copies, pityS = 0, pityF = 0) {
+function arcsDist(copies, pityS = 0, pityF = 0) {
   if (copies <= 0) return Float64Array.of(1);
   pityF = Math.max(pityF, pityS);
   const W = ARC.hardF;
@@ -144,7 +144,7 @@ export const searchesFrom = ({ annulith = 0, dice = 0, keys = 0 }) =>
 export const goalName = (e, a) => `${e ? `A${e - 1}` : ''}${a ? `T${a}` : ''}` || 'nothing';
 
 /** One roll on a limited board. state { pity, aPity } → { rank: 'S' | 'A' | 'B', state }. */
-export function rollOnce(state, rng = Math.random) {
+function rollOnce(state, rng = Math.random) {
   const n = state.pity + 1;
   const aPity = (state.aPity ?? 0) + 1;
   if (rng() < boardRate(n)) return { rank: 'S', soft: n >= BOARD.softFrom, state: { pity: 0, aPity } };
@@ -216,7 +216,7 @@ export function simulatePlan(
 // Every 10 rolls a Points Gift adds an A-class item: 20% an A-class Esper,
 // 80% an A-class Arc. Bonuses: each A-class Arc +4 Warp Pieces, each B-class
 // Arc +20 Lost Pieces.
-export const BOARD_TILES = {
+const BOARD_TILES = {
   S: { apprentice: 45.93 * 0.002, hero: 20.07 * 0.03, journey: 1.19 },
   other: {
     apprentice: 45.93 * 0.998,

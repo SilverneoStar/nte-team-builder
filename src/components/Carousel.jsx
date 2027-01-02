@@ -53,7 +53,13 @@ export default function Carousel({ label, perView = 1, perViewWide = perView, st
   const shown = Math.min(at, last);
   return (
     <div className="carousel" role="region" aria-roledescription="carousel" aria-label={label}>
-      <ul ref={track} className="carousel__track" style={{ '--per': perView, '--per-wide': perViewWide }}>
+      <ul
+        ref={track}
+        className="carousel__track"
+        tabIndex={0}
+        aria-label={label}
+        style={{ '--per': perView, '--per-wide': perViewWide }}
+      >
         {items.map((child, i) => (
           <li key={child.key ?? i} className="carousel__slide" aria-label={`${i + 1} of ${items.length}`}>
             {child}

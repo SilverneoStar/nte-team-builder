@@ -53,7 +53,6 @@ export default function TeamSlots({ team, selected, onSelect, onAdd, dispatch })
               className="slot__btn"
               onClick={() => onSelect(isSelected ? null : index)}
               aria-expanded={isSelected}
-              aria-label={`${c.name}: edit gear`}
             >
               <Portrait character={c} size="lg" backdrop />
               <span className="slot__name">{c.name}</span>

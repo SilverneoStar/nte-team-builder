@@ -149,13 +149,12 @@ export default function DamageSim() {
         where the damage comes from, not as what you should expect to hit: that depends on your timing, team and enemy.
         Combos differ in length, so the totals don’t rank Espers against each other.
       </p>
-      <div className="sim__who" ref={who} role="radiogroup" aria-label="Esper">
+      <div className="sim__who" ref={who} role="group" aria-label="Esper">
         {Object.keys(MOVES).map((id) => (
           <button
             key={id}
             type="button"
-            role="radio"
-            aria-checked={id === s.char}
+            aria-pressed={id === s.char}
             className={id === s.char ? 'is-on' : ''}
             onClick={() => set({ char: id })}
           >

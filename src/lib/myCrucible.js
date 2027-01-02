@@ -40,7 +40,7 @@ export function saveMine(mine) {
 }
 
 // True when a stage is filled.
-export const stageFilled = (s) => Boolean(s && (s.team.some(Boolean) || s.score != null));
+const stageFilled = (s) => Boolean(s && (s.team.some(Boolean) || s.score != null));
 /** Filled stages in the game's order: [{ stage, entry }]. */
 export const filledStages = (mine, stages) =>
   stages.filter((st) => stageFilled(mine.stages[st.id])).map((st) => ({ stage: st, entry: mine.stages[st.id] }));

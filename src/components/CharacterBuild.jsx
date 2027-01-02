@@ -28,7 +28,7 @@ const ACCESS = { limited: 'Limited', paid: 'Paid', pass: 'Battle pass', free: 'F
 const ROMAN = { 2: 'II', 3: 'III', 4: 'IV' };
 
 /** Arcs to show, best first: signature, then the guides' picks. */
-export function arcPicks(c) {
+function arcPicks(c) {
   const sig = ARCS.find((a) => a.signature === c.id);
   const ids = [...new Set([sig?.id, ...(RECOMMENDED[c.id] ?? [])])].filter(Boolean);
   return ids.map((id) => ARC_BY_ID[id]).filter(Boolean);
@@ -312,7 +312,7 @@ function ArcRow({ arc: a, character: c, free = false }) {
 const TEAMS_SHOWN = 4;
 
 /** Community teams with this character: the ones built around them (listed first in the team) lead. */
-export function teamsWith(id) {
+function teamsWith(id) {
   const lead = (p) => (p.members[0] === id ? 0 : 1);
   return PRESETS.filter((p) => p.members.includes(id)).sort((a, b) => lead(a) - lead(b));
 }

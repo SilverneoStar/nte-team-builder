@@ -1,6 +1,7 @@
 // The Achievements page: categories, tiers and a per-browser progress tracker.
 import { useMemo, useState } from 'react';
 import { ACHIEVEMENTS, ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_CHARACTERS, TIERS } from '../data/achievements.js';
+import { FoldGroups } from './Fold.jsx';
 import { useAchievementProgress } from '../lib/achievementProgress.js';
 
 const TIER_LABEL = { ...Object.fromEntries(TIERS.map((t) => [t.id, t.label])), H: 'Hidden' };
@@ -142,6 +143,44 @@ export default function AchievementsPage({ category: catParam }) {
     setMany(shownIds, value);
   };
 
+  // The rows for some achievements.
+  const rows = (items) => (
+    <ul className="ach-list">
+      {items.map((a) => {
+        const isDone = done.has(a.id);
+        const hidden = a.hidden && !spoilers && !revealed.has(a.id);
+        return (
+          <li key={a.id} className={`ach${isDone ? ' ach--done' : ''}`} data-tier={a.tier.toLowerCase()}>
+            <input
+              id={`ach-${a.id}`}
+              type="checkbox"
+              className="ach__check"
+              checked={isDone}
+              onChange={() => toggle(a.id)}
+            />
+            <Medal tier={a.tier} />
+            <div className="ach__body">
+              <label htmlFor={`ach-${a.id}`} className="ach__name">
+                {a.name}
+              </label>
+              {hidden ? (
+                <button type="button" className="ach__reveal" onClick={() => setRevealed((s) => new Set(s).add(a.id))}>
+                  Hidden achievement · show requirement
+                </button>
+              ) : (
+                <p className="ach__text">{a.text}</p>
+              )}
+            </div>
+            <span className="ach__meta">
+              {a.hidden && <span className="ach__tier">Hidden</span>}
+              <span className="ach__tier">{TIER_LABEL[a.tier]}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <div className="page achievements">
       <header className="page__head">
@@ -174,8 +213,8 @@ export default function AchievementsPage({ category: catParam }) {
         </ul>
       </section>
 
-      <div className="type-tabs" role="tablist" aria-label="Achievement category">
-        <a className="type-tab" role="tab" aria-selected={category === 'all'} href="#achievements">
+      <nav className="type-tabs" aria-label="Achievement category">
+        <a className="type-tab" aria-current={category === 'all' ? 'page' : undefined} href="#achievements">
           All{' '}
           <span>
             {stats.done}/{ACHIEVEMENTS.length}
@@ -185,8 +224,7 @@ export default function AchievementsPage({ category: catParam }) {
           <a
             key={c.id}
             className="type-tab"
-            role="tab"
-            aria-selected={category === c.id}
+            aria-current={category === c.id ? 'page' : undefined}
             href={`#achievements-${c.id}`}
           >
             <CatIcon id={c.id} />
@@ -196,7 +234,7 @@ export default function AchievementsPage({ category: catParam }) {
             </span>
           </a>
         ))}
-      </div>
+      </nav>
 
       {catInfo && (
         <div className="ach-cat">
@@ -305,51 +343,22 @@ export default function AchievementsPage({ category: catParam }) {
           No achievements match these filters.
           {filtersOn && ' Try clearing the search or a filter.'}
         </p>
+      ) : category !== 'all' ? (
+        rows(list)
       ) : (
-        <ul className="ach-list">
-          {list.map((a) => {
-            const isDone = done.has(a.id);
-            const hidden = a.hidden && !spoilers && !revealed.has(a.id);
-            return (
-              <li key={a.id} className={`ach${isDone ? ' ach--done' : ''}`} data-tier={a.tier.toLowerCase()}>
-                <input
-                  id={`ach-${a.id}`}
-                  type="checkbox"
-                  className="ach__check"
-                  checked={isDone}
-                  onChange={() => toggle(a.id)}
-                />
-                <Medal tier={a.tier} />
-                <div className="ach__body">
-                  <label htmlFor={`ach-${a.id}`} className="ach__name">
-                    {a.name}
-                  </label>
-                  {hidden ? (
-                    <button
-                      type="button"
-                      className="ach__reveal"
-                      onClick={() => setRevealed((s) => new Set(s).add(a.id))}
-                    >
-                      Hidden achievement · show requirement
-                    </button>
-                  ) : (
-                    <p className="ach__text">{a.text}</p>
-                  )}
-                </div>
-                <span className="ach__meta">
-                  {category === 'all' && (
-                    <span className="ach__cat">
-                      <CatIcon id={a.category} />
-                      {CAT_LABEL[a.category]}
-                    </span>
-                  )}
-                  {a.hidden && <span className="ach__tier">Hidden</span>}
-                  <span className="ach__tier">{TIER_LABEL[a.tier]}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <FoldGroups
+          id="achievements"
+          force={!!query.trim()}
+          groups={ACHIEVEMENT_CATEGORIES.map((c) => [c, list.filter((a) => a.category === c.id)])
+            .filter(([, l]) => l.length)
+            .map(([c, l]) => ({
+              id: c.id,
+              title: c.label,
+              sub: c.blurb,
+              count: `${l.filter((a) => done.has(a.id)).length}/${l.length}`,
+              body: () => rows(l),
+            }))}
+        />
       )}
 
       <div className="ach-foot">

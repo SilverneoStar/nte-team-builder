@@ -60,6 +60,12 @@ Use `npm run dev -- --host` to open the development server from a phone on the s
 
 Every push to `main` is built and published to GitHub Pages by `.github/workflows/deploy.yml`.
 
+## Accessibility
+
+- Pages are checked with axe-core in light and dark, on phone and computer sizes. Use `--accent-ink`, not `--accent`, for accent-coloured words.
+- `src/lib/a11y.js`: `usePageFocus` (title and focus follow the page) and `useDialog` (keyboard stays in a pop-up, Escape closes it). Use `useDialog` for any new pop-up.
+- `src/components/Fold.jsx`: `Fold` and `FoldGroups` for collapsible sections; what's open is remembered in the browser.
+
 ## Project structure
 
 ```

@@ -20,15 +20,14 @@ export default function AwakenLevel({ id, name, compact = false }) {
   return (
     <div
       className={`awaken-level${compact ? ' is-compact' : ''}`}
-      role="radiogroup"
+      role="group"
       aria-label={`${name ?? 'Esper'} Awakenings`}
     >
       {[0, 1, 2, 3, 4, 5, 6].map((v) => (
         <button
           key={v}
           type="button"
-          role="radio"
-          aria-checked={n === v}
+          aria-pressed={n === v}
           className={v <= n && v > 0 ? 'is-on' : ''}
           onClick={() => set(v)}
           title={

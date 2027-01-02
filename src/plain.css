@@ -14,10 +14,10 @@
 }
 .term button:hover,
 .term button[aria-expanded='true'] {
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
 }
 .term__kind {
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
   font-size: 0.92em;
 }
 .term__note {
@@ -41,7 +41,7 @@
 .term__note i,
 .names dt i {
   margin-left: 4px;
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
   font-style: normal;
   font-weight: 400;
   font-size: 0.86em;
@@ -69,7 +69,7 @@
 }
 .changes em {
   font-style: normal;
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
 }
 .changes em::after {
   content: ': ';
@@ -136,7 +136,7 @@
 .press__step em {
   font-style: normal;
   font-size: 0.78rem;
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
 }
 .press__step--swap {
   --k: #f2a93b;
@@ -153,7 +153,7 @@
   background: var(--surface-2);
 }
 .press__remember b {
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
 }
 .press__key {
   display: flex;
@@ -197,7 +197,7 @@
   color: var(--fg);
 }
 .teampress__who:hover b {
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
 }
 .teampress .press__steps {
   margin: 0;

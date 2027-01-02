@@ -2,3 +2,4 @@
 @import './styles.css' layer(base);
 @import './frames.css';
 @import './reveal.css';
+@import './a11y.css';

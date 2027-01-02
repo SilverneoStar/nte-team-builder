@@ -112,7 +112,6 @@ export default function SocialLinks({ children }) {
                 href={l.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${l.label}: ${l.handle} (opens in a new tab)`}
               >
                 <span className="social__icon">{l.icon}</span>
                 <span className="social__text">

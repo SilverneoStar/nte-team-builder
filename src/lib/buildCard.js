@@ -54,8 +54,8 @@ import {
   drawMascot,
 } from './teamCard.js';
 
-export const BUILD_W = 1600;
-export const BUILD_H = 880;
+const BUILD_W = 1600;
+const BUILD_H = 880;
 
 // Charcoal panels and gold modules, like the in-game guide.
 const K = {
@@ -235,7 +235,7 @@ export function cartTile(ctx, x, y, size, img) {
  * Items that don't fit before `right` are dropped; the last kept name is shortened.
  */
 /** Alternatives as rows: an access label in a fixed column, then icon, name and note. */
-export function altRows(ctx, x, y, right, rows, rowH = 30) {
+function altRows(ctx, x, y, right, rows, rowH = 30) {
   ctx.font = `700 13px ${MONO}`;
   const lw = Math.max(...rows.map((r) => ctx.measureText(r.label).width)) + 14;
   rows.forEach((r, i) => {
@@ -595,7 +595,7 @@ export const drawAwakenStep = kept(function drawAwakenStep(ctx, cx, cy, d, color
 });
 
 // An awakening orb.
-export const drawOrb = kept(function drawOrb(ctx, cx, cy, r, color, first) {
+const drawOrb = kept(function drawOrb(ctx, cx, cy, r, color, first) {
   const ring = Math.max(3, r * 0.17);
   ctx.save();
   // Outer glow
@@ -649,8 +649,8 @@ function shade(hex, amt) {
 
 /** Renders the build card and returns the canvas. */
 /** Card sizes: the wide card, or the Instagram portrait post (4:5). */
-export const BUILD_IG_W = 1080;
-export const BUILD_IG_H = 1350;
+const BUILD_IG_W = 1080;
+const BUILD_IG_H = 1350;
 
 /**
  * Renders the build card and returns the canvas.

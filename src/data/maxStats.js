@@ -118,8 +118,8 @@ export const SCREEN_PASSIVE = {
 // stats (CRIT, Cycle, Break, DMG bonuses) can't be estimated and stay null.
 // Marked `estimated` so the UI can flag them; replace with in-game values
 // when available.
-export const HP_DEF_GROWTH = 12.12;
-export const ATK_GROWTH = 7.95;
+const HP_DEF_GROWTH = 12.12;
+const ATK_GROWTH = 7.95;
 const ESTIMATED = Object.fromEntries(
   CHARACTERS.filter((c) => c.stats && !MEASURED[c.id]).map((c) => [c.id, {
     hp: Math.round(c.stats.hp * HP_DEF_GROWTH),
@@ -162,7 +162,7 @@ export const MAX_STATS = { ...FROM_PEERS, ...ESTIMATED, ...MEASURED };
 // Level 80 stats are shown on the site and cards only once confirmed against
 // fresh in-game screens (no Arc or Console). Until then the Stats tab shows
 // the stats to focus on instead. Add a character's id here to show theirs.
-export const CONFIRMED_STATS = new Set(['nitsa']); // bare Level 80 screen, Dec 23, 2026
+const CONFIRMED_STATS = new Set(['nitsa']); // bare Level 80 screen, Dec 23, 2026
 export const confirmedStats = (id) => (CONFIRMED_STATS.has(id) ? MAX_STATS[id] ?? null : null);
 
 // Damage types in the order the game lists them.

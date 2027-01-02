@@ -30,7 +30,7 @@ const FILES = {
 };
 
 /** A stat name as the stat lists write it ("CRIT Rate", "HP%", "Mental DMG%") → icon key, or null. */
-export function statIconKey(name) {
+function statIconKey(name) {
   const n = String(name)
     .replace(/%$/, '')
     .replace(/ Bonus$/, '')

@@ -27,7 +27,7 @@ const OWN_KIND = {
 const kindOf = (tag) =>
   OWN_KIND[tag] ?? (['DMG Boost', 'Summoner', 'Break Boost'].includes(tag) ? 'support' : 'damage');
 // A tag's colour.
-export const tagColor = (tag) => KIND_COLOR[kindOf(tag)];
+const tagColor = (tag) => KIND_COLOR[kindOf(tag)];
 
 const markSlug = (tag) => tag.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 

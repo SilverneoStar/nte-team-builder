@@ -63,7 +63,9 @@ function Table({ rows }) {
   return (
     <div className="cmp__table" role="table">
       <div className="cmp__tr cmp__head" role="row">
-        <span role="columnheader" />
+        <span role="columnheader">
+          <span className="sr-only">Stat</span>
+        </span>
         <span role="columnheader">
           <span className="setcmp__badge">A</span>
         </span>
@@ -104,7 +106,7 @@ const numRows = (rows) =>
 function Slide({ title, children }) {
   return (
     <div className="cmp__slide">
-      <h5 className="setcmp__chart-title">{title}</h5>
+      <h4 className="setcmp__chart-title">{title}</h4>
       {children}
     </div>
   );
@@ -639,16 +641,9 @@ export default function CompareTool() {
     <section className="tool setcmp cmp">
       <h3 className="mini-title">Compare</h3>
       <p className="muted small">Two teams, Espers or builds side by side.</p>
-      <div className="cmp__modes" role="tablist" aria-label="What to compare">
+      <div className="cmp__modes" role="group" aria-label="What to compare">
         {MODES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            role="tab"
-            className="chip"
-            aria-selected={mode === m.id}
-            onClick={() => choose(m.id)}
-          >
+          <button key={m.id} type="button" className="chip" aria-pressed={mode === m.id} onClick={() => choose(m.id)}>
             {m.label}
           </button>
         ))}

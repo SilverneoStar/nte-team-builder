@@ -23,7 +23,6 @@ export default function ThemeToggle() {
     <button
       type="button"
       className="theme-toggle"
-      aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
       onClick={() => {
         setTheme(next);
@@ -45,6 +44,7 @@ export default function ThemeToggle() {
         )}
       </svg>
       <span>{theme === 'dark' ? 'Dark' : 'Light'}</span>
+      <span className="sr-only"> mode on. Switch to {next}.</span>
     </button>
   );
 }

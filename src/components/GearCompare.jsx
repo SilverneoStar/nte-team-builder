@@ -104,7 +104,7 @@ const NICE = { 'ATK%': 'ATK', 'DMG%': 'DMG', 'HP%': 'HP' };
 const buffText = (e) => `${e.res ? 'RES ignored' : (NICE[e.stat] ?? e.stat)} +${e.value}%`;
 
 // A and B as a carousel: one at a time on phones (swipe), side by side on wide screens. Also used by the Compare tool.
-export function PairTabs({ label, children }) {
+function PairTabs({ label, children }) {
   return (
     <Carousel label={label} perView={1} perViewWide={2}>
       {children}

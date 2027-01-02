@@ -1,6 +1,7 @@
 // "What to press": the short version of how to play one Esper, or a whole team.
 import { CHARACTER_BY_ID } from '../data/characters.js';
 import { PRESS, PRESS_KEY } from '../data/press.js';
+import Fold from './Fold.jsx';
 import Plain, { ButtonChanges } from './Plain.jsx';
 import Portrait from './Portrait.jsx';
 
@@ -66,26 +67,33 @@ export function TeamPress({ members }) {
     .sort((a, b) => ORDER.indexOf(a.roles[0]) - ORDER.indexOf(b.roles[0]));
   if (!team.length) return null;
   return (
-    <section className="share teampress">
-      <h2>What to press</h2>
-      <p className="muted small">
-        Healing and buffs first, damage last. It’s a starting point: swap the order around for the reaction you want.
-      </p>
-      <ol className="teampress__list">
-        {team.map((c) => (
-          <li key={c.id} className="teampress__row">
-            <a className="teampress__who" href={`#character-${c.id}`}>
-              <Portrait character={c} />
-              <span>
-                <b>{c.name}</b>
-                <span className="muted small">{PRESS[c.id].job}</span>
-              </span>
-            </a>
-            <Steps id={c.id} />
-          </li>
-        ))}
-      </ol>
-      <Key />
-    </section>
+    <Fold
+      id="team-press"
+      as="h2"
+      title="What to press"
+      sub="How to play this team"
+      defaultOpen={window.matchMedia('(min-width: 960px)').matches}
+    >
+      <div className="teampress">
+        <p className="muted small">
+          Healing and buffs first, damage last. It’s a starting point: swap the order around for the reaction you want.
+        </p>
+        <ol className="teampress__list">
+          {team.map((c) => (
+            <li key={c.id} className="teampress__row">
+              <a className="teampress__who" href={`#character-${c.id}`}>
+                <Portrait character={c} />
+                <span>
+                  <b>{c.name}</b>
+                  <span className="muted small">{PRESS[c.id].job}</span>
+                </span>
+              </a>
+              <Steps id={c.id} />
+            </li>
+          ))}
+        </ol>
+        <Key />
+      </div>
+    </Fold>
   );
 }

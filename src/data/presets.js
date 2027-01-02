@@ -10,7 +10,7 @@ import { CARTRIDGE_BY_ID, cartridgesFor } from './gear.js';
 // Every team, community and kit idea. The kit ideas are hidden for now (Nov
 // 2026): players found some of them don't work in practice, so the site only
 // shows teams community guides recommend. They stay here to revisit.
-export const ALL_PRESETS = [
+const ALL_PRESETS = [
   // Game8's Best Team Compositions (screenshots from the project owner, Nov
   // 21, 2026). Teams it shares with the guides below are listed once, there.
   { name: 'Akane Rin Synced', members: ['akane', 'blackbird', 'linko', 'elyms'], why: 'Akane Rin stays on field building String Energy; Blackbird enables Stain, Linko adds Synced Strikes and Elyms supports Remora. Hathor can take Elyms’s place.' },

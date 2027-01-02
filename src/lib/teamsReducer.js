@@ -15,16 +15,16 @@ import { EXAMPLES, onlyOldExamples, presetLoadouts } from '../data/presets.js';
 
 let counter = 0;
 // A new unique id.
-export const newId = () => `t${Date.now().toString(36)}${(counter++).toString(36)}`;
+const newId = () => `t${Date.now().toString(36)}${(counter++).toString(36)}`;
 const emptyMembers = () => Array(TEAM_SIZE).fill(null);
 
 // A new team.
-export function makeTeam(name, members = emptyMembers(), loadouts = {}) {
+function makeTeam(name, members = emptyMembers(), loadouts = {}) {
   return { id: newId(), name, members: [...members], loadouts: structuredClone(loadouts) };
 }
 
 // Default loadout.
-export const emptyLoadout = () => ({
+const emptyLoadout = () => ({
   arc: null,
   arcDupes: 0,
   cartridge: null,

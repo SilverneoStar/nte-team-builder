@@ -9,14 +9,13 @@ export default function TeamTabs({ teams, activeId, dispatch, onExport }) {
 
   return (
     <div className="tabs">
-      <div className="tabs__list" role="tablist" aria-label="Your teams">
+      <div className="tabs__list" role="group" aria-label="Your teams">
         {teams.map((t) => {
           const filled = t.members.filter(Boolean).length;
           return (
             <button
               key={t.id}
-              role="tab"
-              aria-selected={t.id === activeId}
+              aria-pressed={t.id === activeId}
               className="tab"
               onClick={() => {
                 setConfirming(false);

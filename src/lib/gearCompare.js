@@ -52,7 +52,7 @@ export const damageMains = (character) => [
 ];
 
 /** Whether a team buff helps this Esper. */
-export function helps(e, c) {
+function helps(e, c) {
   if (!c) return false;
   if (e.el && e.el !== c.element) return false;
   if (DAMAGE_STATS.has(e.stat)) return c.roles.includes('Damage') || e.stat === 'ATK%';
@@ -71,7 +71,7 @@ const USE = {
  * overall: each effect that turns on counts by how much the role uses its stat
  * (team buffs by how many teammates they help); effects that stay off count 0.
  */
-export function effectFit(side, character, team = []) {
+function effectFit(side, character, team = []) {
   const role = character.roles[0] ?? 'Damage';
   const mates = team.map((id) => CHARACTER_BY_ID[id]).filter(Boolean);
   const value = (e) => {
@@ -283,7 +283,7 @@ export const gearSide = (character, picks, awakened = [], own = null) =>
   sideOf(character, picks, kitList(character, awakened), own);
 
 /** The Esper's own buffs: passives and the chosen Awakenings (ids like 'A1'). */
-export function kitList(character, awakened = []) {
+function kitList(character, awakened = []) {
   const out = [];
   const ps = PASSIVES[character.id] ?? {};
   for (const key of ['p1', 'p2'])

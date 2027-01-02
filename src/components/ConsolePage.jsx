@@ -55,7 +55,7 @@ const PLAYABLE = CHARACTERS.filter((c) => CHARACTER_CONSOLE[c.id]);
 const emptyStats = () => ({ main: null, subs: Array(CARTRIDGE_SUB_SLOTS).fill(null) });
 
 // Small drawing of a module shape.
-export function ShapeGlyph({ shape, size = 10, className = '' }) {
+function ShapeGlyph({ shape, size = 10, className = '' }) {
   const cells = SHAPES[shape].cells;
   const w = Math.max(...cells.map(([, c]) => c)) + 1;
   const h = Math.max(...cells.map(([r]) => r)) + 1;

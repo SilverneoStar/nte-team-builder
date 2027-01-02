@@ -17,7 +17,7 @@ export const GIFT_LIMITS = { perCharacter: 3, perDay: 10 };
 // The community sheet's Esper tabs agree on all of them, Daffodill, Jiuyuan and
 // Exe included (Dec 27, 2026). Nitsa: in-game Bond
 // screen (project owner, Dec 24, 2026). Not published yet: Ellie. Esper Zero has no Bond level.
-export const BOND_STATS = [
+const BOND_STATS = [
   { stat: 'ATK', value: '+5%', ids: ['elyms', 'iroi', 'chiz', 'daffodill', 'jiuyuan', 'sakiri', 'aurelia', 'haniel', 'mint', 'skia'] },
   { stat: 'CRIT Rate', value: '+4%', ids: ['linko', 'zankou', 'shinku', 'chaos', 'lacrimosa', 'hotori', 'nanally', 'baicang', 'hathor'] },
   { stat: 'CRIT DMG', value: '+8%', ids: ['nitsa', 'exe', 'akane', 'blackbird'] },

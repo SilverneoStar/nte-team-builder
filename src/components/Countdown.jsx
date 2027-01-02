@@ -33,7 +33,10 @@ export default function Countdown({ milestones }) {
   const run = Number.isFinite(from) ? Math.round(((now - from) / (new Date(first.at).getTime() - from)) * 100) : null;
   return (
     <section className="countdown" aria-label="Countdown">
-      <div className={`countdown__main${run === null ? '' : ' countdown__main--bar'}`} style={run === null ? undefined : { '--p': run }}>
+      <div
+        className={`countdown__main${run === null ? '' : ' countdown__main--bar'}`}
+        style={run === null ? undefined : { '--p': run }}
+      >
         <span className="countdown__kicker">Next{first.expected ? ' (expected)' : ''}</span>
         <strong className="countdown__label">{first.label}</strong>
         {first.detail && <span className="countdown__detail">{first.detail}</span>}

@@ -111,20 +111,12 @@ export default function CartridgeChecker() {
         Check whether a Cartridge or Console module is worth keeping, and for whom: every Esper’s suggested build (or
         your own presets) scores it now and once a module is levelled. Owned and Wanted come from the Esper collection.
       </p>
-      <div className="chips" role="tablist" aria-label="Item from">
+      <div className="chips" role="group" aria-label="Item from">
         {[
           ['enter', 'Enter one'],
           ['builds', 'From my builds'],
         ].map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            className="chip"
-            aria-selected={source === id}
-            aria-pressed={source === id}
-            onClick={() => setSource(id)}
-          >
+          <button key={id} type="button" className="chip" aria-pressed={source === id} onClick={() => setSource(id)}>
             {label}
           </button>
         ))}

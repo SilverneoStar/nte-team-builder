@@ -38,8 +38,8 @@ import {
   drawMascot,
 } from './teamCard.js';
 
-export const CHAR_CARD_W = 1080;
-export const CHAR_CARD_H = 1350;
+const CHAR_CARD_W = 1080;
+const CHAR_CARD_H = 1350;
 const MAX_TEAMS = 5;
 
 const K = {

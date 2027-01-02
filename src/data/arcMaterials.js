@@ -27,7 +27,7 @@ const BY_RANK = {
 };
 
 // An Arc's ascension phases.
-export const arcPhases = (rank) =>
+const arcPhases = (rank) =>
   PHASE_AT.map((at, i) => ({
     at,
     to: at + 10,
@@ -100,7 +100,7 @@ export const ARC_MATERIALS = {
 };
 
 export const ARC_MATERIAL_SOURCE = 'Bubble Can Factory';
-export const ANOMALY_SOURCE = 'Open-world anomalies';
+const ANOMALY_SOURCE = 'Open-world anomalies';
 
 /** Ascension materials for an Arc between two level caps (20..80). */
 export function arcAscensionCost(arc, fromCap = 20, toCap = ARC_MAX_LEVEL) {

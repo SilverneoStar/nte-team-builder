@@ -7,6 +7,7 @@ import { navigate } from '../lib/route.js';
 import ArcDetail from './ArcDetail.jsx';
 import { ARC_TYPES, CHARACTERS, CHARACTER_BY_ID } from '../data/characters.js';
 import Portrait from './Portrait.jsx';
+import { FoldGroups } from './Fold.jsx';
 import MoreList from './MoreList.jsx';
 import RankBadge from './RankBadge.jsx';
 import ArcTypeIcon from './ArcTypeIcon.jsx';
@@ -53,6 +54,104 @@ export default function ArcsPage({ arcType, arcId }) {
 
   const wielders = type === 'all' ? [] : CHARACTERS.filter((c) => c.arcType === type);
 
+  // The cards for some Arcs.
+  const grid = (arcs) => (
+    <ul className="arc-grid">
+      {arcs.map((a) => {
+        const sig = a.signature && CHARACTER_BY_ID[a.signature];
+        const recs = (RECOMMENDED_FOR[a.id] || []).filter((id) => id !== a.signature).map((id) => CHARACTER_BY_ID[id]);
+        return (
+          <li
+            key={a.id}
+            className="arc-card arc-card--link"
+            data-arc-type={a.type.toLowerCase()}
+            aria-current={selected?.id === a.id ? 'true' : undefined}
+            onClick={(e) => {
+              if (!e.target.closest('a, button')) navigate(`arc-${a.id}`);
+            }}
+          >
+            <div
+              className="arc-card__top"
+              style={{
+                '--arc-pattern': `url(${import.meta.env.BASE_URL}arc-patterns/${a.type.toLowerCase()}.svg)`,
+              }}
+            >
+              <RankBadge rank={a.rarity} size={22} />
+              <h4 className="arc-card__name">
+                <a href={`#arc-${a.id}`}>{a.name}</a>
+              </h4>
+              {a.upcoming && <span className="card__tag">Upcoming</span>}
+              {type === 'all' && (
+                <span className="arc-card__type">
+                  <ArcTypeIcon type={a.type} size={16} />
+                  {a.type}
+                </span>
+              )}
+            </div>
+            <div className="arc-card__body">
+              <ArcPlayer arc={a} />
+              <dl className="gear-stats">
+                <div>
+                  <dt>Base ATK</dt>
+                  <dd>
+                    {a.atk}{' '}
+                    {a.estimated && (
+                      <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">
+                        est.
+                      </span>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Secondary</dt>
+                  <dd>
+                    {a.sub}{' '}
+                    {a.estimated && (
+                      <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">
+                        est.
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <p className="arc-card__passive">
+              {BETA_ARCS.has(a.id) && !showBeta ? (
+                <span className="muted">Passive from beta info (hidden).</span>
+              ) : (
+                <StatText>{a.passive}</StatText>
+              )}
+            </p>
+            {FIELD_EFFECTS[a.id] && <p className="arc-card__field">Outside combat: {FIELD_EFFECTS[a.id].name}</p>}
+            {(sig || recs.length > 0) && (
+              <div className="arc-card__users">
+                {sig && (
+                  <a href={`#character-${sig.id}`} className="arc-user" title={`Signature: ${sig.name}`}>
+                    <span className="arc-tag arc-tag--sig">Sig</span>
+                    <Portrait character={sig} size="sm" />
+                    {sig.name}
+                  </a>
+                )}
+                {recs.length > 0 && (
+                  <span className="arc-user arc-user--recs">
+                    <span className="arc-tag arc-tag--rec">Rec</span>
+                    <MoreList items={recs}>
+                      {(c) => (
+                        <a key={c.id} href={`#character-${c.id}`} title={c.name}>
+                          <Portrait character={c} size="sm" />
+                        </a>
+                      )}
+                    </MoreList>
+                  </span>
+                )}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <div className="page">
       <header className="page__head page__head--peek">
@@ -66,17 +165,22 @@ export default function ArcsPage({ arcType, arcId }) {
 
       {selected && <ArcDetail key={selected.id} arc={selected} onClose={() => navigate('arcs')} />}
 
-      <div className="type-tabs" role="tablist" aria-label="Arc type">
-        <a className="type-tab" role="tab" aria-selected={type === 'all'} href="#arcs">
+      <nav className="type-tabs" aria-label="Arc type">
+        <a className="type-tab" aria-current={type === 'all' ? 'page' : undefined} href="#arcs">
           All <span>{ARCS.length}</span>
         </a>
         {ARC_TYPES.map((t) => (
-          <a key={t} className="type-tab" role="tab" aria-selected={type === t} href={`#arcs-${t.toLowerCase()}`}>
+          <a
+            key={t}
+            className="type-tab"
+            aria-current={type === t ? 'page' : undefined}
+            href={`#arcs-${t.toLowerCase()}`}
+          >
             <ArcTypeIcon type={t} size={18} />
             {t} <span>{counts[t]}</span>
           </a>
         ))}
-      </div>
+      </nav>
 
       {type !== 'all' && (
         <div className="wielders">
@@ -121,102 +225,14 @@ export default function ArcsPage({ arcType, arcId }) {
       {list.length === 0 ? (
         <p className="empty">No Arcs match these filters.</p>
       ) : (
-        <ul className="arc-grid">
-          {list.map((a) => {
-            const sig = a.signature && CHARACTER_BY_ID[a.signature];
-            const recs = (RECOMMENDED_FOR[a.id] || [])
-              .filter((id) => id !== a.signature)
-              .map((id) => CHARACTER_BY_ID[id]);
-            return (
-              <li
-                key={a.id}
-                className="arc-card arc-card--link"
-                data-arc-type={a.type.toLowerCase()}
-                aria-current={selected?.id === a.id ? 'true' : undefined}
-                onClick={(e) => {
-                  if (!e.target.closest('a, button')) navigate(`arc-${a.id}`);
-                }}
-              >
-                <div
-                  className="arc-card__top"
-                  style={{
-                    '--arc-pattern': `url(${import.meta.env.BASE_URL}arc-patterns/${a.type.toLowerCase()}.svg)`,
-                  }}
-                >
-                  <RankBadge rank={a.rarity} size={22} />
-                  <h3 className="arc-card__name">
-                    <a href={`#arc-${a.id}`}>{a.name}</a>
-                  </h3>
-                  {a.upcoming && <span className="card__tag">Upcoming</span>}
-                  {type === 'all' && (
-                    <span className="arc-card__type">
-                      <ArcTypeIcon type={a.type} size={16} />
-                      {a.type}
-                    </span>
-                  )}
-                </div>
-                <div className="arc-card__body">
-                  <ArcPlayer arc={a} />
-                  <dl className="gear-stats">
-                    <div>
-                      <dt>Base ATK</dt>
-                      <dd>
-                        {a.atk}{' '}
-                        {a.estimated && (
-                          <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">
-                            est.
-                          </span>
-                        )}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Secondary</dt>
-                      <dd>
-                        {a.sub}{' '}
-                        {a.estimated && (
-                          <span className="est-tag" title="Estimated: usual value for a limited S-rank Arc">
-                            est.
-                          </span>
-                        )}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-                <p className="arc-card__passive">
-                  {BETA_ARCS.has(a.id) && !showBeta ? (
-                    <span className="muted">Passive from beta info (hidden).</span>
-                  ) : (
-                    <StatText>{a.passive}</StatText>
-                  )}
-                </p>
-                {FIELD_EFFECTS[a.id] && <p className="arc-card__field">Outside combat: {FIELD_EFFECTS[a.id].name}</p>}
-                {(sig || recs.length > 0) && (
-                  <div className="arc-card__users">
-                    {sig && (
-                      <a href={`#character-${sig.id}`} className="arc-user" title={`Signature: ${sig.name}`}>
-                        <span className="arc-tag arc-tag--sig">Sig</span>
-                        <Portrait character={sig} size="sm" />
-                        {sig.name}
-                      </a>
-                    )}
-                    {recs.length > 0 && (
-                      <span className="arc-user arc-user--recs">
-                        <span className="arc-tag arc-tag--rec">Rec</span>
-                        <MoreList items={recs}>
-                          {(c) => (
-                            <a key={c.id} href={`#character-${c.id}`} title={c.name}>
-                              <Portrait character={c} size="sm" />
-                            </a>
-                          )}
-                        </MoreList>
-                      </span>
-                    )}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <FoldGroups
+          id="arcs"
+          // Searching, or few enough to see at once: nothing folded away.
+          force={!!query.trim() || list.length <= 12}
+          groups={RANKS.map((r) => [r, list.filter((a) => a.rarity === r)])
+            .filter(([, l]) => l.length)
+            .map(([r, l]) => ({ id: r, title: `${r}-rank Arcs`, count: l.length, body: () => grid(l) }))}
+        />
       )}
       <p className="muted small">
         Base ATK and secondary stats at max level. Effects are summaries; check in-game text for exact values.

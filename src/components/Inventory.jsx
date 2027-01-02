@@ -5,6 +5,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { useShowBeta } from '../lib/betaInfo.js';
 import { loadOwned } from '../lib/collection.js';
 import MaterialIcon from './MaterialIcon.jsx';
+import { FoldGroups } from './Fold.jsx';
 import Portrait from './Portrait.jsx';
 import {
   CRAFT_NOTE,
@@ -26,6 +27,13 @@ import {
   useInventory,
 } from '../lib/inventory.js';
 import '../inventory.css';
+
+// The materials in sections, by kind: EXP items, tiered sets, and boss or weekly drops.
+const SECTIONS = [
+  ['exp', 'EXP items', (g) => g.kind === 'exp'],
+  ['ladder', 'Tiered materials', (g) => g.kind === 'ladder'],
+  ['single', 'Boss and weekly drops', (g) => g.kind === 'single'],
+];
 
 const fmt = (n) => n.toLocaleString('en');
 
@@ -278,7 +286,7 @@ export default function Inventory() {
               ))}
           </label>
           {planning && (
-            <div className="inv__show" role="radiogroup" aria-label="Show">
+            <div className="inv__show" role="group" aria-label="Show">
               {[
                 ['needed', 'Needed'],
                 ['left', 'Still to farm'],
@@ -287,8 +295,7 @@ export default function Inventory() {
                 <button
                   key={k}
                   type="button"
-                  role="radio"
-                  aria-checked={k === show}
+                  aria-pressed={k === show}
                   className={`chip${k === show ? ' is-on' : ''}`}
                   onClick={() => setShow(k)}
                 >
@@ -304,11 +311,26 @@ export default function Inventory() {
             </label>
           )}
         </div>
-        <div className="inv__cards">
-          {list.map(trim).map(({ g, r }) => (
-            <Card key={g.id} g={g} r={r} planning={planning} />
-          ))}
-        </div>
+        <FoldGroups
+          id="inventory"
+          as="h4"
+          // With a plan, only what it needs is listed: nothing folded away.
+          force={mode !== 'all'}
+          groups={SECTIONS.map(([id, title, has]) => [id, title, list.filter(({ g }) => has(g))])
+            .filter(([, , l]) => l.length)
+            .map(([id, title, l]) => ({
+              id,
+              title,
+              count: l.length,
+              body: () => (
+                <div className="inv__cards">
+                  {l.map(trim).map(({ g, r }) => (
+                    <Card key={g.id} g={g} r={r} planning={planning} />
+                  ))}
+                </div>
+              ),
+            }))}
+        />
         {!list.length && <p>Everything on the list is ready.</p>}
         {planning && inv.craft && <p className="muted small">{CRAFT_NOTE}</p>}
         {Object.keys(inv.have).length > 0 && (

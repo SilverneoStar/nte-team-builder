@@ -17,7 +17,7 @@ import { useShowBeta } from '../lib/betaInfo.js';
 const BASE = import.meta.env.BASE_URL;
 
 /** Cortado with the rank letter on its face screen. */
-export function RankCortado({ rank }) {
+function RankCortado({ rank }) {
   const stops = RANK_STOPS[rank];
   const mood = MOODS[rank];
   const gid = `syn-grad-${rank === 'S+' ? 'sp' : rank}`;

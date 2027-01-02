@@ -22,7 +22,7 @@ export default function PullTag({ pull, title }) {
 export function TagStyleSwitch() {
   const style = useTagStyle();
   return (
-    <div className="chips" role="radiogroup" aria-label="Tags">
+    <div className="chips" role="group" aria-label="Tags">
       <span className="muted small">Tags</span>
       {[
         ['tiers', 'Tiers with %'],
@@ -31,9 +31,7 @@ export function TagStyleSwitch() {
         <button
           key={id}
           type="button"
-          role="radio"
           className="chip chip--small"
-          aria-checked={style === id}
           aria-pressed={style === id}
           title={
             id === 'classic' ? 'Worth pulling, Your call or Save for another' : 'A percentage and one of five tiers'

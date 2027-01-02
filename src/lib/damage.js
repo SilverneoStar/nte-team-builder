@@ -10,18 +10,18 @@ import { ENEMIES, LEVEL_UP } from '../data/moves.js';
 //   1 − RES / (1 − RES).
 // Hunter's Crucible bosses have 20% RES to every element (16% to their weakness);
 // Beyond the Rails enemies 30% (10% to their weaknesses).
-export const ENEMY_RES = 20;
+const ENEMY_RES = 20;
 
 const levelBase = (level) => 600 + 6 * level;
 
 /** Share of a hit that gets through DEF, with `ignored`% of the enemy's DEF skipped. */
-export function defPart(ignored = 0, level = 80, enemyLevel = level) {
+function defPart(ignored = 0, level = 80, enemyLevel = level) {
   const a = levelBase(level);
   return a / (a + levelBase(enemyLevel) * (1 - Math.min(100, ignored) / 100));
 }
 
 /** What a hit is multiplied by for RES, with `removed`% of RES ignored or lowered. */
-export function resPart(removed = 0, enemyRes = ENEMY_RES) {
+function resPart(removed = 0, enemyRes = ENEMY_RES) {
   const left = (enemyRes - removed) / 100;
   return left >= 0 ? 1 - left : 1 - left / (1 - left);
 }

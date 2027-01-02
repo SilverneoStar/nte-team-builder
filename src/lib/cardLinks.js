@@ -3,7 +3,7 @@
 // the builder. Facebook's share link isn't readable as text, so images carry
 // the page name (SSN-Cortado) with the Facebook icon instead.
 
-export const SITE = 'silverneostar.github.io/nte-team-builder';
+const SITE = 'silverneostar.github.io/nte-team-builder';
 
 // The site link: gold, so it reads on every card, led by Matcha holding a heart
 // (as on the ZZZ cards). Renderers call loadLinkArt(base) first so she's ready.
@@ -42,7 +42,7 @@ const BUBBLE_PATH = 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12Z';
 
 // The site plus one pointer: the socials and news live in the site's footer,
 // so cards don't need every handle (they changed and cluttered the cards).
-export const LINKS = [
+const LINKS = [
   { icon: 'web', text: SITE, main: true },
   { icon: 'chat', text: '@SilverStarneo · @SSN_Cortado' },
 ];

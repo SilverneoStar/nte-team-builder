@@ -129,7 +129,7 @@ const ARC_SUB_NAMES = {
   'Crit Rate %': 'CRIT Rate', 'Crit DMG %': 'CRIT DMG',
 };
 // Read an Arc's substat text.
-export function parseArcSub(text) {
+function parseArcSub(text) {
   const m = /^(.*?)\s+([\d.]+)(%?)$/.exec(text ?? '');
   if (!m) return null;
   const key = `${m[1]}${m[3] ? ' %' : ''}`;

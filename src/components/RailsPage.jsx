@@ -5,6 +5,7 @@ import { CIRCLES, CIRCLE_HP, circleAt } from '../data/rails.js';
 import { CHARACTERS, CHARACTER_BY_ID } from '../data/characters.js';
 import { ELEMENTS, ELEMENT_BY_ID } from '../data/elements.js';
 import ElementGlyph from './ElementGlyph.jsx';
+import Fold from './Fold.jsx';
 import Portrait from './Portrait.jsx';
 
 const BASE = import.meta.env.BASE_URL;
@@ -174,11 +175,15 @@ export default function RailsPage({ activeTeam }) {
           </p>
 
           {stops.map((stop) => (
-            <div key={stop}>
-              <h4 className="crux__h">
-                Stop {stop}
-                {stop === 12 && <span className="muted small rails__own"> each enemy brings its own buff</span>}
-              </h4>
+            <Fold
+              key={stop}
+              id={`rails-stop-${stop}`}
+              as="h4"
+              title={`Stop ${stop}`}
+              sub={stop === 12 ? 'Each enemy brings its own buff' : undefined}
+              count={enemies.filter((x) => x.stop === stop).length}
+              defaultOpen={stop === stops.at(-1)}
+            >
               <ul className="rails__list">
                 {enemies
                   .filter((x) => x.stop === stop)
@@ -192,14 +197,11 @@ export default function RailsPage({ activeTeam }) {
                     />
                   ))}
               </ul>
-            </div>
+            </Fold>
           ))}
 
           {circle.picks && (
-            <>
-              <h4 className="crux__h">
-                Teams to try <span className="muted small rails__own">by budget, weakness or buff</span>
-              </h4>
+            <Fold id="rails-teams" as="h4" title="Teams to try" sub="By budget, weakness or buff" defaultOpen={false}>
               <p className="muted small">
                 Our own matching of community teams to these bosses, not tested on them yet. Within a stop, teams with
                 the same label share no Esper.
@@ -231,14 +233,17 @@ export default function RailsPage({ activeTeam }) {
                     ))}
                 </div>
               ))}
-            </>
+            </Fold>
           )}
 
           {circle.clears && (
-            <>
-              <h4 className="crux__h">
-                Real clears of stop 12 <span className="muted small rails__own">three teams, all 3 Seals</span>
-              </h4>
+            <Fold
+              id="rails-clears"
+              as="h4"
+              title="Real clears of stop 12"
+              sub="Three teams, all 3 Seals"
+              defaultOpen={false}
+            >
               {circle.clears.map((run) => (
                 <div key={run.by + run.teams[0].time} className="rails__picks">
                   <h5>By {run.by}</h5>
@@ -259,7 +264,7 @@ export default function RailsPage({ activeTeam }) {
                   <p className="muted small">{run.note}</p>
                 </div>
               ))}
-            </>
+            </Fold>
           )}
           {circle.videos && (
             <p className="small">

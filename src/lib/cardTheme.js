@@ -100,7 +100,7 @@ const inkFor = (l) => {
 };
 
 /** A dark-card colour as its light-card counterpart. */
-export function lightColor(value) {
+function lightColor(value) {
   if (typeof value !== 'string') return value;
   if (cache.has(value)) return cache.get(value);
   const c = parse(value.trim());

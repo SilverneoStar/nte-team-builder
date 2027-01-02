@@ -6,7 +6,7 @@
 // Encoder: lib/vendor/qrcode.js (Kazuhiko Arase, MIT). Ported from the ZZZ site.
 import QRCode, { QRErrorCorrectLevel } from './vendor/qrcode.js';
 
-export const QR_PREFIX = { team: 'NTE:', console: 'NTEC:' };
+const QR_PREFIX = { team: 'NTE:', console: 'NTEC:' };
 // Build images add their Esper after a slash: NTEC:<code>/<ESPER ID>, so a
 // scanned build image can be saved as that Esper's My build.
 export const qrText = (kind, code, characterId = null) =>

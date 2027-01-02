@@ -5,7 +5,7 @@
 // The site (CSS, .arc-backdrop) and the export cards (canvas, below) match.
 import { loadImage } from './loadImage.js';
 
-export const ARC_PATTERN_TYPES = ['liquid', 'solid', 'gas', 'plasma', 'condensate'];
+const ARC_PATTERN_TYPES = ['liquid', 'solid', 'gas', 'plasma', 'condensate'];
 export const arcPatternUrl = (base, arcType) => {
   const t = String(arcType || '').toLowerCase();
   return ARC_PATTERN_TYPES.includes(t) ? `${base}arc-patterns/${t}.svg` : null;
@@ -25,7 +25,7 @@ function patternImage(base, arcType) {
 }
 
 /** Fill a box with the design, cropped to cover it (like CSS background-size: cover). */
-export function drawCover(ctx, img, x, y, w, h) {
+function drawCover(ctx, img, x, y, w, h) {
   const dw = Math.max(w, h * RATIO);
   const dh = dw / RATIO;
   ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);

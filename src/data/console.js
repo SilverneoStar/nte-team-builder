@@ -11,7 +11,7 @@ import { CARTRIDGE_BY_ID, moduleLevel, parseSetBonus, unlockedSubs } from './gea
 export const CONSOLE_SIZE = 5;
 
 // Grid layouts: '#' blocked, '.' free. Every layout has 20 free cells.
-export const LAYOUTS = {
+const LAYOUTS = {
   A: '#####/...../...../...../.....',
   B: '..#../...../...../#...#/#...#',
   C: '....#/....#/..#../#..../#....',

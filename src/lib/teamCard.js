@@ -5,8 +5,6 @@
 import { cardContext, keepColors, kept } from './cardTheme.js';
 import { shortCandidates } from './textFit.js';
 import { loadImage } from './loadImage.js';
-// Export options moved to exportSettings.js; re-exported so older imports keep working.
-export { EXPORT_SCALE, EXPORT_SIZES, TEAM_LAYOUTS, canvasToBlob } from './exportSettings.js';
 import { loadArcArt } from './arcPlayer.js';
 import { faceY, portraitPath } from './portraits.js';
 import { loadPatterns, paintBackdrop, setPortraitShadow } from './arcPattern.js';
@@ -24,8 +22,8 @@ import { drawQR, qrText } from './qr.js';
 import { consoleStats } from '../data/console.js';
 import { SHOW_TEAM_SYNERGY, SYNERGY_MOODS, SYNERGY_RANK_STOPS, synergyScore } from './synergy.js';
 
-export const CARD_W = 1200;
-export const CARD_H = 675;
+const CARD_W = 1200;
+const CARD_H = 675;
 
 export const DISPLAY = '"Big Shoulders Display", "Arial Narrow", sans-serif';
 export const BODY = '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif';
@@ -137,12 +135,12 @@ const mix = (hex, to, t) => {
 };
 let brushed = null;
 // Load the brushed-metal texture once before drawing (renderTeamCard does).
-export async function loadMetal(base) {
+async function loadMetal(base) {
   if (!brushed) brushed = await loadImage(`${base}icons/brushed-metal.webp`);
   return brushed;
 }
 // A metal strip.
-export const metalStrip = kept(function metalStrip(ctx, x, y, w, h, color, vertical = false) {
+const metalStrip = kept(function metalStrip(ctx, x, y, w, h, color, vertical = false) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
@@ -258,7 +256,7 @@ export function roundRect(ctx, x, y, w, h, r) {
 let bandStrip = null;
 const tinted = new Map();
 /** Load the element strip used by the card bands (call before drawing). */
-export async function loadBandStrip(base = '/') {
+async function loadBandStrip(base = '/') {
   if (!bandStrip) bandStrip = loadImage(`${base}icons/element-strip.webp`);
   return bandStrip;
 }
@@ -485,8 +483,8 @@ export function pill(ctx, x, y, text, { bg, fg, font = `700 12px ${MONO}`, padX 
 // Silver frame: the site's top line (muted silver with smoke wisps) as a
 // rounded outline around the whole card. Call clipCard first so the corners
 // outside the frame stay transparent, and drawSilverFrame last.
-export const FRAME_RADIUS = 28;
-export const FRAME_WIDTH = 8;
+const FRAME_RADIUS = 28;
+const FRAME_WIDTH = 8;
 
 // Clip to the card's rounded shape.
 export function clipCard(ctx, w, h, radius = FRAME_RADIUS) {
@@ -678,11 +676,11 @@ export async function ensureFonts(base) {
 // Team card layouts: 'row' is the wide 1x4 card (16:9), 'grid' a 2x2 card (4:5)
 // with twice the width per member, so names, gear and stats don't get cut off.
 // (TEAM_LAYOUTS is in exportSettings.js.)
-export const GRID_W = 1080;
-export const GRID_H = 1350;
+const GRID_W = 1080;
+const GRID_H = 1350;
 // 'side': 2x2 with each member as a wide card, portrait on the left, details on the right.
-export const SIDE_W = 1600;
-export const SIDE_H = 1000;
+const SIDE_W = 1600;
+const SIDE_H = 1000;
 /** Official awakening icons for a character by id (A1–A6); missing ones are left out. */
 async function awakeningIcons(characterId) {
   const ids = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'];

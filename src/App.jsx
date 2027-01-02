@@ -6,12 +6,14 @@ import { Suspense, useEffect, useMemo, useReducer, useState } from 'react';
 import { CHARACTER_BY_ID, DATA_VERSION } from './data/characters.js';
 import { analyzeTeam, usageInOtherTeams } from './lib/analyze.js';
 import { navigate, useHashRoute, VIEWS } from './lib/route.js';
+import { skipToMain, usePageFocus } from './lib/a11y.js';
 import { SCALE_OPTIONS, useDisplayScale } from './lib/displayScale.js';
 import { decodeTeam } from './lib/share.js';
 import { loadState, saveState } from './lib/storage.js';
 import { fillGearValues } from './data/bestBuild.js';
 import { initialState, loadoutOf, teamsReducer } from './lib/teamsReducer.js';
 import Analysis from './components/Analysis.jsx';
+import BackToTop from './components/BackToTop.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
 import LoadoutPanel from './components/LoadoutPanel.jsx';
 import Portrait from './components/Portrait.jsx';
@@ -57,11 +59,19 @@ function PageLoading() {
   );
 }
 
+const SITE_TITLE = document.title;
+
 // The app shell: header, menu and the page for the current route.
 export default function App() {
   const [state, dispatch] = useReducer(teamsReducer, null, () => initialState(loadState()));
   const route = useHashRoute();
   const display = useDisplayScale();
+  const pageName = route.view === 'music' ? 'Matcha’s Tea Room' : VIEWS.find((v) => v.id === route.view)?.label;
+  usePageFocus(
+    route.view,
+    route.view === 'builder' ? SITE_TITLE : `${pageName} · NTE Team Builder`,
+    route.view === 'builder' ? '.layout' : '.page__title',
+  );
   const active = state.teams.find((t) => t.id === state.activeId);
 
   // Which team slot's loadout is open. Closes when switching teams.
@@ -113,6 +123,9 @@ export default function App() {
 
   return (
     <div className="app">
+      <a className="skip" href="#main" onClick={skipToMain}>
+        Skip to content
+      </a>
       <div className="backdrop" aria-hidden="true">
         {/* Each band carries a row of the six element symbols, pressed into it. */}
         {[0, 1, 2, 3, 4].map((k) => (
@@ -169,120 +182,122 @@ export default function App() {
         </div>
       </header>
 
-      <ErrorBoundary resetKey={route.view}>
-        <Suspense fallback={<PageLoading />}>
-          {route.view === 'my-espers' && (
-            <MyEspersPage
-              onLoadTeam={(team) => {
-                dispatch({ type: 'import', ...team });
-                navigate('builder');
-              }}
-            />
-          )}
-          {route.view === 'characters' && (
-            <CharactersPage
-              characterId={route.characterId}
-              tab={route.tab}
-              activeTeam={active}
-              onAdd={addFromIndex}
-              onApplyBuild={(charId, patch) => dispatch({ type: 'setLoadout', charId, patch })}
-              onLoadTeam={(team) => {
-                dispatch({ type: 'import', ...team });
-                navigate('builder');
-              }}
-            />
-          )}
-
-          {route.view === 'arcs' && <ArcsPage arcType={route.arcType} arcId={route.arcId} />}
-          {route.view === 'music' && <MusicRoom />}
-
-          {route.view === 'achievements' && <AchievementsPage category={route.category} />}
-
-          {route.view === 'console' && (
-            <ConsolePage
-              characterId={route.characterId}
-              activeTeam={active}
-              onEquip={(charId, patch) => dispatch({ type: 'setLoadout', charId, patch })}
-            />
-          )}
-
-          {route.view === 'endgame' && <EndgamePage stageId={route.stageId} activeTeam={active} />}
-
-          {route.view === 'tools' && <ToolsPage characterId={route.characterId} tool={route.tool} />}
-          {route.view === 'glossary' && <GlossaryPage />}
-          {route.view === 'news' && <NewsPage />}
-        </Suspense>
-      </ErrorBoundary>
-
-      {route.view === 'builder' && (
-        <main className="layout">
-          <div className="bench">
-            <TeamTabs
-              teams={state.teams}
-              activeId={state.activeId}
-              dispatch={dispatch}
-              onExport={() => setExporting(true)}
-            />
-
-            {state.isExample && (
-              <p className="banner">
-                These two example teams are community archetypes. Edit them or add your own with “New team”.
-              </p>
-            )}
-
-            <TeamSlots
-              team={active}
-              selected={selectedChar ? selectedSlot : null}
-              onSelect={setSelectedSlot}
-              onAdd={setPickSlot}
-              dispatch={dispatch}
-            />
-
-            {selectedChar ? (
-              <LoadoutPanel
-                key={selectedChar.id}
-                character={selectedChar}
-                loadout={loadoutOf(active, selectedChar.id)}
-                teamLoadouts={loadouts}
-                onChange={(patch) => dispatch({ type: 'setLoadout', charId: selectedChar.id, patch })}
-                dispatch={dispatch}
-                onClose={() => setSelectedSlot(null)}
+      <main id="main" tabIndex={-1}>
+        <ErrorBoundary resetKey={route.view}>
+          <Suspense fallback={<PageLoading />}>
+            {route.view === 'my-espers' && (
+              <MyEspersPage
+                onLoadTeam={(team) => {
+                  dispatch({ type: 'import', ...team });
+                  navigate('builder');
+                }}
               />
-            ) : (
-              active.members.some(Boolean) && (
-                <p className="hint">Select a team member to equip an Arc, Cartridge set and Cartridge stats.</p>
-              )
+            )}
+            {route.view === 'characters' && (
+              <CharactersPage
+                characterId={route.characterId}
+                tab={route.tab}
+                activeTeam={active}
+                onAdd={addFromIndex}
+                onApplyBuild={(charId, patch) => dispatch({ type: 'setLoadout', charId, patch })}
+                onLoadTeam={(team) => {
+                  dispatch({ type: 'import', ...team });
+                  navigate('builder');
+                }}
+              />
             )}
 
-            <p className="notice" role="status" aria-live="polite">
-              {state.notice}
-            </p>
+            {route.view === 'arcs' && <ArcsPage arcType={route.arcType} arcId={route.arcId} />}
+            {route.view === 'music' && <MusicRoom />}
 
-            <Analysis analysis={analysis} members={active.members} loadouts={loadouts} onFill={fillValues} />
-            <TeamPress members={active.members} />
-            <SharePanel team={active} dispatch={dispatch} />
-          </div>
+            {route.view === 'achievements' && <AchievementsPage category={route.category} />}
 
-          <div className="side">
-            <div className="mini" aria-hidden="true">
-              <span className="mini__name">{active.name}</span>
-              <span className="mini__slots">
-                {active.members.map((id, i) =>
-                  id ? (
-                    <Portrait key={i} character={CHARACTER_BY_ID[id]} size="sm" />
-                  ) : (
-                    <span key={i} className="mini__empty" />
-                  ),
-                )}
-              </span>
-              <span className="mini__count">
-                {analysis.reactions.length} {analysis.reactions.length === 1 ? 'reaction' : 'reactions'}
-              </span>
+            {route.view === 'console' && (
+              <ConsolePage
+                characterId={route.characterId}
+                activeTeam={active}
+                onEquip={(charId, patch) => dispatch({ type: 'setLoadout', charId, patch })}
+              />
+            )}
+
+            {route.view === 'endgame' && <EndgamePage stageId={route.stageId} activeTeam={active} />}
+
+            {route.view === 'tools' && <ToolsPage characterId={route.characterId} tool={route.tool} />}
+            {route.view === 'glossary' && <GlossaryPage />}
+            {route.view === 'news' && <NewsPage />}
+          </Suspense>
+        </ErrorBoundary>
+
+        {route.view === 'builder' && (
+          <div className="layout">
+            <div className="bench">
+              <TeamTabs
+                teams={state.teams}
+                activeId={state.activeId}
+                dispatch={dispatch}
+                onExport={() => setExporting(true)}
+              />
+
+              {state.isExample && (
+                <p className="banner">
+                  These two example teams are community archetypes. Edit them or add your own with “New team”.
+                </p>
+              )}
+
+              <TeamSlots
+                team={active}
+                selected={selectedChar ? selectedSlot : null}
+                onSelect={setSelectedSlot}
+                onAdd={setPickSlot}
+                dispatch={dispatch}
+              />
+
+              {selectedChar ? (
+                <LoadoutPanel
+                  key={selectedChar.id}
+                  character={selectedChar}
+                  loadout={loadoutOf(active, selectedChar.id)}
+                  teamLoadouts={loadouts}
+                  onChange={(patch) => dispatch({ type: 'setLoadout', charId: selectedChar.id, patch })}
+                  dispatch={dispatch}
+                  onClose={() => setSelectedSlot(null)}
+                />
+              ) : (
+                active.members.some(Boolean) && (
+                  <p className="hint">Select a team member to equip an Arc, Cartridge set and Cartridge stats.</p>
+                )
+              )}
+
+              <p className="notice" role="status" aria-live="polite">
+                {state.notice}
+              </p>
+
+              <Analysis analysis={analysis} members={active.members} loadouts={loadouts} onFill={fillValues} />
+              <TeamPress members={active.members} />
+              <SharePanel team={active} dispatch={dispatch} />
             </div>
-            <Roster members={active.members} analysis={analysis} usage={usage} dispatch={dispatch} />
+
+            <div className="side">
+              <div className="mini" aria-hidden="true">
+                <span className="mini__name">{active.name}</span>
+                <span className="mini__slots">
+                  {active.members.map((id, i) =>
+                    id ? (
+                      <Portrait key={i} character={CHARACTER_BY_ID[id]} size="sm" />
+                    ) : (
+                      <span key={i} className="mini__empty" />
+                    ),
+                  )}
+                </span>
+                <span className="mini__count">
+                  {analysis.reactions.length} {analysis.reactions.length === 1 ? 'reaction' : 'reactions'}
+                </span>
+              </div>
+              <Roster members={active.members} analysis={analysis} usage={usage} dispatch={dispatch} />
+            </div>
           </div>
-        </main>
-      )}
+        )}
+      </main>
 
       {pickSlot != null && route.view === 'builder' && (
         <PickDialog
@@ -305,6 +320,8 @@ export default function App() {
           </Suspense>
         </ErrorBoundary>
       )}
+
+      <BackToTop />
 
       <footer className="foot">
         <SocialLinks>

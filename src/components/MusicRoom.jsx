@@ -20,6 +20,7 @@ import { navigate } from '../lib/route.js';
 import { Tail } from './Mascot.jsx';
 import MatchaTails from './MatchaTails.jsx';
 import { SITE } from '../data/musicSite.js';
+import '../music.css';
 import '../musicGuest.css';
 import '../musicRoom.css';
 

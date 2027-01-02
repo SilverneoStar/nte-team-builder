@@ -33,8 +33,6 @@ export const EXPORT_FORMATS = [
   { id: 'ig', label: 'Instagram', hint: '4:5 post · 1080 × 1350' },
 ];
 
-/** Default pixel scale for exports (HD). */
-export const EXPORT_SCALE = 2;
 /** Export sizes: the same layout at 1×, 2× or 3× the pixels. */
 export const EXPORT_SIZES = [
   { scale: 1, label: 'Standard', hint: '1×' },

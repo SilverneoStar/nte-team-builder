@@ -356,7 +356,6 @@ export default function CharacterDetail({
               className="btn btn--quiet detail__export"
               onClick={() => setSharing({ card: true })}
               title="Export a card image"
-              aria-label={`Export a ${c.name} card image`}
             >
               <ExportIcon size={18} />
               <span className="detail__export-label">Export card</span>
@@ -469,14 +468,13 @@ export default function CharacterDetail({
 function ZeroLookPick() {
   const look = useZeroLook();
   return (
-    <div className="zero-pick" role="radiogroup" aria-label="Esper Zero portrait">
+    <div className="zero-pick" role="group" aria-label="Esper Zero portrait">
       <span className="zero-pick__label">Show</span>
       {ZERO_LOOKS.map((l) => (
         <button
           key={l.id}
           type="button"
-          role="radio"
-          aria-checked={look === l.id}
+          aria-pressed={look === l.id}
           className={`zero-pick__opt${look === l.id ? ' is-on' : ''}`}
           onClick={() => setZeroLook(l.id)}
         >

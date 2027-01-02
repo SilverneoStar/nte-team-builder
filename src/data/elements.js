@@ -13,7 +13,7 @@ export const ELEMENTS = [
 
 // Upcoming characters whose element isn't confirmed use 'unknown'. It is not
 // in ELEMENTS, so it never shows in filters or the Esper Cycle.
-export const UNKNOWN_ELEMENT = { id: 'unknown', name: 'Unconfirmed', color: '#9aa0ad' };
+const UNKNOWN_ELEMENT = { id: 'unknown', name: 'Unconfirmed', color: '#9aa0ad' };
 export const ELEMENT_BY_ID = { ...Object.fromEntries(ELEMENTS.map((e) => [e.id, e])), unknown: UNKNOWN_ELEMENT };
 
 // Pair reactions: one per neighbouring pair on the ring.
