@@ -14,6 +14,7 @@ import ArcTypeIcon from './ArcTypeIcon.jsx';
 import { BETA_ARCS, useShowBeta } from '../lib/betaInfo.js';
 import ArcPlayer from './ArcPlayer.jsx';
 import StatText from './StatText.jsx';
+import { BuildViewPick, CompactList, few, useBuildView } from './BuildView.jsx';
 
 const RANKS = ['S', 'A', 'B'];
 const RANK_ORDER = { S: 0, A: 1, B: 2 };
@@ -33,6 +34,7 @@ export default function ArcsPage({ arcType, arcId }) {
   const [rank, setRank] = useState('all');
   const showBeta = useShowBeta();
   const [query, setQuery] = useState('');
+  const [view, setView] = useBuildView('gear');
 
   const counts = useMemo(
     () => Object.fromEntries(ARC_TYPES.map((t) => [t, ARCS.filter((a) => a.type === t).length])),
@@ -54,6 +56,29 @@ export default function ArcsPage({ arcType, arcId }) {
 
   const wielders = type === 'all' ? [] : CHARACTERS.filter((c) => c.arcType === type);
 
+  // Simple: who each Arc is for.
+  const rows = (arcs) => (
+    <CompactList
+      items={arcs.map((a) => {
+        const names = (RECOMMENDED_FOR[a.id] ?? [])
+          .filter((id) => id !== a.signature)
+          .map((id) => CHARACTER_BY_ID[id].name);
+        const sig = CHARACTER_BY_ID[a.signature]?.name;
+        return {
+          id: a.id,
+          href: `#arc-${a.id}`,
+          art: <ArcPlayer arc={a} />,
+          name: a.name,
+          rank: <RankBadge rank={a.rarity} size={16} />,
+          sub:
+            [sig && `${sig}’s signature`, names.length > 0 && `${sig ? 'also ' : ''}good on ${few(names)}`]
+              .filter(Boolean)
+              .join(', ')
+              .replace(/^g/, 'G') || `${a.type} Arc`,
+        };
+      })}
+    />
+  );
   // The cards for some Arcs.
   const grid = (arcs) => (
     <ul className="arc-grid">
@@ -119,9 +144,10 @@ export default function ArcsPage({ arcType, arcId }) {
               {BETA_ARCS.has(a.id) && !showBeta ? (
                 <span className="muted">Passive from beta info (hidden).</span>
               ) : (
-                <StatText>{a.passive}</StatText>
+                view !== 'detailed' && <StatText>{a.passive}</StatText>
               )}
             </p>
+            {view === 'detailed' && !(BETA_ARCS.has(a.id) && !showBeta) && <FullPassive arc={a} />}
             {FIELD_EFFECTS[a.id] && <p className="arc-card__field">Outside combat: {FIELD_EFFECTS[a.id].name}</p>}
             {(sig || recs.length > 0) && (
               <div className="arc-card__users">
@@ -222,6 +248,8 @@ export default function ArcsPage({ arcType, arcId }) {
         </div>
       </div>
 
+      <BuildViewPick scope="gear" view={view} onChange={setView} />
+
       {list.length === 0 ? (
         <p className="empty">No Arcs match these filters.</p>
       ) : (
@@ -231,12 +259,46 @@ export default function ArcsPage({ arcType, arcId }) {
           force={!!query.trim() || list.length <= 12}
           groups={RANKS.map((r) => [r, list.filter((a) => a.rarity === r)])
             .filter(([, l]) => l.length)
-            .map(([r, l]) => ({ id: r, title: `${r}-rank Arcs`, count: l.length, body: () => grid(l) }))}
+            .map(([r, l]) => ({
+              id: r,
+              title: `${r}-rank Arcs`,
+              count: l.length,
+              body: () => (view === 'simple' ? rows(l) : grid(l)),
+            }))}
         />
       )}
       <p className="muted small">
-        Base ATK and secondary stats at max level. Effects are summaries; check in-game text for exact values.
+        {view === 'detailed'
+          ? 'Base ATK and secondary stats at max level. Effects are with one copy of the Arc, then fully mixed.'
+          : 'Base ATK and secondary stats at max level. Effects are summaries; the Detailed view has the full text.'}
       </p>
+    </div>
+  );
+}
+
+// Detailed: the whole passive with one copy, and what changes fully mixed.
+function FullPassive({ arc: a }) {
+  const p = ARC_PASSIVES[a.id];
+  const text = p?.text ?? [a.passive];
+  return (
+    <div className="gdetail__text arc-card__full">
+      {text.map((t) => (
+        <p key={t}>
+          <StatText>{t}</StatText>
+        </p>
+      ))}
+      {p?.max && (
+        <p className="muted">
+          <span className="gdetail__k">Fully mixed</span>
+          <StatText>{p.max}</StatText>
+        </p>
+      )}
+      {FIELD_EFFECTS[a.id]?.text && (
+        <p className="muted">
+          <span className="gdetail__k">Outside combat</span>
+          {FIELD_EFFECTS[a.id].text}
+        </p>
+      )}
     </div>
   );
 }

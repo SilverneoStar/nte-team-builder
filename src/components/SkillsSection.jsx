@@ -1,5 +1,5 @@
 // A character's Skills tab: combat skills, passives and a skill materials planner.
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import MaterialIcon from './MaterialIcon.jsx';
 import { LIFE_MAX, SKILL_LEVEL_COSTS, SKILL_MAX, SKILLS, skillCost } from '../data/skills.js';
 import { PASSIVES } from '../data/passives.js';
@@ -11,6 +11,10 @@ import SkillOrder from './SkillOrder.jsx';
 import { SKILL_PRIORITY } from '../data/skillPriority.js';
 import SkillIcon, { SkillIconCredit } from './SkillIcon.jsx';
 import { fmt } from '../lib/format.js';
+import { PRESS } from '../data/press.js';
+import { BuildViewPick, Glance, firstSentence, useBuildView } from './BuildView.jsx';
+
+const MoveNumbers = lazy(() => import('./MoveNumbers.jsx'));
 
 // "Basic Attack (Enhanced)" shows as the skill type with a smaller note under it.
 function SkillType({ type }) {
@@ -37,6 +41,7 @@ export default function SkillsSection({ character }) {
   const [passives, setPassives] = useState(true);
   const [life, setLife] = useState(true);
   const [showLevels, setShowLevels] = useState(false);
+  const [view, setView] = useBuildView('skills');
 
   if (!data) {
     return (
@@ -47,6 +52,40 @@ export default function SkillsSection({ character }) {
     );
   }
 
+  if (view === 'simple')
+    return (
+      <section aria-labelledby="skills-title">
+        <h3 id="skills-title" className="mini-title">
+          Skills
+        </h3>
+        <BuildViewPick scope="skills" view={view} onChange={setView} />
+        {SKILL_PRIORITY[character.id] && (
+          <div className="awaken-order">
+            <p className="awaken-order__title">
+              Level-up priority <span>which skills to raise first</span>
+            </p>
+            <SkillOrder character={character} />
+          </div>
+        )}
+        <Glance
+          rows={data.combat
+            .filter((sk) => (showBeta || !sk.beta) && !/\(/.test(sk.type))
+            .map((sk) => ({
+              label: sk.type,
+              art: <SkillIcon character={character.id} k={sk.type} placeholder />,
+              name: sk.name ?? 'Not published yet',
+              sub: sk.summary && <StatText id={character.id}>{firstSentence(sk.summary)}</StatText>,
+            }))}
+        />
+        {PRESS[character.id]?.remember && (
+          <p>
+            <b>If you remember one thing:</b> <StatText id={character.id}>{PRESS[character.id].remember}</StatText>
+          </p>
+        )}
+        <SkillIconCredit character={character.id} />
+      </section>
+    );
+
   const cost = skillCost(character.id, { from, to, passives, life });
 
   return (
@@ -55,6 +94,7 @@ export default function SkillsSection({ character }) {
         <h3 id="skills-title" className="mini-title">
           Combat skills <span>max Lv {SKILL_MAX}</span>
         </h3>
+        <BuildViewPick scope="skills" view={view} onChange={setView} />
         {SKILL_PRIORITY[character.id] && (
           <div className="awaken-order">
             <p className="awaken-order__title">
@@ -83,6 +123,15 @@ export default function SkillsSection({ character }) {
               </li>
             ))}
         </ol>
+
+        {view === 'detailed' && (
+          <>
+            <h3 className="mini-title skill-life-title">Damage of each move</h3>
+            <Suspense fallback={<p className="muted small">Loading…</p>}>
+              <MoveNumbers id={character.id} name={character.name} />
+            </Suspense>
+          </>
+        )}
 
         <h3 className="mini-title skill-life-title">
           Passives <span>unlocked with skill cards</span>
