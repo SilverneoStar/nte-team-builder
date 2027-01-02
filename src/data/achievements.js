@@ -1,8 +1,10 @@
 // In-game achievements, by category.
 // Sources: The Games Wiki NTE achievement pages (updated Aug 2026) for the
 // first 388; the 67 added in Nov 2026 (patches 1.2–1.4) come from ZeroLuck's
-// achievement tracker, with ranks from GameWith where it lists them. 450 in
-// 8 categories (Beyond the Forks of Fate added from an in-game screenshot). Requirements are short summaries; check
+// achievement tracker, with ranks from GameWith where it lists them. The 9
+// added in Jan 2027 (up to 1.6) are names from TH.GL’s database; only Free Pass has a
+// known requirement. 459 in 8 categories (Beyond the Forks of Fate added from an
+// in-game screenshot). Requirements are short summaries; check
 // the in-game text for exact wording. Where the wiki lists the same goal
 // twice (it sometimes does), both entries are kept so counts match the game.
 // Tiers: B = Bronze, S = Silver, G = Gold, U = rank to be determined. A trailing
@@ -73,6 +75,11 @@ const RAW = {
     ['S', 'Nothing Really Happened', 'Complete the quest “All Quiet in the Future”.'],
     ['S', 'One Fuzzy Move Ahead', 'Complete the quest “The Fuzzy’s Gambit”.'],
     ['S', 'Sword or Guitar?', 'Complete the quest “Rex Fuzzendae”.'],
+    // Added Jan 2027 (up to 1.6).
+    ['U', 'Break of Dawn, Awakening on a Bird’s Wings', 'Not known yet: no list says how to get this one.'],
+    ['U', 'Miracles in the Making', 'Not known yet: no list says how to get this one.'],
+    ['U', 'No Encore for the Old Song', 'Not known yet: no list says how to get this one.'],
+    ['U', 'XYZ: Secret Hideout', 'Not known yet: no list says how to get this one.'],
   ],
   explore: [
     ['B', '33729 I', 'Unlock 1 ReroRero Phone Booth.'],
@@ -139,6 +146,8 @@ const RAW = {
     ['S', 'Lights Out', 'Complete the Anomaly Commission “Lantern Parade”.'],
     ['S', 'This Bear Will Lead!', 'Complete the Anomaly Commission “Storybook Skirmish”.'],
     ['S', 'Thus Spoke Sunya', 'Complete the Anomaly Commission “Fawn Alone”.'],
+    // Added Jan 2027 (up to 1.6).
+    ['B', 'Free Pass', 'Unlock 5 Wertheimer Towers in total.'],
   ],
   fight: [
     ['B', 'Bumper Harvest I', 'Trigger Charge 10 times.'],
@@ -331,6 +340,8 @@ const RAW = {
     ['B', 'Dawn in Detention', 'Survive the first round of detention and discover one surprise.'],
     ['S', 'Detention Strikes Back', 'Clear the next round of detention and uncover two surprises.'],
     ['G', 'Return of the Dawn', 'Master every detention encounter and reap three unexpected rewards.'],
+    // Added Jan 2027 (up to 1.6).
+    ['U', 'Unit-01', 'Not known yet: no list says how to get this one.'],
   ],
   play: [
     ['B', 'Block Vanishing Act', 'Place 1st in Tetrominoes.'],
@@ -440,6 +451,10 @@ const RAW = {
     ['B', 'Mind the Hot Chocolate', 'Take burn damage 33 times.'],
     ['B', 'Nah, I’d Win', 'Fail “Test Your Luck” at the Lucky Fuzzy 33 times.'],
     ['B', 'Pinky Promise', 'Gaze at the night sky with Linko at Hethereau Skytower and make a pinky promise beneath the stars.'],
+    // Added Jan 2027 (up to 1.6).
+    ['U', 'Fate’s Echo', 'Not known yet: no list says how to get this one.'],
+    ['U', 'Once Upon a Time', 'Not known yet: no list says how to get this one.'],
+    ['U', 'Rascal Roundup', 'Not known yet: no list says how to get this one.'],
   ],
   social: [
     ['B', 'Affection Master', 'Reach Affection Lv 10 with 5 characters.'],

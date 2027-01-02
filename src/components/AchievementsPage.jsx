@@ -354,7 +354,7 @@ export default function AchievementsPage({ category: catParam }) {
 
       <div className="ach-foot">
         <p className="muted small">
-          Achievement list compiled from community sources (updated Nov 2026, up to patch 1.4) and may lag behind new
+          Achievement list compiled from community sources (updated Jan 2, 2027, up to patch 1.6) and may lag behind new
           patches. Requirements are summaries; check the in-game text for exact wording.
         </p>
         <button
