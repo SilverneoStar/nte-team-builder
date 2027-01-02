@@ -144,6 +144,11 @@ export default function DamageSim() {
       <h3 className="mini-title">
         Damage sim <span>all {Object.keys(MOVES).length} released Espers</span>
       </h3>
+      <p className="sim__warn">
+        <b>The combos here are simple examples, not the best ones.</b> Use them to compare builds on one Esper and see
+        where the damage comes from, not as what you should expect to hit: that depends on your timing, team and enemy.
+        Combos differ in length, so the totals don’t rank Espers against each other.
+      </p>
       <div className="sim__who" ref={who} role="radiogroup" aria-label="Esper">
         {Object.keys(MOVES).map((id) => (
           <button
@@ -164,7 +169,7 @@ export default function DamageSim() {
         <p>
           <b>{int(r.total)}</b>{' '}
           <span className="muted">
-            average damage<span className="sim__wide"> for {c.name}’s combo below</span>
+            average damage<span className="sim__wide"> for the example combo below</span>
           </span>
         </p>
         <div>
@@ -261,10 +266,10 @@ export default function DamageSim() {
         ))}
       </ul>
       <p className="muted small">
-        {kit.note}{' '}
+        Example combo: {kit.note}{' '}
         {Object.keys(mine.counts).length > 0 && (
           <button type="button" className="sim__link" onClick={() => setMine({ counts: {} })}>
-            Back to the usual combo
+            Back to the example combo
           </button>
         )}
       </p>
