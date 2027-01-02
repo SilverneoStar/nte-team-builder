@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import { SKILL_PRIORITY } from '../data/skillPriority.js';
 import SkillIcon from './SkillIcon.jsx';
 
-const SKILL = {
+export const SKILL = {
   B: ['basic', 'Basic'],
   S: ['redirect', 'Redirect'],
   U: ['ultimate', 'Ultimate'],

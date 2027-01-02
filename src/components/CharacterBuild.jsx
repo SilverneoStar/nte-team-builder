@@ -23,6 +23,9 @@ import { SkillIconCredit } from './SkillIcon.jsx';
 import SkillOrder from './SkillOrder.jsx';
 import { SKILL_PRIORITY } from '../data/skillPriority.js';
 import AwakenChip from './AwakenChip.jsx';
+import BuildSimple from './BuildSimple.jsx';
+import { ArcDetails, AwakenDetails, CartDetails, ConsoleBoard, StatValues } from './BuildDetails.jsx';
+import { BuildViewPick, useBuildView } from './BuildView.jsx';
 
 const ACCESS = { limited: 'Limited', paid: 'Paid', pass: 'Battle pass', free: 'F2P', banner: 'Arc banners' };
 const ROMAN = { 2: 'II', 3: 'III', 4: 'IV' };
@@ -35,13 +38,13 @@ function arcPicks(c) {
 }
 
 /** How sub stats work for this Esper: what they favour and what a sub stat is worth. */
-function SubstatGuide({ character, cartridge }) {
+function SubstatGuide({ character, cartridge, open }) {
   const fav = favouredStats(character, cartridge);
   const stats = [...fav.subs.keys()];
   if (!stats.length) return null;
   const fmt = (st, v) => (v == null ? '—' : isPercentStat(st) ? `${v}%` : `${v}`);
   return (
-    <details className="subguide">
+    <details className="subguide" open={open}>
       <summary className="micro-title">Sub stats explained</summary>
       <div className="subguide__tiers" aria-label="Favoured sub stats, most wanted first">
         {stats.map((st, i) => (
@@ -51,24 +54,27 @@ function SubstatGuide({ character, cartridge }) {
           </span>
         ))}
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Sub stat</th>
-            <th>Cartridge (S-rank)</th>
-            <th>Module Type IV (S-rank)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stats.map((st) => (
-            <tr key={st}>
-              <td>{st}</td>
-              <td>{fmt(st, CART_SUB_S[st])}</td>
-              <td>{fmt(st, MODULE_SUB_S[4][st])}</td>
+      {/* The Detailed view has every value in its own tables. */}
+      {!open && (
+        <table>
+          <thead>
+            <tr>
+              <th>Sub stat</th>
+              <th>Cartridge (S-rank)</th>
+              <th>Module Type IV (S-rank)</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {stats.map((st) => (
+              <tr key={st}>
+                <td>{st}</td>
+                <td>{fmt(st, CART_SUB_S[st])}</td>
+                <td>{fmt(st, MODULE_SUB_S[4][st])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <ul>
         <li>
           A Cartridge has 1 main stat and 4 sub stats. Each Console module has its own sub stats, which unlock as it
@@ -87,7 +93,11 @@ function SubstatGuide({ character, cartridge }) {
 // A character's Build tab.
 export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
   const [done, setDone] = useState(false);
+  const [picked, setView] = useBuildView();
   const best = bestBuild(c);
+  // Simple needs a full build; without one, show what there is.
+  const view = !best && picked === 'simple' ? 'standard' : picked;
+  const detailed = view === 'detailed';
   const free = freeArcs(c.id);
   // Free picks show in their own list, so the main list skips them (unless it's the signature).
   const arcs = arcPicks(c).filter((a) => a.signature === c.id || !free.some((f) => f.id === a.id));
@@ -106,61 +116,117 @@ export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
   const shapes = new Map();
   for (const p of best?.pieces ?? []) shapes.set(p.shape, (shapes.get(p.shape) ?? 0) + 1);
 
+  const actions = best && (
+    <div className="build__actions">
+      <button
+        className="btn"
+        onClick={() => {
+          onApply(c.id, {
+            arc: best.arc,
+            arcDupes: 0,
+            cartridge: best.cartridge,
+            cartStats: best.cartStats,
+            console: best.pieces,
+          });
+          setDone(true);
+        }}
+        disabled={!inActiveTeam}
+      >
+        Equip on {c.name} in current team
+      </button>
+      <a className="btn btn--quiet" href={`#console-${c.id}`}>
+        Open in Console
+      </a>
+      {!inActiveTeam && <span className="muted small">Add {c.name} to the current team first.</span>}
+      {inActiveTeam && done && (
+        <span className="muted small" role="status">
+          Equipped: the top Arc, Cartridge set, stats and Console layout.
+        </span>
+      )}
+    </div>
+  );
+  const head = (
+    <>
+      <h3 className="mini-title">Recommended build</h3>
+      <BuildViewPick view={view} onChange={setView} />
+    </>
+  );
+  if (view === 'simple')
+    return (
+      <section className="build">
+        {head}
+        <BuildSimple character={c} best={best} arcs={arcs} />
+        {actions}
+      </section>
+    );
+
   return (
     <section className="build">
-      <h3 className="mini-title">Recommended build</h3>
+      {head}
 
       {arcs.length > 0 && (
         <>
           <h4 className="micro-title">Arcs · best first</h4>
-          <ol className="build__arcs">
-            {arcs.map((a) => (
-              <li key={a.id}>
-                <ArcRow arc={a} character={c} />
-              </li>
-            ))}
-          </ol>
+          {detailed ? (
+            <ArcDetails character={c} arcs={arcs} access={ACCESS} />
+          ) : (
+            <ol className="build__arcs">
+              {arcs.map((a) => (
+                <li key={a.id}>
+                  <ArcRow arc={a} character={c} />
+                </li>
+              ))}
+            </ol>
+          )}
         </>
       )}
 
       {free.length > 0 && (
         <>
           <h4 className="micro-title">Free alternatives · no banners or pass</h4>
-          <ul className="build__arcs">
-            {free.map((a) => (
-              <li key={a.id}>
-                <ArcRow arc={a} character={c} free />
-              </li>
-            ))}
-          </ul>
+          {detailed ? (
+            <ArcDetails character={c} arcs={free} access={ACCESS} free />
+          ) : (
+            <ul className="build__arcs">
+              {free.map((a) => (
+                <li key={a.id}>
+                  <ArcRow arc={a} character={c} free />
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
 
       {carts.length > 0 && (
         <>
           <h4 className="micro-title">Cartridge sets</h4>
-          <ul className="build__carts">
-            {carts.map((id, i) => {
-              const cart = CARTRIDGE_BY_ID[id];
-              return (
-                <li key={id}>
-                  <CartridgeIcon id={id} size={32} />
-                  <span className="build__cart-body">
-                    <b>
-                      {cart.name}
-                      {i === 0 && <span className="fit-tag fit-tag--kit">Best</span>}
-                    </b>
-                    <span>
-                      <span className="build__pc">2pc</span> <StatText>{cart.two}</StatText>
+          {detailed ? (
+            <CartDetails carts={carts} />
+          ) : (
+            <ul className="build__carts">
+              {carts.map((id, i) => {
+                const cart = CARTRIDGE_BY_ID[id];
+                return (
+                  <li key={id}>
+                    <CartridgeIcon id={id} size={32} />
+                    <span className="build__cart-body">
+                      <b>
+                        {cart.name}
+                        {i === 0 && <span className="fit-tag fit-tag--kit">Best</span>}
+                      </b>
+                      <span>
+                        <span className="build__pc">2pc</span> <StatText>{cart.two}</StatText>
+                      </span>
+                      <span>
+                        <span className="build__pc">4pc</span> <StatText>{cart.four}</StatText>
+                      </span>
                     </span>
-                    <span>
-                      <span className="build__pc">4pc</span> <StatText>{cart.four}</StatText>
-                    </span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           <p className="small build__tool">
             <a href={`#tools-${c.id}`}>Compare Arcs and Cartridge sets for {c.name} in Tools →</a>
           </p>
@@ -185,7 +251,8 @@ export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
               {n}
             </p>
           ))}
-          <SubstatGuide character={c} cartridge={best.cartridge} />
+          {detailed && <StatValues best={best} />}
+          <SubstatGuide key={view} character={c} cartridge={best.cartridge} open={detailed} />
         </>
       )}
 
@@ -200,6 +267,7 @@ export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
       {info && best && (
         <>
           <h4 className="micro-title">Console</h4>
+          {detailed && <ConsoleBoard character={c} best={best} />}
           <p className="small">
             {info.spec ? (
               <StatText>{`${info.spec.stat} +${info.spec.value}% per Type ${ROMAN[info.spec.type]} module.`}</StatText>
@@ -242,40 +310,13 @@ export function CharacterBuild({ character: c, inActiveTeam, onApply }) {
               </li>
             ))}
           </ol>
+          {detailed && <AwakenDetails character={c} order={order} />}
         </>
       )}
 
       <CommunityAlt character={c} />
 
-      {best && (
-        <div className="build__actions">
-          <button
-            className="btn"
-            onClick={() => {
-              onApply(c.id, {
-                arc: best.arc,
-                arcDupes: 0,
-                cartridge: best.cartridge,
-                cartStats: best.cartStats,
-                console: best.pieces,
-              });
-              setDone(true);
-            }}
-            disabled={!inActiveTeam}
-          >
-            Equip on {c.name} in current team
-          </button>
-          <a className="btn btn--quiet" href={`#console-${c.id}`}>
-            Open in Console
-          </a>
-          {!inActiveTeam && <span className="muted small">Add {c.name} to the current team first.</span>}
-          {inActiveTeam && done && (
-            <span className="muted small" role="status">
-              Equipped: the top Arc, Cartridge set, stats and Console layout.
-            </span>
-          )}
-        </div>
-      )}
+      {actions}
       <SkillIconCredit character={c.id} />
     </section>
   );

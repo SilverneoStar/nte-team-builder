@@ -60,6 +60,10 @@ Use `npm run dev -- --host` to open the development server from a phone on the s
 
 Every push to `main` is built and published to GitHub Pages by `.github/workflows/deploy.yml`.
 
+## Simple, Standard and Detailed
+
+A character's Build tab can be read three ways, and the choice is remembered in the browser: Simple (just what to get), Standard (picks and alternatives) and Detailed (every effect and number). All three read the same data, so a build only needs changing once. See `src/components/BuildView.jsx`.
+
 ## Accessibility
 
 - Pages are checked with axe-core in light and dark, on phone and computer sizes. Use `--accent-ink`, not `--accent`, for accent-coloured words.
