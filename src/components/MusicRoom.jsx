@@ -1151,372 +1151,384 @@ export default function MusicRoom() {
         </p>
       </aside>
 
-      <section className="music__stage" aria-label="Now playing">
-        {/* Big screens: widen the stage to the full page; the controls and playlist move below. */}
-        <button
-          type="button"
-          className="music__expand"
-          onClick={() => setRoom({ wide: !room.wide })}
-          aria-pressed={room.wide}
-          title={room.wide ? 'Shrink the player' : 'Expand the player'}
-        >
-          <Icon d={room.wide ? SHRINK : EXPAND} />
-          <span>{room.wide ? 'Shrink' : 'Expand'}</span>
-        </button>
-        <Cortado chill={yt.playing} />
-        {player === 'arc' ? (
-          <ArcPlayer id={coverOf(song, yt.videoId)} playing={yt.playing} index={yt.index} type={room.disc} />
-        ) : (
-          <DeckPlayer id={coverOf(song, yt.videoId)} playing={yt.playing} deck={deck} />
-        )}
-        {/* Matcha, with her two tails drawn behind her so they can sway. */}
-        <span className="music__pal music__pal--matcha music-matcha">
-          <MatchaTails seconds={yt.playing ? (60 / bpm) * 2 : 4.2} still={!room.moving} />
-          <img
-            className="music-matcha__body"
-            src={`${BASE}matcha/body-${yt.playing ? 'starry' : 'neutral'}.webp`}
-            alt={yt.playing ? 'Matcha, enjoying the music' : 'Matcha'}
-          />
-          <i className="music__glow music__glow--l" aria-hidden="true" />
-          <i className="music__glow music__glow--r" aria-hidden="true" />
-        </span>
-        <div
-          className="music__beat"
-          data-bars={room.bars}
-          data-viz={room.viz}
-          onAnimationIteration={newStarSize}
-          aria-hidden="true"
-        >
-          {room.viz !== 'bars' ? (
-            <canvas className="music__pulse" ref={pulseRef} />
-          ) : (
-            <div className="music__bars" ref={barsRef}>
-              {Array.from({ length: BARS }, (_, i) => (
-                <span key={i} style={{ '--i': i }} />
-              ))}
-            </div>
-          )}
-          {/* Spare layer for style effects that need more than the strip's two pseudo-elements. */}
-          <i className="music__fx" />
-        </div>
-      </section>
-
-      <section className="music__now">
-        <p className="music__title" aria-live="polite">
-          {yt.error ? (
-            <span className="music__error">{yt.error}</span>
-          ) : failed.length && !songs?.length ? (
-            'The song list didn’t load'
-          ) : songs && !playable.length ? (
-            'No songs here'
-          ) : title ? (
-            title
-          ) : yt.waiting ? (
-            'Starting…'
-          ) : yt.ready ? (
-            'Press play to start'
-          ) : (
-            'Loading the player…'
-          )}
-        </p>
-        {yt.waiting && (
-          <p className="music__wait small" role="status">
-            YouTube is playing an ad or still loading. Your song starts right after; the room can’t skip ads.
-          </p>
-        )}
-        {(song?.album || yt.author) && (
-          <p className="muted small music__artist">
-            {[
-              both && song && GAMES[song.from].short,
-              song?.album,
-              yt.author.replace(/ - Topic$/, ''),
-              song?.ai && 'AI-assisted',
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
-        )}
-        {song && (
-          <p className="music__tempo small">
-            <span className="muted">
-              ♩ {bpm} BPM{tapped ? ' (tapped)' : song.bpm ? '' : ' (default)'}
-            </span>
-            <button
-              type="button"
-              className="music__tap music__mood"
-              onClick={nextMood}
-              title="How lively the beat is for this song. Tap to change it."
-            >
-              {MOODS[mood].label}
-              {pickedMood ? '' : ' (guessed)'}
-            </button>
-            <button
-              type="button"
-              className="music__tap"
-              onClick={tap}
-              title="Tap 4 or more times in time with the music to set this song's beat"
-            >
-              Tap the beat
-            </button>
-            {tapped && (
-              <button type="button" className="music__tap music__tap--reset" onClick={clearTempo}>
-                Reset
-              </button>
-            )}
-          </p>
-        )}
-        {failed.length > 0 && (
-          <p className="music__wait small" role="status">
-            The {failed.map((g) => GAMES[g].name).join(' and ')} songs didn’t load. Check your connection, then reload
-            the page.
-          </p>
-        )}
-        {/* The player, its record finish or Arc disc, and the beat strip's look. */}
-        <p className="music__looks small">
-          <label className="music__pick" title="What the song plays on">
-            <span>Player</span>
-            <select value={room.player} onChange={(e) => setRoom({ player: e.target.value })}>
-              <option value="match">Match the song</option>
-              <option value="deck">Record player</option>
-              <option value="arc">Arc</option>
-            </select>
-          </label>
+      <div className="music__main">
+        <section className="music__stage" aria-label="Now playing">
+          {/* Big screens: widen the stage to the full page; the controls and playlist move below. */}
+          <button
+            type="button"
+            className="music__expand"
+            onClick={() => setRoom({ wide: !room.wide })}
+            aria-pressed={room.wide}
+            title={room.wide ? 'Shrink the player' : 'Expand the player'}
+          >
+            <Icon d={room.wide ? SHRINK : EXPAND} />
+            <span>{room.wide ? 'Shrink' : 'Expand'}</span>
+          </button>
+          <Cortado chill={yt.playing} />
           {player === 'arc' ? (
-            <label className="music__pick" title="The disc in the Arc player">
-              <span>Disc</span>
-              <select
-                value={TYPES.includes(room.disc) ? room.disc : 'auto'}
-                onChange={(e) => setRoom({ disc: e.target.value })}
-              >
-                <option value="auto">Changes each song</option>
-                {TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t[0].toUpperCase() + t.slice(1)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ArcPlayer id={coverOf(song, yt.videoId)} playing={yt.playing} index={yt.index} type={room.disc} />
           ) : (
-            <label className="music__pick" title="The record player's finish">
-              <span>Finish</span>
-              <select value={deck} onChange={(e) => pickDeck(e.target.value)}>
-                {DECKS.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <DeckPlayer id={coverOf(song, yt.videoId)} playing={yt.playing} deck={deck} />
           )}
-          <label className="music__pick" title="The beat strip's look">
-            <span>Style</span>
-            <select value={room.bars} onChange={(e) => setRoom({ bars: e.target.value })}>
-              {BAR_STYLES.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </p>
-        <SeekBar yt={yt} song={yt.videoId} />
-        <div className="music__controls">
-          <button
-            type="button"
-            className={`music__btn${yt.shuffle ? ' is-on' : ''}`}
-            onClick={() => yt.setShuffle(!yt.shuffle)}
-            aria-pressed={yt.shuffle}
-            aria-label="Shuffle"
-            title="Shuffle"
-            disabled={!yt.ready}
-          >
-            <Icon d={SHUFFLE} />
-          </button>
-          <button
-            type="button"
-            className="music__btn music__btn--album"
-            onClick={() => skipAlbum(-1)}
-            aria-label="Previous album"
-            title="Previous album"
-            disabled={!yt.ready || albumStarts.length < 2}
-          >
-            <Icon d={PREV_ALBUM} />
-          </button>
-          <button
-            type="button"
-            className="music__btn"
-            onClick={yt.prev}
-            aria-label="Previous track"
-            disabled={!yt.ready}
-          >
-            <Icon d={PREV} />
-          </button>
-          <button
-            type="button"
-            className="music__btn music__btn--main"
-            onClick={yt.toggle}
-            aria-label={yt.playing ? 'Pause' : 'Play'}
-            disabled={!yt.ready}
-          >
-            <Icon d={yt.playing ? PAUSE : PLAY} />
-          </button>
-          <button type="button" className="music__btn" onClick={yt.next} aria-label="Next track" disabled={!yt.ready}>
-            <Icon d={NEXT} />
-          </button>
-          <button
-            type="button"
-            className="music__btn music__btn--album"
-            onClick={() => skipAlbum(1)}
-            aria-label="Next album"
-            title="Next album"
-            disabled={!yt.ready || albumStarts.length < 2}
-          >
-            <Icon d={NEXT_ALBUM} />
-          </button>
-          <button
-            type="button"
-            className={`music__btn${yt.repeat ? ' is-on' : ''}`}
-            onClick={() => yt.setRepeat(!yt.repeat)}
-            aria-pressed={yt.repeat}
-            aria-label="Repeat this song"
-            title="Repeat this song"
-            disabled={!yt.ready}
-          >
-            <Icon d={REPEAT} />
-          </button>
-        </div>
-        {song && (
-          <p className="music__picks">
-            <button
-              type="button"
-              className={`music__tap${picks.favs.includes(song.id) ? ' is-fav' : ''}`}
-              onClick={() => picks.toggle('favs', song.id)}
-              aria-pressed={picks.favs.includes(song.id)}
-            >
-              {picks.favs.includes(song.id) ? '♥ Favourite' : '♡ Favourite'}
-            </button>
-            <button
-              type="button"
-              className="music__tap"
-              onClick={() => onHide(song)}
-              title={picks.hidden.includes(song.id) ? 'Play it as usual again' : 'Hide, so it never plays'}
-            >
-              {picks.hidden.includes(song.id) ? 'Unhide this song' : 'Hide this song'}
-            </button>
-          </p>
-        )}
-        {justHid && (
-          <p className="music__undo small" role="status">
-            <span>“{justHid.name || 'This song'}” is hidden and won’t play.</span>
-            <button type="button" className="music__tap" onClick={() => onHide(justHid)}>
-              Undo
-            </button>
-          </p>
-        )}
-        <div className="music__volume">
-          <button
-            type="button"
-            className="music__btn music__btn--small"
-            onClick={() => setRoom({ muted: !room.muted })}
-            aria-pressed={room.muted}
-            aria-label={room.muted ? 'Unmute' : 'Mute'}
-            title={room.muted ? 'Unmute' : 'Mute'}
-            disabled={!yt.ready}
-          >
-            <Icon d={room.muted || room.volume === 0 ? MUTED : room.volume < 50 ? VOL_LOW : VOL_HIGH} />
-          </button>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="5"
-            value={room.muted ? 0 : room.volume}
-            onChange={(e) => setRoom({ volume: +e.target.value, muted: false })}
-            aria-label="Volume"
-            disabled={!yt.ready}
-            style={{ '--v': `${room.muted ? 0 : room.volume}%` }}
-          />
-          <span className="muted small music__volnum">{room.muted ? 'Muted' : `${room.volume}%`}</span>
-        </div>
-        <details className="music__settings">
-          <summary>Room settings</summary>
-          <div className="music__settings-body">
-            <Choice
-              label="Matcha & Cortado"
-              value={room.moving === 'wobble' ? 'wobble' : room.moving ? 'move' : 'still'}
-              onChange={(v) => setRoom({ moving: v === 'wobble' ? 'wobble' : v === 'move' })}
-              options={[
-                { id: 'move', label: 'Dance' },
-                { id: 'wobble', label: 'Wobble' },
-                { id: 'still', label: 'Stay still' },
-              ]}
+          {/* Matcha, with her two tails drawn behind her so they can sway. */}
+          <span className="music__pal music__pal--matcha music-matcha">
+            <MatchaTails seconds={yt.playing ? (60 / bpm) * 2 : 4.2} still={!room.moving} />
+            <img
+              className="music-matcha__body"
+              src={`${BASE}matcha/body-${yt.playing ? 'starry' : 'neutral'}.webp`}
+              alt={yt.playing ? 'Matcha, enjoying the music' : 'Matcha'}
             />
-            <Choice
-              label="Beat"
-              value={room.viz}
-              onChange={(v) => setRoom({ viz: v })}
-              options={[
-                { id: 'bars', label: 'Bars' },
-                { id: 'pulse', label: 'Pulse line' },
-                { id: 'wave', label: 'Wave' },
-                { id: 'ripples', label: 'Ripples' },
-                { id: 'bloom', label: 'Bloom' },
-                { id: 'embers', label: 'Embers' },
-                { id: 'led', label: 'LED' },
-                { id: 'curve', label: 'Curve' },
-                { id: 'radial', label: 'Ring' },
-                { id: 'brush', label: 'Brush' },
-                { id: 'globe', label: 'Crystal ball' },
-                { id: 'star', label: 'Starlight' },
-                // { id: 'wings', label: 'Wings' }, hidden for now while it's being refined.
-              ]}
-            />
-            <div className="music__choice">
-              <span className="music__choice-label">Listen</span>
-              <label className="music__tick">
-                <input type="checkbox" checked={listen} onChange={(e) => setListen(e.target.checked)} />
-                Real bars from your microphone
-              </label>
-              <p className="muted small music__note">
-                {mic.error ||
-                  (listen && !SPECTRUM.has(room.viz) && room.viz !== 'bars'
-                    ? 'Listening shows on Bars, LED, Curve, Ring, Brush, Crystal ball and Starlight.'
-                    : 'The page can’t hear YouTube directly, so this listens to your speakers through the mic. Nothing is recorded or sent anywhere. Won’t pick up headphones.')}
-              </p>
-            </div>
-            {canKeepAwake && (
-              <div className="music__choice">
-                <span className="music__choice-label">Screen</span>
-                <label className="music__tick">
-                  <input type="checkbox" checked={room.awake} onChange={(e) => setRoom({ awake: e.target.checked })} />
-                  Keep screen on while music plays
-                </label>
-                <p className="muted small music__note">
-                  Your phone won’t lock, so the music keeps going on a run or at the gym. Uses more battery.
-                </p>
+            <i className="music__glow music__glow--l" aria-hidden="true" />
+            <i className="music__glow music__glow--r" aria-hidden="true" />
+          </span>
+          <div
+            className="music__beat"
+            data-bars={room.bars}
+            data-viz={room.viz}
+            onAnimationIteration={newStarSize}
+            aria-hidden="true"
+          >
+            {room.viz !== 'bars' ? (
+              <canvas className="music__pulse" ref={pulseRef} />
+            ) : (
+              <div className="music__bars" ref={barsRef}>
+                {Array.from({ length: BARS }, (_, i) => (
+                  <span key={i} style={{ '--i': i }} />
+                ))}
               </div>
             )}
+            {/* Spare layer for style effects that need more than the strip's two pseudo-elements. */}
+            <i className="music__fx" />
           </div>
-        </details>
-      </section>
+        </section>
 
-      {/* YouTube's player and its terms: under the stage on wide screens. */}
-      <section className="music__player">
-        <div className="music__screen" ref={host} />
-        <p className="muted small music__legal">
-          Music plays in YouTube’s own player through YouTube API Services, and YouTube may show its ads. By playing
-          music here you agree to{' '}
-          <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
-            YouTube’s Terms of Service
-          </a>
-          , and YouTube handles what it collects under the{' '}
-          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
-            Google Privacy Policy
-          </a>
-          . This site sends nothing about what you play anywhere; your list and settings stay in this browser. Songs and
-          covers belong to their owners.
-        </p>
-      </section>
+        {/* The music bar: right under the Arc or record at every size. */}
+        <section className="music__bar" aria-label="Music controls">
+          <p className="music__title" aria-live="polite">
+            {yt.error ? (
+              <span className="music__error">{yt.error}</span>
+            ) : failed.length && !songs?.length ? (
+              'The song list didn’t load'
+            ) : songs && !playable.length ? (
+              'No songs here'
+            ) : title ? (
+              title
+            ) : yt.waiting ? (
+              'Starting…'
+            ) : yt.ready ? (
+              'Press play to start'
+            ) : (
+              'Loading the player…'
+            )}
+          </p>
+          {yt.waiting && (
+            <p className="music__wait small" role="status">
+              YouTube is playing an ad or still loading. Your song starts right after; the room can’t skip ads.
+            </p>
+          )}
+          {(song?.album || yt.author) && (
+            <p className="muted small music__artist">
+              {[
+                both && song && GAMES[song.from].short,
+                song?.album,
+                yt.author.replace(/ - Topic$/, ''),
+                song?.ai && 'AI-assisted',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          )}
+          {failed.length > 0 && (
+            <p className="music__wait small" role="status">
+              The {failed.map((g) => GAMES[g].name).join(' and ')} songs didn’t load. Check your connection, then reload
+              the page.
+            </p>
+          )}
+          <SeekBar yt={yt} song={yt.videoId} />
+          <div className="music__controls">
+            <button
+              type="button"
+              className={`music__btn${yt.shuffle ? ' is-on' : ''}`}
+              onClick={() => yt.setShuffle(!yt.shuffle)}
+              aria-pressed={yt.shuffle}
+              aria-label="Shuffle"
+              title="Shuffle"
+              disabled={!yt.ready}
+            >
+              <Icon d={SHUFFLE} />
+            </button>
+            <button
+              type="button"
+              className="music__btn music__btn--album"
+              onClick={() => skipAlbum(-1)}
+              aria-label="Previous album"
+              title="Previous album"
+              disabled={!yt.ready || albumStarts.length < 2}
+            >
+              <Icon d={PREV_ALBUM} />
+            </button>
+            <button
+              type="button"
+              className="music__btn"
+              onClick={yt.prev}
+              aria-label="Previous track"
+              disabled={!yt.ready}
+            >
+              <Icon d={PREV} />
+            </button>
+            <button
+              type="button"
+              className="music__btn music__btn--main"
+              onClick={yt.toggle}
+              aria-label={yt.playing ? 'Pause' : 'Play'}
+              disabled={!yt.ready}
+            >
+              <Icon d={yt.playing ? PAUSE : PLAY} />
+            </button>
+            <button type="button" className="music__btn" onClick={yt.next} aria-label="Next track" disabled={!yt.ready}>
+              <Icon d={NEXT} />
+            </button>
+            <button
+              type="button"
+              className="music__btn music__btn--album"
+              onClick={() => skipAlbum(1)}
+              aria-label="Next album"
+              title="Next album"
+              disabled={!yt.ready || albumStarts.length < 2}
+            >
+              <Icon d={NEXT_ALBUM} />
+            </button>
+            <button
+              type="button"
+              className={`music__btn${yt.repeat ? ' is-on' : ''}`}
+              onClick={() => yt.setRepeat(!yt.repeat)}
+              aria-pressed={yt.repeat}
+              aria-label="Repeat this song"
+              title="Repeat this song"
+              disabled={!yt.ready}
+            >
+              <Icon d={REPEAT} />
+            </button>
+          </div>
+          <div className="music__volume">
+            <button
+              type="button"
+              className="music__btn music__btn--small"
+              onClick={() => setRoom({ muted: !room.muted })}
+              aria-pressed={room.muted}
+              aria-label={room.muted ? 'Unmute' : 'Mute'}
+              title={room.muted ? 'Unmute' : 'Mute'}
+              disabled={!yt.ready}
+            >
+              <Icon d={room.muted || room.volume === 0 ? MUTED : room.volume < 50 ? VOL_LOW : VOL_HIGH} />
+            </button>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value={room.muted ? 0 : room.volume}
+              onChange={(e) => setRoom({ volume: +e.target.value, muted: false })}
+              aria-label="Volume"
+              disabled={!yt.ready}
+              style={{ '--v': `${room.muted ? 0 : room.volume}%` }}
+            />
+            <span className="muted small music__volnum">{room.muted ? 'Muted' : `${room.volume}%`}</span>
+          </div>
+          {song && (
+            <p className="music__picks">
+              <button
+                type="button"
+                className={`music__tap${picks.favs.includes(song.id) ? ' is-fav' : ''}`}
+                onClick={() => picks.toggle('favs', song.id)}
+                aria-pressed={picks.favs.includes(song.id)}
+              >
+                {picks.favs.includes(song.id) ? '♥ Favourite' : '♡ Favourite'}
+              </button>
+              <button
+                type="button"
+                className="music__tap"
+                onClick={() => onHide(song)}
+                title={picks.hidden.includes(song.id) ? 'Play it as usual again' : 'Hide, so it never plays'}
+              >
+                {picks.hidden.includes(song.id) ? 'Unhide this song' : 'Hide this song'}
+              </button>
+            </p>
+          )}
+          {justHid && (
+            <p className="music__undo small" role="status">
+              <span>“{justHid.name || 'This song'}” is hidden and won’t play.</span>
+              <button type="button" className="music__tap" onClick={() => onHide(justHid)}>
+                Undo
+              </button>
+            </p>
+          )}
+        </section>
+      </div>
+
+      <div className="music__side">
+        <section className="music__now" aria-label="Player looks and settings">
+          {song && (
+            <p className="music__tempo small">
+              <span className="muted">
+                ♩ {bpm} BPM{tapped ? ' (tapped)' : song.bpm ? '' : ' (default)'}
+              </span>
+              <button
+                type="button"
+                className="music__tap music__mood"
+                onClick={nextMood}
+                title="How lively the beat is for this song. Tap to change it."
+              >
+                {MOODS[mood].label}
+                {pickedMood ? '' : ' (guessed)'}
+              </button>
+              <button
+                type="button"
+                className="music__tap"
+                onClick={tap}
+                title="Tap 4 or more times in time with the music to set this song's beat"
+              >
+                Tap the beat
+              </button>
+              {tapped && (
+                <button type="button" className="music__tap music__tap--reset" onClick={clearTempo}>
+                  Reset
+                </button>
+              )}
+            </p>
+          )}
+          {/* The player, its record finish or Arc disc, and the beat strip's look. */}
+          <p className="music__looks small">
+            <label className="music__pick" title="What the song plays on">
+              <span>Player</span>
+              <select value={room.player} onChange={(e) => setRoom({ player: e.target.value })}>
+                <option value="match">Match the song</option>
+                <option value="deck">Record player</option>
+                <option value="arc">Arc</option>
+              </select>
+            </label>
+            {player === 'arc' ? (
+              <label className="music__pick" title="The disc in the Arc player">
+                <span>Disc</span>
+                <select
+                  value={TYPES.includes(room.disc) ? room.disc : 'auto'}
+                  onChange={(e) => setRoom({ disc: e.target.value })}
+                >
+                  <option value="auto">Changes each song</option>
+                  {TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t[0].toUpperCase() + t.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <label className="music__pick" title="The record player's finish">
+                <span>Finish</span>
+                <select value={deck} onChange={(e) => pickDeck(e.target.value)}>
+                  {DECKS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="music__pick" title="The beat strip's look">
+              <span>Style</span>
+              <select value={room.bars} onChange={(e) => setRoom({ bars: e.target.value })}>
+                {BAR_STYLES.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </p>
+          <details className="music__settings">
+            <summary>Room settings</summary>
+            <div className="music__settings-body">
+              <Choice
+                label="Matcha & Cortado"
+                value={room.moving === 'wobble' ? 'wobble' : room.moving ? 'move' : 'still'}
+                onChange={(v) => setRoom({ moving: v === 'wobble' ? 'wobble' : v === 'move' })}
+                options={[
+                  { id: 'move', label: 'Dance' },
+                  { id: 'wobble', label: 'Wobble' },
+                  { id: 'still', label: 'Stay still' },
+                ]}
+              />
+              <Choice
+                label="Beat"
+                value={room.viz}
+                onChange={(v) => setRoom({ viz: v })}
+                options={[
+                  { id: 'bars', label: 'Bars' },
+                  { id: 'pulse', label: 'Pulse line' },
+                  { id: 'wave', label: 'Wave' },
+                  { id: 'ripples', label: 'Ripples' },
+                  { id: 'bloom', label: 'Bloom' },
+                  { id: 'embers', label: 'Embers' },
+                  { id: 'led', label: 'LED' },
+                  { id: 'curve', label: 'Curve' },
+                  { id: 'radial', label: 'Ring' },
+                  { id: 'brush', label: 'Brush' },
+                  { id: 'globe', label: 'Crystal ball' },
+                  { id: 'star', label: 'Starlight' },
+                  // { id: 'wings', label: 'Wings' }, hidden for now while it's being refined.
+                ]}
+              />
+              <div className="music__choice">
+                <span className="music__choice-label">Listen</span>
+                <label className="music__tick">
+                  <input type="checkbox" checked={listen} onChange={(e) => setListen(e.target.checked)} />
+                  Real bars from your microphone
+                </label>
+                <p className="muted small music__note">
+                  {mic.error ||
+                    (listen && !SPECTRUM.has(room.viz) && room.viz !== 'bars'
+                      ? 'Listening shows on Bars, LED, Curve, Ring, Brush, Crystal ball and Starlight.'
+                      : 'The page can’t hear YouTube directly, so this listens to your speakers through the mic. Nothing is recorded or sent anywhere. Won’t pick up headphones.')}
+                </p>
+              </div>
+              {canKeepAwake && (
+                <div className="music__choice">
+                  <span className="music__choice-label">Screen</span>
+                  <label className="music__tick">
+                    <input
+                      type="checkbox"
+                      checked={room.awake}
+                      onChange={(e) => setRoom({ awake: e.target.checked })}
+                    />
+                    Keep screen on while music plays
+                  </label>
+                  <p className="muted small music__note">
+                    Your phone won’t lock, so the music keeps going on a run or at the gym. Uses more battery.
+                  </p>
+                </div>
+              )}
+            </div>
+          </details>
+        </section>
+
+        {/* YouTube's player and its terms: under the stage on wide screens. */}
+        <section className="music__player">
+          <div className="music__screen" ref={host} />
+          <p className="muted small music__legal">
+            Music plays in YouTube’s own player through YouTube API Services, and YouTube may show its ads. By playing
+            music here you agree to{' '}
+            <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
+              YouTube’s Terms of Service
+            </a>
+            , and YouTube handles what it collects under the{' '}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+              Google Privacy Policy
+            </a>
+            . This site sends nothing about what you play anywhere; your list and settings stay in this browser. Songs
+            and covers belong to their owners.
+          </p>
+        </section>
+      </div>
 
       {songs?.length > 0 && (
         <Playlist

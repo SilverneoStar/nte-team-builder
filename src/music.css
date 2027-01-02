@@ -106,6 +106,15 @@
     will-change: transform;
   }
 
+  /* The stage with the music bar right under it, and the looks, settings and YouTube beside them. */
+  .music__main,
+  .music__side {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-width: 0;
+  }
+  .music__bar,
   .music__now {
     display: grid;
     justify-items: center;
@@ -1229,11 +1238,11 @@
     .music > .music__list {
       grid-column: 1 / -1;
     }
-    .music > .music__stage {
+    .music > .music__main {
       grid-column: 1;
     }
     /* Not sticky: a sticky column slid down over the playlist on short screens. */
-    .music > .music__now {
+    .music > .music__side {
       grid-column: 2;
     }
     .music__albums {
@@ -1384,32 +1393,12 @@
     color: #fff;
   }
 
-  /* YouTube's player and its terms. Narrow screens: centred under the controls.
-   Wide screens: under the stage beside each other, with the controls and
-   settings filling the column on the right, so neither side runs empty. */
+  /* YouTube's player and its terms. Under the looks and settings. */
   .music__player {
     display: grid;
     justify-items: center;
     gap: 8px;
     text-align: center;
-  }
-  @media (min-width: 1000px) {
-    .music > .music__now {
-      grid-row: span 2;
-    }
-    .music > .music__player {
-      grid-column: 1;
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      text-align: left;
-    }
-    .music__player .music__screen {
-      flex: 0 0 min(356px, 50%);
-    }
-    .music__player .music__legal {
-      margin: 0;
-    }
   }
 
   /* ---------- Tea Room: Expand (big screens) ----------
@@ -1446,13 +1435,12 @@
       width: 16px;
       height: 16px;
     }
-    .music.is-wide > .music__stage,
-    .music.is-wide > .music__player {
+    .music.is-wide > .music__main,
+    .music.is-wide > .music__side {
       grid-column: 1 / -1;
     }
-    .music.is-wide > .music__now {
-      grid-column: 1 / -1;
-      grid-row: auto;
+    .music.is-wide .music__bar,
+    .music.is-wide > .music__side {
       justify-self: center;
       width: min(100%, 720px);
     }
@@ -1461,13 +1449,6 @@
     }
     .music.is-wide .music__pal {
       width: min(200px, 100%);
-    }
-    /* YouTube's player and its notice, centred under the controls. */
-    .music.is-wide > .music__player {
-      justify-content: center;
-    }
-    .music.is-wide > .music__player .music__legal {
-      max-width: 460px;
     }
   }
 
