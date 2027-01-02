@@ -10116,42 +10116,6 @@ th[aria-sort='descending'] .th-btn {
   }
 }
 
-/* Tea Room: album picker and the ad notice */
-.music__pick {
-  margin: 8px 0 4px;
-}
-.music__pick summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  cursor: pointer;
-}
-.music__pick-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0;
-}
-.music__pick-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-.music__pick-item.is-on {
-  border-color: var(--fg);
-  background: var(--surface-2);
-}
-.music__wait {
-  margin: 4px 0 0;
-  color: var(--muted);
-}
-
 /* ---------- Tea Room: the Elements style (NTE's elements: Incantation, Lakshana, Anima, Psyche, Chaos, Cosmos) ---------- */
 .music__beat[data-bars='elements'] span {
   border-radius: 3px 3px 0 0;
@@ -17492,35 +17456,6 @@ th[aria-sort='descending'] .th-btn {
   width: 18px;
   height: 18px;
 }
-/* Disc and Style pickers under the beat row */
-.music__looks {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 6px 0 0;
-}
-.music__pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 4px 2px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-}
-.music__pick > span {
-  color: var(--muted);
-}
-.music__pick select {
-  border: 0;
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
-  padding: 2px 4px;
-  cursor: pointer;
-}
-
 /* Pull simulator: tags as a strip on the card's top edge, stats as chips, notes folded away */
 .pc-card__tag {
   left: 0;
