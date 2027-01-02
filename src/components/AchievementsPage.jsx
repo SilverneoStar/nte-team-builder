@@ -348,6 +348,7 @@ export default function AchievementsPage({ category: catParam }) {
       ) : (
         <FoldGroups
           id="achievements"
+          startClosed
           force={!!query.trim()}
           groups={ACHIEVEMENT_CATEGORIES.map((c) => [c, list.filter((a) => a.category === c.id)])
             .filter(([, l]) => l.length)

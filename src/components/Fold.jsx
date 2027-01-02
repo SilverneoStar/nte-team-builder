@@ -66,11 +66,11 @@ export default function Fold({ id, defaultOpen = true, force = false, ...rest })
 /**
  * A long list in sections, with "Open all" and "Close all".
  * groups: [{ id, title, sub, count, body: () => content }]. The first is open
- * to begin with. `force`: every section open (while searching).
+ * to begin with, unless `startClosed`. `force`: every section open (while searching).
  */
-export function FoldGroups({ id, groups, force = false, as }) {
+export function FoldGroups({ id, groups, force = false, startClosed = false, as }) {
   const [state, setState] = useState({});
-  const isOpen = (g, i) => state[g.id] ?? saved(`${id}:${g.id}`) ?? i === 0;
+  const isOpen = (g, i) => state[g.id] ?? saved(`${id}:${g.id}`) ?? (i === 0 && !startClosed);
   const set = (list, v) => {
     list.forEach((g) => save(`${id}:${g.id}`, v));
     setState((s) => ({ ...s, ...Object.fromEntries(list.map((g) => [g.id, v])) }));
