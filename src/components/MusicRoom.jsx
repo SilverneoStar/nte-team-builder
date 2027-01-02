@@ -1009,6 +1009,24 @@ export default function MusicRoom() {
     else yt.pause();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playable]);
+  // Picking a song kind (main, instrumental, OST): a song of another kind makes way at once,
+  // for the same album's version if there is one.
+  const kindWas = useRef(room.kind);
+  useEffect(() => {
+    if (kindWas.current === room.kind) return;
+    kindWas.current = room.kind;
+    if (!playable.length) return void yt.pause();
+    const on = songs?.find((x) => x.id === yt.videoId);
+    if (!on || playable.includes(on)) return;
+    yt.playAt(
+      Math.max(
+        0,
+        playable.findIndex((x) => x.album === on.album && x.from === on.from),
+      ),
+      yt.playing,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playable, room.kind]);
   // The player: picked, or matching the song's game.
   const player = ['deck', 'arc'].includes(room.player)
     ? room.player

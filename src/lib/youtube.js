@@ -303,6 +303,10 @@ export function usePlaylistPlayer(hostRef, songs) {
               if (e.data === YT.PlayerState.PLAYING) {
                 skips = 0;
                 const on = player.current.getVideoData?.()?.video_id;
+                // The list changed while a song was on, and YouTube went on to the next one of the
+                // old list (an instrumental, say, with "Main versions" picked): go on in the new one.
+                if (on && loaded.current < 0 && want.current && on !== want.current && !ref.current.ids.includes(on))
+                  return step(1);
                 // Repeating, and YouTube had already gone on to the next song: bring this one back.
                 if (
                   repeatRef.current &&
